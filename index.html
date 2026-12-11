@@ -164,9 +164,9 @@ function workDaysSince(iso){
 }
 
 // ================= state =================
-const NEW_LOAN = () => ({cr:'', kind:'cons', debt:'', amt:'', pay:'', day:'', od:'', def:'none'});
+const NEW_LOAN = () => ({cr:'', kind:'cons', debt:'', amt:'', pay:'', got:'', od:'', def:'none'});
 const NEW_PROP = () => ({kind:'', own:'me', pledged:false, only:false});
-const EMPTY = () => ({name:'', age:'', city:'', job:'', income:'', kids:'', kids18:'', married:'', spWork:'', spInc:'', benefits:'', asp:false, dep:'', costs:'',
+const EMPTY = () => ({name:'', age:'', city:'', job:'', income:'', kids:'', kids18:'', married:'', spWork:'', spInc:'', benefits:'', asp:false, dep:'', alim:'', alimVal:'', rent:'', med:'', edu:'', otherCost:'',
   types:[], total:'', loans:[NEW_LOAN()], reason:'', proof:'', lastPay:'', egov:false,
   pkb:false, reg:'', arrType:'', arrDate:'', arrTaken:'', arrWhat:[], withhold:'', docs:'', docDate:'',
   props:[], biz:'', prior:'', deals:'', dealsText:'', consent:'', notes:''});
@@ -174,8 +174,14 @@ let S = EMPTY();
 try { Object.assign(S, JSON.parse(store.get(KEY) || '{}')); } catch (e) {}
 if (!Array.isArray(S.loans) || !S.loans.length) S.loans = [NEW_LOAN()];
 if (!Array.isArray(S.props)) S.props = [];
+if (S.costs && !S.otherCost) { S.otherCost = S.costs; } delete S.costs;   // old single expenses field
+if (S.biz === 'yes') S.biz = 'ip';                                       // old yes/no answer
 const save = () => store.set(KEY, JSON.stringify(S));
 const has = (k, v) => Array.isArray(S[k]) && S[k].includes(v);
+const hasBiz = () => S.biz === 'ip' || S.biz === 'too';
+const maxOdNow = () => S.loans.reduce((a, l) => Math.max(a, num(l.od)), 0);
+// court / notary documents normally come only after long overdue, an arrest or a collector
+const docsVisible = () => maxOdNow() >= 90 || S.reg === 'arrest' || S.loans.some(l => l.cr === 'coll');
 
 // ================= dictionaries =================
 const UI = {
@@ -191,6 +197,8 @@ const UI = {
   famInc:['Доход для расчёта','Есепке табыс'], payAll:['Платежи по кредитам в месяц','Айлық несие төлемдері'],
   loadP:['Нагрузка','Жүктеме'], pmFam:['Прожиточный минимум семьи ({n} × 51 000)','Отбасының күнкөріс деңгейі ({n} × 51 000)'],
   leftNow:['Остаётся после платежей и минимума','Төлем мен минимумнан кейін қалады'],
+  alimL:['Алименты (вычтены из дохода)','Алимент (табыстан шегерілді)'], costsL:['Обязательные расходы семьи','Отбасының міндетті шығыны'],
+  leftAll:['Остаётся после всех расходов','Барлық шығыннан кейін қалады'], newLeftAll:['…и после расходов семьи','…және отбасы шығынынан кейін'],
   debtAll:['Общий долг','Жалпы қарыз'],
   mainH:['⭐ Главная услуга','⭐ Негізгі қызмет'], alsoH:['Ещё можно предложить','Тағы ұсынуға болады'],
   noneYet:['Ответь на вопросы слева: услуги подберутся сами.','Сол жақтағы сұрақтарға жауап бер: қызмет өзі таңдалады.'],
@@ -282,8 +290,15 @@ const STEPS = [
    l:['Сумма в месяц (0, если нет)','Айына сомасы (жоқ болса 0)']},
   {k:'asp', type:'check', l:['Получает АСП 6 месяцев подряд','6 ай қатарынан АӘК алады']},
   {k:'dep', type:'num', say:['Ещё кто-то на вашем иждивении? Например, родители.','Асырауыңызда тағы біреу бар ма? Мысалы, ата-анаңыз.'], l:['Сколько человек (кроме детей и супруга)','Неше адам (балалар мен жұбайдан басқа)']},
-  {k:'costs', type:'num', say:['Какие у семьи обязательные расходы: аренда, лечение, садик?','Отбасының міндетті шығыны қандай: пәтер жалдау, емделу, балабақша?'],
-   hint:['Платежи по кредитам сюда НЕ пиши: они уже считаются в строках кредитов ниже.','Несие төлемдерін мұнда ЖАЗБА: олар төмендегі несие жолдарында есептеледі.']},
+  {k:'alim', type:'radio', say:['Платите алименты? Сколько удерживают?','Алимент төлейсіз бе? Қанша ұстайды?'],
+   opts:[['no',['Нет','Жоқ']],['pct',['Да, % от зарплаты','Иә, жалақыдан %']],['sum',['Да, сумма в месяц','Иә, айына сома']]]},
+  {k:'alimVal', type:'num', show:() => S.alim === 'pct' || S.alim === 'sum', l:['Алименты: % или сумма','Алимент: % не сома']},
+  {k:'rent', type:'num', say:['Какие ещё обязательные расходы каждый месяц? Аренда или квартплата с коммуналкой?','Ай сайын тағы қандай міндетті шығын бар? Пәтер жалы не пәтерақы мен коммуналдық?'],
+   l:['Аренда / квартплата, коммуналка','Пәтер жалы / пәтерақы, коммуналдық'],
+   hint:['Платежи по кредитам в расходы НЕ пиши: они считаются в строках кредитов.','Несие төлемін шығынға ЖАЗБА: олар несие жолдарында есептеледі.']},
+  {k:'med', type:'num', l:['Лечение, лекарства','Емделу, дәрі'], half:true},
+  {k:'edu', type:'num', l:['Садик, школа, учёба','Балабақша, мектеп, оқу'], half:true},
+  {k:'otherCost', type:'num', l:['Другие обязательные расходы','Басқа міндетті шығын']},
  ]},
  {t:['3. Долги','3. Қарыздар'],
   say:['Хорошо, я вас понял(а). Теперь давайте перейдём к вашей проблеме.','Түсінікті. Енді сіздің мәселеңізге көшейік.'],
@@ -292,7 +307,7 @@ const STEPS = [
    opts:[['bank',['Банки','Банктер']],['mfo',['МФО','МҚҰ']],['coll',['Коллекторы','Коллекторлар']],['pawn',['Ломбард','Ломбард']],['other',['Другое: налоги, алименты, долг физлицу','Басқа: салық, алимент, жеке тұлғаға қарыз']]]},
   {k:'total', type:'num', say:['Какая общая сумма всех долгов? Точную сумму увидим в выписке из eGov.','Барлық қарыздың жалпы сомасы қанша? Нақтысын eGov үзіндісінен көреміз.'],
    l:['Общая сумма всех долгов (из eGov / ПКБ)','Барлық қарыздың жалпы сомасы (eGov / ПКБ)']},
-  {k:'loans', type:'loans', say:['Сколько всего кредитов? Назовите банки, сколько платите в месяц по каждому и в какое число. Есть ли просрочка, сколько дней? Брали ли отсрочку?','Қанша кредитіңіз бар? Банктердің атауын, әрқайсысына айына қанша және айдың қай күні төлейтініңізді айтыңыз. Просрочка бар ма, қанша күн? Отсрочка алдыңыз ба?']},
+  {k:'loans', type:'loans', say:['Сколько всего кредитов? Назовите банки, сколько платите в месяц по каждому. Когда брали каждый кредит? Есть ли просрочка, сколько дней? Брали ли отсрочку?','Қанша кредитіңіз бар? Банктердің атауын, әрқайсысына айына қанша төлейтініңізді айтыңыз. Әр кредитті қашан алдыңыз? Просрочка бар ма, қанша күн? Отсрочка алдыңыз ба?']},
   {k:'reason', type:'radio', say:['По какой причине сейчас не получается платить?','Не себептен төлей алмай қалдыңыз?'],
    opts:[['cut',['Сократили, потерял работу','Жұмыстан қысқартылды']],['drop',['Упал доход','Табыс азайды']],['delay',['Задерживают зарплату','Жалақы кешігеді']],['ill',['Болезнь','Ауру']],['mat',['Декрет','Декрет']],['bet',['Ставки, проигрыш','Ставка, ұтылыс']],['nowant',['Просто не хочет платить','Жай төлегісі келмейді']],['otherR',['Другое','Басқа']]]},
   {k:'proof', type:'radio', show:() => S.loans.some(isMfo),
@@ -315,14 +330,14 @@ const STEPS = [
   {k:'arrWhat', type:'multi', show:() => S.reg === 'arrest', say:['Что именно арестовано?','Нақты не тыйым салынған?'],
    opts:[['acc',['Счета','Шоттар']],['card',['Зарплатная карта','Жалақы картасы']],['wh',['Удерживают из зарплаты','Жалақыдан ұстайды']],['prop',['Имущество','Мүлік']],['travel',['Запрет выезда','Шетелге шығуға тыйым']]]},
   {k:'withhold', type:'num', show:() => S.reg === 'arrest' && has('arrWhat','wh'), l:['Сколько удерживают, % от зарплаты','Жалақыдан неше % ұстайды']},
-  {k:'docs', type:'radio', say:['Вам приходили документы из суда или от нотариуса: судебный приказ, решение суда, исполнительная надпись?','Сізге соттан не нотариустан құжат келді ме: сот бұйрығы, сот шешімі, атқарушылық жазба?'],
+  {k:'docs', type:'radio', show: docsVisible, say:['Вам приходили документы из суда или от нотариуса: судебный приказ, решение суда, исполнительная надпись?','Сізге соттан не нотариустан құжат келді ме: сот бұйрығы, сот шешімі, атқарушылық жазба?'],
    opts:[['none',['Нет','Жоқ']],['order',['Судебный приказ','Сот бұйрығы']],['decision',['Решение суда','Сот шешімі']],['writ',['Надпись нотариуса','Нотариус жазбасы']]]},
-  {k:'docDate', type:'date', show:() => S.docs === 'order' || S.docs === 'writ', l:['Когда получили документ','Құжатты қашан алдыңыз']},
+  {k:'docDate', type:'date', show:() => docsVisible() && (S.docs === 'order' || S.docs === 'writ'), l:['Когда получили документ','Құжатты қашан алдыңыз']},
  ]},
  {t:['5. Имущество и бизнес','5. Мүлік және бизнес'],
   qs:[
   {k:'props', type:'props', say:['Есть ли имущество на вас или на супруге: квартира, дом, доля, машина, земля?','Сізде не жұбайыңызда мүлік бар ма: пәтер, үй, үлес, көлік, жер?']},
-  {k:'biz', type:'radio', say:['На вас открыто ИП или ТОО?','Атыңызда ЖК не ЖШС бар ма?'], opts:YN},
+  {k:'biz', type:'radio', say:['На вас открыто ИП или ТОО?','Атыңызда ЖК не ЖШС бар ма?'], opts:[['no',['Нет','Жоқ']],['ip',['ИП','ЖК']],['too',['ТОО','ЖШС']]]},
   {k:'prior', type:'radio', say:['Вы проходили банкротство за последние 7 лет?','Соңғы 7 жылда банкроттықтан өттіңіз бе?'], opts:YN},
   {k:'deals', type:'radio', say:['За последние 3 года вы что-нибудь продавали, дарили или переоформляли на родственников или знакомых: квартиру, машину, землю, долю?','Соңғы 3 жылда туыстарға не таныстарға бірдеңе саттыңыз ба, сыйладыңыз ба, қайта рәсімдедіңіз бе: пәтер, көлік, жер, үлес?'], opts:YN},
   {k:'dealsText', type:'text', show:() => S.deals === 'yes', l:['Что за сделка (что, кому, когда)','Қандай мәміле (не, кімге, қашан)']},
@@ -341,7 +356,9 @@ function facts(){
   const total = num(S.total) || sumRows;
   const inc = S.job && S.job !== 'none' ? num(S.income) : 0;
   const spSurplus = S.married === 'yes' && S.spWork === 'yes' ? Math.max(0, num(S.spInc) - PM) : 0;
-  const famInc = inc + num(S.benefits) + spSurplus;
+  const alimony = S.alim === 'pct' ? Math.round(inc * Math.min(num(S.alimVal), 100) / 100) : S.alim === 'sum' ? num(S.alimVal) : 0;
+  const famInc = Math.max(0, inc - alimony) + num(S.benefits) + spSurplus;
+  const costs = num(S.rent) + num(S.med) + num(S.edu) + num(S.otherCost);
   const people = 1 + num(S.kids18) + num(S.dep) + (S.married === 'yes' && S.spWork === 'no' ? 1 : 0);
   const pmFam = PM * people;
   const maxOd = loans.reduce((a, l) => Math.max(a, num(l.od)), 0);
@@ -349,8 +366,8 @@ function facts(){
   const arrM = monthsSince(S.arrDate);
   const anyOverdue = loans.some(l => num(l.od) > 0);
   const debtTypes = loans.some(l => isBank(l) || isMfo(l) || l.cr === 'coll') || has('types','bank') || has('types','mfo') || has('types','coll');
-  return {loans, totalPay, sumRows, total, inc, spSurplus, famInc, people, pmFam, maxOd, lpM, arrM, anyOverdue, debtTypes,
-    arrest: S.reg === 'arrest', left: famInc - totalPay - pmFam};
+  return {loans, totalPay, sumRows, total, inc, alimony, costs, spSurplus, famInc, people, pmFam, maxOd, lpM, arrM, anyOverdue, debtTypes,
+    arrest: S.reg === 'arrest', left: famInc - totalPay - pmFam, leftAll: famInc - totalPay - pmFam - costs};
 }
 
 // ================= texts: tips =================
@@ -367,7 +384,12 @@ const T = {
   spNone:['Излишка нет, к доходу не добавляем.','Артығы жоқ, табысқа қоспаймыз.'],
   benefits:['📘 Идёт в доход семьи: суд смотрит на финансы всей семьи.','📘 Отбасы табысына кіреді: сот бүкіл отбасы қаржысын қарайды.'],
   asp:['📘 АСП 6 мес. подряд: для банкротства правило «12 мес. просрочки» не нужно.','📘 6 ай қатарынан АӘК: банкроттыққа «12 ай мерзімі өту» ережесі керек емес.'],
-  costs:['📘 Довод для суда, в основной расчёт не входит.','📘 Сотқа дәлел, негізгі есепке кірмейді.'],
+  costs:['Расходы семьи всего: {c} тг. Показаны отдельной строкой в нагрузке; в формулу услуг не входят (там прожиточный минимум). Довод для суда.','Отбасы шығыны барлығы: {c} тг. Жүктемеде бөлек жолмен көрсетіледі; қызмет формуласына кірмейді (онда күнкөріс деңгейі). Сотқа дәлел.'],
+  alim:['Алименты {a} тг вычитаем из дохода: доход для расчёта {r} тг. ⚖️ Алименты банкротство не списывает.','{a} тг алиментті табыстан шегереміз: есепке табыс {r} тг. ⚖️ Алиментті банкроттық есептен шығармайды.'],
+  alimNoInc:['Укажи доход выше, чтобы посчитать % алиментов.','Алимент % есептеу үшін жоғарыда табысты көрсет.'],
+  lGot:['Кредит получен {m} мес. назад.','Несие {m} ай бұрын алынған.'],
+  lGot6:['📘 С получения прошло меньше 6 мес.: банк может не пойти навстречу. Уточни у руководителя, сколько нужно (6 или 12 мес.).','📘 Алғаннан 6 айдан аз өтті: банк келіспеуі мүмкін. Қанша керек екенін (6 не 12 ай) басшыдан нақтыла.'],
+  lGot12:['📘 Прошло {m} мес.: если у банка правило 12 мес., может отказать. Уточни у руководителя.','📘 {m} ай өтті: банкте 12 ай ережесі болса, бас тартуы мүмкін. Басшыдан нақтыла.'],
   other:['⚖️ Алименты не списываются никогда. Налоги и долги физлицам: только банкротство через суд.','⚖️ Алимент ешқашан есептен шығарылмайды. Салық пен жеке тұлғаға қарыз: тек сот арқылы банкроттық.'],
   pawn:['📘 Долги ломбардам банкротство не списывает.','📘 Ломбард қарызын банкроттық есептен шығармайды.'],
   totOk:['До 1600 МРП (6 920 000): по сумме возможно банкротство без суда.','1600 АЕК-ке дейін (6 920 000): сомасы бойынша сотсыз банкроттық мүмкін.'],
@@ -417,7 +439,7 @@ const T = {
   pMany:['📘 Больше 1 квартиры и 1 машины или другое имущество: Восстановление на анализ юристу.','📘 1 пәтер мен 1 көліктен көп не басқа мүлік: Қалпына келтіру заңгерге талдауға.'],
   pOnly:['📘 Единственное жильё не в залоге суд при банкротстве не забирает.','📘 Кепілде емес жалғыз баспананы сот банкроттықта алмайды.'],
   pPledged:['В залоге: банк может забрать при долге. В Новом графике взнос 50%.','Кепілде: банк қарыз үшін алуы мүмкін. Жаңа графикте 50% жарна.'],
-  biz:['📘 ИП/ТОО: Восстановление не берём. Банкротство только через суд.','📘 ЖК/ЖШС: Қалпына келтіруді алмаймыз. Банкроттық тек сот арқылы.'],
+  biz:['📘 {t}: Восстановление не берём. Банкротство только через суд.','📘 {t}: Қалпына келтіруді алмаймыз. Банкроттық тек сот арқылы.'],
   prior:['⚖️ Банкротство меньше 7 лет назад: повторно нельзя.','⚖️ Банкроттық 7 жылдан аз бұрын: қайта болмайды.'],
   deals:['⚖️ В суде финансовый управляющий проверяет сделки за 3 года; сделку могут отменить. Не отказ, а юристу. Опиши ниже.','⚖️ Сотта қаржы басқарушысы 3 жылдағы мәмілені тексереді, оны жоюы мүмкін. Бас тарту емес, заңгерге. Төменде жаз.'],
   consentNo:['⚖️ Без письменного согласия супруга(и) в суд не подать.','⚖️ Жұбайының жазбаша келісімінсіз сотқа беруге болмайды.'],
@@ -441,7 +463,9 @@ function tipsFor(f){
   }
   if (num(S.benefits)) add('benefits','info', tt('benefits'));
   if (S.asp) add('asp','ok', tt('asp'));
-  if (num(S.costs)) add('costs','info', tt('costs'));
+  if (f.costs) add('otherCost','info', tt('costs', {c: fmt(f.costs)}));
+  if (S.alim === 'pct' && num(S.alimVal) && !f.inc) add('alimVal','warn', tt('alimNoInc'));
+  if (f.alimony) add('alimVal','info', tt('alim', {a: fmt(f.alimony), r: fmt(f.famInc)}));
   if (has('types','other')) add('types','warn', tt('other'));
   if (has('types','pawn')) add('types','warn', tt('pawn'));
   if (f.total) {
@@ -469,6 +493,13 @@ function tipsFor(f){
       if (od >= 90) add(k,'ok', tt('l90'));
     }
     if (od > 365) add(k,'info', tt('l365'));
+    const gm = monthsSince(l.got);
+    if (gm !== null && l.got) {
+      if (gm < 0) add(k,'warn', tt('future'));
+      else if (gm < 6) add(k,'warn', tt('lGot6'));
+      else if (gm < 12) add(k,'warn', tt('lGot12', {m: gm}));
+      else add(k,'info', tt('lGot', {m: gm}));
+    }
     if (l.def === 'notHelped') add(k,'ok', tt('lDefNo'));
     if (l.def === 'active') add(k,'warn', tt('lDefActive'));
   });
@@ -493,8 +524,8 @@ function tipsFor(f){
   if (S.arrTaken === 'yes') add('arrTaken','no', tt('arrTaken'));
   if (S.arrTaken === 'no') add('arrTaken','ok', tt('arrNot'));
   if (num(S.withhold) > 50) add('withhold','warn', tt('wh50'));
-  if (S.docs === 'decision') add('docs','warn', tt('docDec'));
-  if (S.docs === 'order' || S.docs === 'writ') {
+  if (docsVisible() && S.docs === 'decision') add('docs','warn', tt('docDec'));
+  if (docsVisible() && (S.docs === 'order' || S.docs === 'writ')) {
     const wd = workDaysSince(S.docDate);
     if (wd === null) add('docs','warn', tt('docNoDate'));
     else if (wd <= 10) add('docDate','no', tt('docLeft', {d: 10 - wd}));
@@ -511,7 +542,7 @@ function tipsFor(f){
   const pr = propStats();
   if (pr.any) add('props','warn', tt('pAny'));
   if (pr.many) add('props','warn', tt('pMany'));
-  if (S.biz === 'yes') add('biz','warn', tt('biz'));
+  if (hasBiz()) add('biz','warn', tt('biz', {t: S.biz === 'ip' ? tr(['ИП','ЖК']) : tr(['ТОО','ЖШС'])}));
   if (S.prior === 'yes') add('prior','no', tt('prior'));
   if (S.deals === 'yes') add('deals','warn', tt('deals'));
   if (S.consent === 'against') add('consent','no', tt('consentNo'));
@@ -568,6 +599,7 @@ const X = {
   s2Kaspi:['{b}: до 6 мес. льготный {g} тг/мес., потом {r} тг/мес.','{b}: 6 айға дейін жеңілдік {g} тг/ай, кейін {r} тг/ай'],
   s2Term:['Срок по каждому банку станет длиннее до 1 года (бывает 2 мес., бывает 10).','Әр банк бойынша мерзім 1 жылға дейін ұзарады (2 ай да, 10 ай да болуы мүмкін).'],
   s2Sep:['📘 Каждый банк: отдельный график и отдельное заявление.','📘 Әр банк: жеке график және жеке өтініш.'],
+  s2Young:['📘 Кредит получен недавно: №{n}. Банк может не пойти навстречу, уточни у руководителя (6 или 12 мес.).','📘 Несие жақында алынған: №{n}. Банк келіспеуі мүмкін, басшыдан нақтыла (6 не 12 ай).'],
   s2Over:['Даже после снижения платёж больше дохода: смотри Восстановление.','Азайғаннан кейін де төлем табыстан көп: Қалпына келтіруді қара.'],
   s2Time:['📘 Ответ банка 3–15 рабочих дней, вся работа от 15 рабочих дней до месяца.','📘 Банк жауабы 3–15 жұмыс күні, барлық жұмыс 15 жұмыс күнінен айға дейін.'],
   p2Bank:['{b} (платёж {p}): {x}','{b} (төлем {p}): {x}'],
@@ -766,7 +798,9 @@ function evalServices(f){
       }
       r.lines.push(xx('s2Term'), xx('s2Sep'), xx('s2Time'));
       r.term = '+2–12';
-      if (S.docs === 'decision') { r.st = 'check'; r.lawyer.push(tt('docDec')); }
+      if (docsVisible() && S.docs === 'decision') { r.st = 'check'; r.lawyer.push(tt('docDec')); }
+      const young = now.filter(x => { const m = monthsSince(x.l.got); return x.l.got && m !== null && m >= 0 && m < 12; });
+      if (young.length) { r.st = 'check'; r.why.push(xx('s2Young', {n: young.map(x => x.n + ' (' + monthsSince(x.l.got) + ' ' + tr(UI.month) + ')').join(', ')})); }
       r.say = tr(SAY[2]);
     }
   }
@@ -842,7 +876,7 @@ function evalServices(f){
       if (f.total > LIMIT) rs.push(xx('r5Sum'));
       if (pr.any) rs.push(xx('r5Prop'));
       if (S.job === 'official' || S.job === 'pension') rs.push(xx('r5Inc'));
-      if (S.biz === 'yes') rs.push(xx('r5Biz'));
+      if (hasBiz()) rs.push(xx('r5Biz'));
       if (has('types','other') || has('types','pawn') || rows.some(x => x.l.cr === 'pawn')) rs.push(xx('r5Other'));
       const court = rs.length > 0 && !over5;
       if (!f.total) r.miss.push(xx('mTotal'));
@@ -879,7 +913,7 @@ function evalServices(f){
   { const r = mk(); R[6] = r;
     const stops = [];
     if (S.job && S.job !== 'official') stops.push(xx('s6Job'));
-    if (S.biz === 'yes') stops.push(xx('s6Biz'));
+    if (hasBiz()) stops.push(xx('s6Biz'));
     if (rows.length && !f.debtTypes) stops.push(xx('s5NoDebt'));
     if (stops.length) { r.st = 'no'; r.why = stops; }
     else {
@@ -896,7 +930,7 @@ function evalServices(f){
         else if (left >= -50000) { r.st = 'law'; r.why.push(xx('s6Minus')); }
         else { r.st = 'no'; r.why.push(xx('s6Short', {x: fmt(-left)})); }
         if (r.st !== 'no') {
-          if (f.totalPay && f.totalPay <= f.inc) { if (r.st === 'yes') r.st = 'check'; r.why.push(xx('s6PayLow')); }
+          if (f.totalPay && f.totalPay <= f.inc) { r.payLow = true; if (r.st === 'yes') r.st = 'check'; r.why.push(xx('s6PayLow')); }
           if (propStats().many) { r.st = 'law'; r.lawyer.push(xx('s6Props')); }
           if (S.deals === 'yes') { r.lawyer.push(xx('s5Deals', {t: S.dealsText || '—'})); if (r.st === 'yes' || r.st === 'check') r.st = 'law'; }
           r.after = {lo: plan, hi: plan};
@@ -968,6 +1002,8 @@ function loanTargets(){
 
 const ORDER = [4, 6, 5, 3, 2, 1];
 function pickMain(R){
+  // notes: restoration is for payments above salary; if they are lower and Optimization fits, Optimization leads
+  if (R[6].payLow && ['yes','check'].includes(R[2].st) && ['yes','check','law'].includes(R[6].st)) return 2;
   for (const want of ['yes', 'diag', 'check', 'law'])
     for (const k of ORDER) if (R[k].st === want) return +k;
   return null;
@@ -994,7 +1030,7 @@ function fieldHtml(q){
 
 const F = {
   cr:['Кредитор','Кредитор'], kind:['Вид кредита','Несие түрі'], debt:['Остаток долга (необязательно)','Қарыз қалдығы (міндетті емес)'],
-  amt:['Сумма займа (для цены МФО)','Займ сомасы (МҚҰ бағасы үшін)'], pay:['Платёж в месяц','Айлық төлем'], day:['День платежа','Төлем күні'],
+  amt:['Сумма займа (для цены МФО)','Займ сомасы (МҚҰ бағасы үшін)'], pay:['Платёж в месяц','Айлық төлем'], got:['Когда получил кредит','Несиені қашан алды'],
   od:['Просрочка, дней (0 = нет)','Мерзімі өткен күн (0 = жоқ)'], def:['Отсрочка / реструктуризация','Отсрочка / қайта құрылымдау'],
   pk:['Вид имущества','Мүлік түрі'], po:['Чьё','Кімдікі'], pp:['В залоге (ипотека, автокредит)','Кепілде (ипотека, автонесие)'], ponly:['Единственное жильё','Жалғыз баспана'],
   choose:['— выбери —','— таңда —'],
@@ -1008,7 +1044,7 @@ function loansHtml(){
       '<div class="row2">' +
       t('cr', '<select data-arr="loans" data-i="' + i + '" data-f="cr">' + optsOf(CRED, l.cr, tr(F.choose)) + '</select>') +
       t('kind', '<select data-arr="loans" data-i="' + i + '" data-f="kind">' + optsOf(KIND, l.kind) + '</select>') +
-      t('pay', inp('pay')) + t('day', inp('day')) + t('od', inp('od')) +
+      t('pay', inp('pay')) + t('got', '<input type="date" data-arr="loans" data-i="' + i + '" data-f="got" value="' + esc(l.got || '') + '">') + t('od', inp('od')) +
       t('def', '<select data-arr="loans" data-i="' + i + '" data-f="def">' + optsOf(DEF, l.def) + '</select>') +
       t('debt', inp('debt')) +
       '<div class="mfoAmt" data-i="' + i + '"><label>' + esc(tr(F.amt)) + '</label>' + inp('amt') + '</div>' +
@@ -1065,7 +1101,7 @@ function onInput(e){
     const arr = S[el.dataset.arr], i = +el.dataset.i, fk = el.dataset.f;
     if (!arr[i]) return;
     if (el.type === 'checkbox') arr[i][fk] = el.checked;
-    else if (el.tagName === 'SELECT') arr[i][fk] = el.value;
+    else if (el.tagName === 'SELECT' || el.type === 'date') arr[i][fk] = el.value;
     else { arr[i][fk] = el.value.replace(/\D/g, ''); if (e.type === 'change') el.value = arr[i][fk] ? fmt(num(arr[i][fk])) : ''; }
     save(); refresh(); return;
   }
@@ -1118,6 +1154,7 @@ function afterHtml(f, r){
   if (f.famInc) {
     h += kv(tr(UI.newLoad), (pct(a.lo, f.famInc) === pct(a.hi, f.famInc) ? pct(a.lo, f.famInc) : pct(a.lo, f.famInc) + '–' + pct(a.hi, f.famInc)));
     h += kv(tr(UI.newLeft), rng(leftLo, leftHi) + ' ' + tr(UI.tg), leftLo < 0 ? 'neg' : 'pos');
+    if (f.costs) h += kv(tr(UI.newLeftAll), rng(leftLo - f.costs, leftHi - f.costs) + ' ' + tr(UI.tg), leftLo - f.costs < 0 ? 'neg' : 'pos');
   }
   if (r.term) h += kv(tr(UI.termL), r.term + ' ' + tr(UI.month));
   return h + '</div>';
@@ -1150,11 +1187,13 @@ function renderResult(f){
   // current load
   if (f.loans.length || f.famInc) {
     h += '<div class="box"><h3>' + esc(tr(UI.loadH)) + '</h3>';
+    if (f.alimony) h += kv(tr(UI.alimL), '−' + fmt(f.alimony) + ' ' + tr(UI.tg));
     h += kv(tr(UI.famInc), fmt(f.famInc) + ' ' + tr(UI.tg));
     h += kv(tr(UI.payAll), fmt(f.totalPay) + ' ' + tr(UI.tg));
     h += kv(tr(UI.loadP), pct(f.totalPay, f.famInc), f.totalPay > f.famInc ? 'neg' : '');
     h += kv(fill(tr(UI.pmFam), {n: f.people}), fmt(f.pmFam) + ' ' + tr(UI.tg));
     h += kv(tr(UI.leftNow), fmt(f.left) + ' ' + tr(UI.tg), f.left < 0 ? 'neg' : 'pos');
+    if (f.costs) { h += kv(tr(UI.costsL), fmt(f.costs) + ' ' + tr(UI.tg)); h += kv(tr(UI.leftAll), fmt(f.leftAll) + ' ' + tr(UI.tg), f.leftAll < 0 ? 'neg' : 'pos'); }
     if (f.total) h += kv(tr(UI.debtAll), fmt(f.total) + ' ' + tr(UI.tg));
     h += '</div>';
   }
@@ -1212,16 +1251,16 @@ function summary(){
   L1.push('- ' + tr(['Работа','Жұмыс']) + ': ' + radio('job') + (num(S.income) ? ', ' + fmt(num(S.income)) + ' тг' : ''));
   L1.push('- ' + tr(['Дети (до 18)','Балалар (18-ге дейін)']) + ': ' + (S.kids || 0) + ' (' + (S.kids18 || 0) + ')');
   L1.push('- ' + tr(['Брак','Неке']) + ': ' + yn(S.married) + (S.married === 'yes' ? ', ' + tr(['супруг(а) работает','жұбайы жұмыс істейді']) + ': ' + yn(S.spWork) + (num(S.spInc) ? ', ' + fmt(num(S.spInc)) + ' тг' : '') : ''));
-  L1.push('- ' + tr(['Пособия, доп. доход','Жәрдемақы, қосымша табыс']) + ': ' + fmt(num(S.benefits)) + (S.asp ? ' (АСП 6 мес.)' : '') + '; ' + tr(['иждивенцы','асыраудағылар']) + ': ' + (S.dep || 0) + '; ' + tr(['расходы','шығын']) + ': ' + fmt(num(S.costs)));
+  L1.push('- ' + tr(['Пособия, доп. доход','Жәрдемақы, қосымша табыс']) + ': ' + fmt(num(S.benefits)) + (S.asp ? ' (АСП 6 мес.)' : '') + '; ' + tr(['иждивенцы','асыраудағылар']) + ': ' + (S.dep || 0) + '; ' + tr(['алименты','алимент']) + ': ' + fmt(f.alimony) + '; ' + tr(['расходы (аренда, лечение, учёба, другое)','шығын (жалдау, ем, оқу, басқа)']) + ': ' + fmt(num(S.rent)) + ' / ' + fmt(num(S.med)) + ' / ' + fmt(num(S.edu)) + ' / ' + fmt(num(S.otherCost)));
   L1.push('- ' + tr(['Общий долг','Жалпы қарыз']) + ': ' + (f.total ? fmt(f.total) : '—') + '; ' + tr(['платежи в месяц','айлық төлем']) + ': ' + fmt(f.totalPay));
-  S.loans.forEach((l, i) => { if (l.cr) L1.push('  №' + (i + 1) + ' ' + credName(l) + ', ' + lbl(KIND, l.kind) + ', ' + tr(['платёж','төлем']) + ' ' + fmt(num(l.pay)) + ', ' + tr(['просрочка','мерзімі өткен']) + ' ' + num(l.od) + ' ' + tr(['дн.','күн']) + (num(l.debt) ? ', ' + tr(['остаток','қалдық']) + ' ' + fmt(num(l.debt)) : '') + ', ' + tr(['отсрочка','отсрочка']) + ': ' + lbl(DEF, l.def)); });
+  S.loans.forEach((l, i) => { if (l.cr) L1.push('  №' + (i + 1) + ' ' + credName(l) + ', ' + lbl(KIND, l.kind) + ', ' + tr(['платёж','төлем']) + ' ' + fmt(num(l.pay)) + ', ' + tr(['просрочка','мерзімі өткен']) + ' ' + num(l.od) + ' ' + tr(['дн.','күн']) + (l.got ? ', ' + tr(['получен','алынған']) + ' ' + l.got : '') + (num(l.debt) ? ', ' + tr(['остаток','қалдық']) + ' ' + fmt(num(l.debt)) : '') + ', ' + tr(['отсрочка','отсрочка']) + ': ' + lbl(DEF, l.def)); });
   L1.push('- ' + tr(['Причина','Себеп']) + ': ' + radio('reason') + (S.loans.some(isMfo) ? '; ' + tr(['справка','анықтама']) + ': ' + yn(S.proof) : ''));
   if (f.anyOverdue) L1.push('- ' + tr(['Последний платёж','Соңғы төлем']) + ': ' + (S.lastPay || '—') + (S.egov ? ' (eGov ✓)' : ''));
   L1.push('- ' + tr(['Реестр','Тізілім']) + ': ' + radio('reg') + (S.reg === 'arrest' ? ', ' + radio('arrType') + ', ' + (S.arrDate || '—') + ', ' + tr(['забрали имущество','мүлік алынды']) + ': ' + yn(S.arrTaken) + (num(S.withhold) ? ', ' + tr(['удержание','ұстау']) + ' ' + num(S.withhold) + '%' : '') : ''));
-  L1.push('- ' + tr(['Документы суда/нотариуса','Сот/нотариус құжаты']) + ': ' + radio('docs') + (S.docDate ? ' (' + S.docDate + ')' : ''));
+  if (docsVisible()) L1.push('- ' + tr(['Документы суда/нотариуса','Сот/нотариус құжаты']) + ': ' + radio('docs') + (S.docDate ? ' (' + S.docDate + ')' : ''));
   const ps = S.props.filter(p => p.kind).map(p => lbl(PKIND, p.kind) + ' (' + lbl(POWN, p.own) + (p.pledged ? ', ' + tr(['в залоге','кепілде']) : '') + (p.only ? ', ' + tr(['единственное','жалғыз']) : '') + ')');
   L1.push('- ' + tr(['Имущество','Мүлік']) + ': ' + (ps.join('; ') || tr(UI.no)));
-  L1.push('- ' + tr(['ИП/ТОО','ЖК/ЖШС']) + ': ' + yn(S.biz) + '; ' + tr(['банкротство за 7 лет','7 жылдағы банкроттық']) + ': ' + yn(S.prior) + '; ' + tr(['сделки за 3 года','3 жылдағы мәміле']) + ': ' + yn(S.deals) + (S.dealsText ? ' (' + S.dealsText + ')' : ''));
+  L1.push('- ' + tr(['ИП/ТОО','ЖК/ЖШС']) + ': ' + radio('biz') + '; ' + tr(['банкротство за 7 лет','7 жылдағы банкроттық']) + ': ' + yn(S.prior) + '; ' + tr(['сделки за 3 года','3 жылдағы мәміле']) + ': ' + yn(S.deals) + (S.dealsText ? ' (' + S.dealsText + ')' : ''));
   if (S.married === 'yes') L1.push('- ' + tr(['Согласие супруга(и)','Жұбайының келісімі']) + ': ' + radio('consent'));
   L1.push('');
   L1.push(tr(UI.sumSvc) + ':');
