@@ -255,6 +255,9 @@ const isBank = l => BANKS.includes(l.cr);
 const isMfo = l => l.cr === 'mfoBig' || l.cr === 'mfoSmall';
 const isCons = l => ['cons','card','install'].includes(l.kind);
 const isSecured = l => ['auto','mortgage','pledge'].includes(l.kind);
+const MFO_OPT = 200000;   // owner 11.12.2026: MFO loan over 200 000 rather goes to Optimization
+const mfoAmt = l => num(l.amt) || num(l.debt);
+const isMfoOpt = l => isMfo(l) && mfoAmt(l) > MFO_OPT && num(l.od) < 90;
 
 // ================= form config =================
 const YN = [['no', UI.no], ['yes', UI.yes]];
@@ -385,7 +388,8 @@ const T = {
   lColl:['Долг у коллектора: это Новый график (просрочка уже 90+).','Қарыз коллекторда: бұл Жаңа график (90+ өткен).'],
   lDefNo:['⚖️ Реструктуризация за 12 мес. не помогла: этот кредит можно включить в объединение.','⚖️ 12 айдағы қайта құрылымдау көмектеспеді: бұл несиені біріктіруге қосуға болады.'],
   lDefActive:['⚖️ Действующая отсрочка больше 3 мес. мешает объединению кредитов.','⚖️ 3 айдан ұзақ жүріп жатқан отсрочка біріктіруге кедергі.'],
-  lAmt:['Сумма займа нужна для цены (прайс МФО).','Займ сомасы баға үшін керек (МҚҰ прайсы).'],
+  lAmt:['Сумма займа нужна для цены и выбора услуги (больше 200 000 → Оптимизация).','Займ сомасы баға мен қызметті таңдау үшін керек (200 000-нан көп → Оңтайландыру).'],
+  lMfoOpt:['📘 Займ больше 200 000: подходит и к Реструктуризации МФО, и к Оптимизации (скорее Оптимизация). Цену по МФО уточни у руководителя.','📘 200 000-нан көп займ: МҚҰ қайта құрылымдауына да, Оңтайландыруға да келеді (көбіне Оңтайландыру). МҚҰ бағасын басшыдан нақтыла.'],
   // other
   reasonBad:['📘 МФО: при добровольной причине не берём.','📘 МҚҰ: ерікті себеп болса, алмаймыз.'],
   reasonOk:['📘 Причина вынужденная: для МФО подходит.','📘 Себеп мәжбүрлі: МҚҰ үшін келеді.'],
@@ -397,7 +401,7 @@ const T = {
   regNo:['📘 Без проверки реестра услугу не предлагаем.','📘 Тізілімді тексермей қызмет ұсынбаймыз.'],
   regClean:['Чисто: можно предлагать услугу.','Таза: қызмет ұсынуға болады.'],
   regArr:['📘 СТОП: по телефону не продаём. Записываем на диагностику к специалисту.','📘 ТОҚТА: телефонмен сатпаймыз. Маманға диагностикаға жазамыз.'],
-  arrBank:['Внутренний (банковский) арест: цены в прайсе нет, уточни.','Ішкі (банктік) тыйым: прайста бағасы жоқ, нақтыла.'],
+  arrBank:['Внутренний (банковский) арест: детали уточни у юриста.','Ішкі (банктік) тыйым: егжей-тегжейін заңгерден нақтыла.'],
   arrOld:['📘 Арест больше года назад: Снятие арестов не берём.','📘 Тыйым бір жылдан бұрын: Арестті шешуді алмаймыз.'],
   arrSoon:['📘 Скоро год с ареста (ещё {m} мес.): нужно спешить.','📘 Тыйымға жылға жуық (тағы {m} ай): асығу керек.'],
   arrTaken:['📘 Имущество уже забрали: выиграть в суде шансов нет.','📘 Мүлікті алып қойған: сотта жеңу мүмкіндігі жоқ.'],
@@ -455,6 +459,7 @@ function tipsFor(f){
     if (l.cr === 'halyk' && od >= 60) add(k,'info', tt('lHalyk'));
     if (isMfo(l)) {
       if (!num(l.amt)) add(k,'info', tt('lAmt'));
+      if (isMfoOpt(l)) add(k,'warn', tt('lMfoOpt'));
       if (od === 0) add(k,'warn', tt('lMfo0'));
       else if (od <= 30) add(k,'ok', tt('lMfoBest'));
       else if (od > 180) add(k,'no', tt('lMfoOld'));
@@ -538,7 +543,7 @@ const X = {
   mReg:['проверка реестра','тізілімді тексеру'], mBiz:['ИП/ТОО','ЖК/ЖШС'], mPrior:['банкротство за 7 лет','7 жылдағы банкроттық'],
   mLp:['дата последнего платежа','соңғы төлем күні'], mKids:['дети до 18','18-ге толмаған балалар'], mMar:['брак','неке'],
   mReason:['причина неуплаты','төлемеу себебі'], mProof:['справка','анықтама'], mArr:['дата ареста и забрали ли имущество','тыйым күні және мүлік алынды ма'],
-  priceAsk:['цену уточнить (нет в прайсе)','бағасын нақтыла (прайста жоқ)'],
+  priceAsk:['цену уточнить у руководителя (нет в прайсе)','бағасын басшыдан нақтыла (прайста жоқ)'],
   // 1 MFO
   s1None:['Нет займов в МФО.','МҚҰ займы жоқ.'],
   s1Rows:['Займы МФО: {n} шт.','МҚҰ займдары: {n} дана.'],
@@ -546,6 +551,7 @@ const X = {
   s1NoProof:['📘 Нет ни одной справки: не берём.','📘 Бір анықтама да жоқ: алмаймыз.'],
   s1NoInc:['📘 Дохода нет совсем: платить по графику нечем. Смотри банкротство.','📘 Табыс мүлде жоқ: графикпен төлеуге ақша жоқ. Банкроттықты қара.'],
   s1Old:['📘 Займ №{n}: старая просрочка, не берём (банкротство).','📘 №{n} займ: ескі мерзімі өту, алмаймыз (банкроттық).'],
+  s1ToOpt:['📘 Займ №{n} больше 200 000: подходит и сюда, и к Оптимизации.','📘 №{n} займ 200 000-нан көп: мұнда да, Оңтайландыруға да келеді.'],
   s1Mid:['📘 Займ №{n}: просрочка 3–6 мес., уточни у руководителя.','📘 №{n} займ: 3–6 ай өткен, басшыдан нақтыла.'],
   s1Zero:['📘 Займ №{n}: просрочки нет, в материалах не сказано: уточни.','📘 №{n} займ: мерзімі өтпеген, материалда жоқ: нақтыла.'],
   s1Small:['Мелкие МФО: график 3–12 мес.','Ұсақ МҚҰ: 3–12 ай график.'],
@@ -584,7 +590,7 @@ const X = {
   s4Taken:['📘 ЧСИ уже забрал имущество: шансов нет.','📘 ЖСО мүлікті алып қойған: мүмкіндік жоқ.'],
   s4Ok:['Арест ЧСИ, имущество не забрали: шанс есть.','ЖСО тыйымы, мүлік алынбаған: мүмкіндік бар.'],
   s4How:['📘 Только через суд, клиент участвует по WhatsApp, юристы готовят. Примерно 1–2 мес. Решает суд: 50 на 50.','📘 Тек сот арқылы, клиент WhatsApp арқылы қатысады, заңгерлер дайындайды. Шамамен 1–2 ай. Сот шешеді: 50/50.'],
-  p4:['{t} арест, долг {d}: {p}','{t} тыйым, қарыз {d}: {p}'],
+  p4:['{t} арест: цену всегда уточняет юрист','{t} тыйым: бағасын әрқашан заңгер нақтылайды'],
   arrN:['Нотариальный','Нотариалдық'], arrC:['Судебный','Соттық'], arrB:['Внутренний','Ішкі'],
   // 5 bankruptcy
   s5NoDebt:['Нет долгов банкам, МФО или коллекторам.','Банк, МҚҰ, коллектор алдында қарыз жоқ.'],
@@ -621,6 +627,7 @@ const X = {
   s6Free:['📘 Все кредиты: ипотека, авто, потребительские, займы. Можно с просрочкой и с арестом счетов. Платить ли в досудебный период, решает клиент.','📘 Барлық несие: ипотека, авто, тұтынушылық, займ. Мерзімі өтсе де, шотқа тыйым болса да болады. Сотқа дейін төлеу-төлемеуді клиент шешеді.'],
   s6Fee:['⚖️ По закону вознаграждение управляющего 1 МЗП в месяц, в конспекте 85 000: уточни у юриста, что говорить.','⚖️ Заң бойынша басқарушыға айына 1 ЕТЖ, конспектіде 85 000: не айтуды заңгерден нақтыла.'],
   p6:['Долг {d}: {p}','{d} қарыз: {p}'],
+  p6Low:['Долг {d} (меньше 5 млн): 500 000 по умолчанию, цену уточнить у руководителя','{d} қарыз (5 млн-нан аз): әдепкі 500 000, бағасын басшыдан нақтыла'],
   pFm6:['85 000 тг: финансовому управляющему (обязательно)','85 000 тг: қаржы басқарушысына (міндетті)'],
   pVal6:['20–30 тыс. тг: оценка имущества','20–30 мың тг: мүлікті бағалау'],
   // merge
@@ -649,11 +656,6 @@ function priceMfoRow(amount){
   return null;
 }
 function priceOpt(pay){ return pay < 150000 ? 50000 : pay < 500000 ? 75000 : Math.round(pay * 0.5); }
-function priceArrest(type, debt){
-  if (type === 'notary') return debt <= 1000000 ? 30000 : debt <= 2000000 ? 70000 : debt >= 3000000 ? 100000 : null;
-  if (type === 'court') return debt <= 1000000 ? 100000 : debt <= 2000000 ? 150000 : debt >= 3000000 ? Math.round(debt * 0.1) : null;
-  return null;
-}
 function priceRest(debt){
   if (debt >= 5000000 && debt < 10000000) return 500000;
   if (debt >= 10000000 && debt < 15000000) return 750000;
@@ -681,7 +683,8 @@ function evalServices(f){
       if (noInc && S.job) stops.push(xx('s1NoInc'));
       const ok = [], chk = [];
       mf.forEach(x => {
-        if (x.od > 180) r.why.push(xx('s1Old', {n: x.n}));
+        if (isMfoOpt(x.l)) { ok.push(x); r.why.push(xx('s1ToOpt', {n: x.n})); }
+        else if (x.od > 180) r.why.push(xx('s1Old', {n: x.n}));
         else if (x.od > 90) { chk.push(x); r.why.push(xx('s1Mid', {n: x.n})); }
         else if (x.od === 0) { chk.push(x); r.why.push(xx('s1Zero', {n: x.n})); }
         else ok.push(x);
@@ -724,7 +727,7 @@ function evalServices(f){
   // ---------- 2. Optimization ----------
   { const r = mk(); R[2] = r;
     const bankRows = rows.filter(x => isBank(x.l));
-    const elig = bankRows.filter(x => x.l.cr !== 'islamic' && isCons(x.l));
+    const elig = bankRows.filter(x => x.l.cr !== 'islamic' && isCons(x.l)).concat(rows.filter(x => isMfoOpt(x.l)));
     const excl = bankRows.filter(x => !elig.includes(x));
     const now = elig.filter(x => x.od < 90), to3 = elig.filter(x => x.od >= 90);
     if (!rows.length) r.miss.push(xx('mLoans'));
@@ -740,7 +743,7 @@ function evalServices(f){
       if (near.length && near.length === now.length) r.st = 'check';
       // group by bank (otherBank rows stay separate)
       const groups = {};
-      now.forEach(x => { const key = x.l.cr === 'otherBank' ? 'ob' + x.n : x.l.cr; (groups[key] = groups[key] || {cr: x.l.cr, rows: [], pay: 0}).rows.push(x); groups[key].pay += x.pay; });
+      now.forEach(x => { const key = x.l.cr === 'otherBank' || isMfo(x.l) ? 'ob' + x.n : x.l.cr; (groups[key] = groups[key] || {cr: x.l.cr, rows: [], pay: 0}).rows.push(x); groups[key].pay += x.pay; });
       let lo = 0, hi = 0, loG = 0, hiG = 0, moved = 0;
       Object.values(groups).forEach(g => {
         const name = lbl(CRED, g.cr) + (g.rows.length > 1 ? ' (№' + g.rows.map(x => x.n).join(', ') + ')' : ' (№' + g.rows[0].n + ')');
@@ -818,9 +821,7 @@ function evalServices(f){
       r.warn.push(tt('arrLaw'));
       r.term = '1–2';
       const tname = S.arrType === 'notary' ? xx('arrN') : S.arrType === 'court' ? xx('arrC') : S.arrType === 'bank' ? xx('arrB') : '?';
-      const p = f.total && S.arrType ? priceArrest(S.arrType, f.total) : null;
-      if (p === null) r.priceUnknown = true; else r.priceSum = p;
-      r.price.push(xx('p4', {t: tname, d: f.total ? fmt(f.total) : '?', p: p === null ? xx('priceAsk') : fmt(p)}));
+      r.price.push(xx('p4', {t: tname}));
       r.say = tr(SAY[4]);
     }
   }
@@ -903,9 +904,12 @@ function evalServices(f){
           r.lines.push(xx('s6How'), xx('s6Free'), xx('s6Fee'), xx('mg6'));
           r.paid.push(xx('pFm6'));
           if (propStats().valuation) r.paid.push(xx('pVal6'));
-          const p = priceRest(f.total);
-          if (p === null) r.priceUnknown = true; else r.priceSum = p;
-          r.price.push(xx('p6', {d: fmt(f.total), p: p === null ? xx('priceAsk') : fmt(p)}));
+          if (f.total < 5000000) { r.priceSum = 500000; r.price.push(xx('p6Low', {d: fmt(f.total)})); }
+          else {
+            const p = priceRest(f.total);
+            if (p === null) r.priceUnknown = true; else r.priceSum = p;
+            r.price.push(xx('p6', {d: fmt(f.total), p: p === null ? xx('priceAsk') : fmt(p)}));
+          }
           r.say = tr(SAY[6]);
         }
       }
@@ -953,7 +957,7 @@ function loanTargets(){
   return S.loans.map((l, i) => ({l, n: i + 1, od: num(l.od)})).filter(r => r.l.cr).map(x => {
     let t;
     if (x.l.cr === 'pawn') t = xx('tgPawn');
-    else if (isMfo(x.l)) t = xx('tgMfo');
+    else if (isMfo(x.l)) t = isMfoOpt(x.l) ? xx('tgMfo') + ' / ' + xx('tgOpt') : xx('tgMfo');
     else if (x.l.cr === 'coll') t = xx('tgNew');
     else if (x.od >= 90) t = xx('tgNew');
     else if (x.l.cr !== 'islamic' && isCons(x.l)) t = xx('tgOpt');
