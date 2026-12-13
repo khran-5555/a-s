@@ -12,35 +12,53 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <title>ADAL QYZMET: шпаргалка звонка</title>
-<meta name="claude:search" content="Шпаргалка менеджера для звонка клиенту с долгами: вопросы по порядку скрипта, поля и галочки, подсказки под ответами. Справа считается нагрузка и подбирается подходящая услуга с ценой. Переключатель русский и казахский, скрипт за кнопкой.">
+<meta name="claude:search" content="Шпаргалка менеджера и мини-CRM: вопросы звонка по порядку, подсказки, подбор услуги с ценой и расчётом до и после, список клиентов с этапами и заметками, календарь перезвонов с напоминаниями, текст для юриста на казахском. Светлая и тёмная тема, 2026 и 2027 год.">
 <style>
-:root{--bg:#f4f2ee;--card:#fff;--ink:#17202a;--mute:#5d6875;--line:#d8d3ca;--accent:#0f5f5c;--ok:#1d6b34;--okbg:#e3f3e6;--warn:#8a5a00;--warnbg:#fff2d1;--no:#a3231b;--nobg:#fde5e2;--wait:#37475a;--waitbg:#e6ebf2;--diag:#5b2a86;--diagbg:#efe5f8}
-@media (prefers-color-scheme:dark){:root{--bg:#12161b;--card:#1b222a;--ink:#e9edf1;--mute:#9aa6b3;--line:#313b46;--accent:#5cc4bd;--ok:#8fdca0;--okbg:#163322;--warn:#f1c766;--warnbg:#3a2e10;--no:#ff9d94;--nobg:#3d1b18;--wait:#c3d0de;--waitbg:#232e3b;--diag:#d4b2f2;--diagbg:#2e2140}}
+:root{--bg:#f4f2ee;--card:#fff;--ink:#17202a;--mute:#5d6875;--line:#d8d3ca;--accent:#0f5f5c;--ok:#1d6b34;--okbg:#e3f3e6;--warn:#8a5a00;--warnbg:#fff2d1;--no:#a3231b;--nobg:#fde5e2;--wait:#37475a;--waitbg:#e6ebf2;--diag:#5b2a86;--diagbg:#efe5f8;--req:#d0342c;--fil:#2e8b47;--optc:#d9a400;color-scheme:light}
+:root[data-theme=dark]{--bg:#12161b;--card:#1b222a;--ink:#e9edf1;--mute:#9aa6b3;--line:#313b46;--accent:#5cc4bd;--ok:#8fdca0;--okbg:#163322;--warn:#f1c766;--warnbg:#3a2e10;--no:#ff9d94;--nobg:#3d1b18;--wait:#c3d0de;--waitbg:#232e3b;--diag:#d4b2f2;--diagbg:#2e2140;--req:#ff6b61;--fil:#5fcf7c;--optc:#e6be3c;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:8px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 header h1{font-size:17px;margin:0;flex:1;min-width:180px}
-button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer}
+header .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;line-height:1.2}
 button.on{background:var(--accent);border-color:var(--accent);color:var(--card)}
 button.armed{background:var(--no);border-color:var(--no);color:#fff}
-main{max-width:1240px;margin:0 auto;padding:14px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:1000px){main{grid-template-columns:minmax(0,1fr) 450px;align-items:start}aside{position:sticky;top:70px;max-height:calc(100vh - 84px);overflow:auto}}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:700}
+button.pri.dirty::after{content:" •"}
+.badge{background:var(--no);color:#fff;border-radius:999px;font-size:12px;padding:0 6px;font-weight:700;min-width:18px;text-align:center}
+.badge:empty{display:none}
+#progress{font-size:13.5px;color:var(--mute);cursor:pointer;white-space:nowrap}
+#progress b{color:var(--req)}
+#progress.done b{color:var(--fil)}
+main{max-width:1280px;margin:0 auto;padding:14px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1000px){main{grid-template-columns:minmax(0,1fr) 470px;align-items:start}aside{position:sticky;top:110px;max-height:calc(100vh - 124px);overflow:auto}}
 section,aside>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 section{margin-bottom:14px}
-h2{font-size:16px;margin:0 0 10px;color:var(--accent)}
-.q{margin:0 0 14px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
-.q:last-child{border-bottom:0;padding-bottom:0;margin-bottom:0}
+h2{font-size:16px;margin:0 0 10px;color:var(--accent);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+h2 .tg{display:flex;gap:4px;margin-left:auto}
+h2 .tg button{padding:4px 12px;font-size:14px}
+.q{margin:0 0 10px;padding:8px 10px;border:1.5px solid transparent;border-left-width:5px;border-radius:10px}
+.q.rq0{border-color:var(--req)}
+.q.rq1{border-color:var(--fil)}
+.q.op{border-color:var(--optc)}
 .say{background:var(--waitbg);border-radius:8px;padding:7px 10px;margin-bottom:7px;font-size:15.5px}
 .say::before{content:"🗣 "}
 .lbl{display:block;font-weight:600;margin:0 0 6px}
 .hint{color:var(--mute);font-size:13.5px;margin:2px 0 6px}
-input[type=text],input[type=date],select,textarea{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=text],input[type=tel],input[type=date],input[type=datetime-local],input[type=search],select,textarea{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input.ph{font-size:20px;font-weight:700;letter-spacing:.5px}
 .opts{display:flex;gap:8px;flex-wrap:wrap}
 .opt{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer;flex:1 1 170px}
 .opt:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 input[type=radio],input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);flex:none}
 .row2{display:grid;gap:8px 10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end}
-.row2 label{font-size:13.5px;color:var(--mute);display:block}
+.row2 label,.mini label{font-size:13.5px;color:var(--mute);display:block}
+.mini{display:grid;gap:6px 8px;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));margin-top:6px}
+.rowx{display:grid;gap:6px;grid-template-columns:130px 1fr auto;align-items:center;margin-bottom:6px}
+.rowx.c4{grid-template-columns:130px 110px 1fr auto}
+.rowx button{padding:6px 10px}
+@media (max-width:600px){.rowx,.rowx.c4{grid-template-columns:1fr 1fr}.rowx input[data-f=text]{grid-column:1/-1}}
 .tips:empty{display:none}
 .tip{margin:5px 0 0;border-radius:7px;padding:5px 9px;font-size:13.5px;border-left:4px solid currentColor}
 .t-no{background:var(--nobg);color:var(--no);font-weight:600}
@@ -51,8 +69,9 @@ input[type=radio],input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;acc
 .item{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
 .item .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:600}
 .item .head button{padding:3px 10px;font-size:13px}
-.add{width:100%;border-style:dashed;color:var(--accent);font-weight:600}
+.add{width:100%;border-style:dashed;color:var(--accent);font-weight:600;justify-content:center}
 a{color:var(--accent)}
+.code{font:700 18px/1.3 ui-monospace,Consolas,monospace;color:var(--accent)}
 #result h3{font-size:14px;margin:12px 0 4px}
 #result ul{margin:0;padding-left:18px}
 #result li{margin-bottom:3px}
@@ -61,7 +80,13 @@ a{color:var(--accent)}
 .box h3:first-child{margin-top:2px}
 .kv{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;padding:2px 0}
 .kv b{white-space:nowrap}
+.kv.sub{font-size:13px;color:var(--mute);padding-left:10px}
+.kv.tot{border-top:1px solid var(--line);margin-top:3px;padding-top:4px}
 .neg{color:var(--no)} .pos{color:var(--ok)}
+table.ba{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0}
+table.ba td,table.ba th{padding:3px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.ba td:first-child,table.ba th:first-child{text-align:left;white-space:normal}
+.need{background:var(--nobg);color:var(--no);border-radius:8px;padding:6px 10px;font-weight:700;margin:6px 0}
 .svc{border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .svc.main{border-color:var(--accent)}
 .svc .nm{font-size:16.5px;font-weight:700;margin:2px 0 4px}
@@ -81,71 +106,155 @@ details.card summary .st{margin-left:auto}
 details.card .body{padding:0 10px 8px;font-size:14px}
 table.lt{width:100%;border-collapse:collapse;font-size:13.5px}
 table.lt td,table.lt th{border-bottom:1px solid var(--line);padding:4px 3px;text-align:left;vertical-align:top}
-#jump{position:fixed;left:10px;right:80px;bottom:10px;z-index:6;font-weight:700;box-shadow:0 4px 14px #0004}
+#jump{position:fixed;left:10px;right:80px;bottom:10px;z-index:6;font-weight:700;box-shadow:0 4px 14px #0004;justify-content:center}
 #scriptBtn{position:fixed;right:10px;bottom:10px;z-index:7;font-weight:700;box-shadow:0 4px 14px #0004;background:var(--accent);color:var(--card);border-color:var(--accent);padding:10px 14px}
 @media (min-width:1000px){#jump{display:none}#scriptBtn{right:20px;bottom:20px}}
-@media (max-width:999px){main{padding-bottom:80px}header{gap:6px;padding:8px}header h1{flex-basis:100%;font-size:15px}header button{padding:5px 10px;font-size:14px}}
-#scriptBox{position:fixed;inset:0;z-index:20;background:#0007;display:flex;align-items:center;justify-content:center;padding:10px}
-#scriptBox>div{background:var(--card);border-radius:12px;max-width:760px;width:100%;max-height:92vh;display:flex;flex-direction:column}
-#scriptBox .top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700}
-#scriptBody{overflow:auto;padding:6px 16px 16px;font-size:15.5px}
+@media (max-width:999px){main{padding-bottom:80px}header{gap:6px;padding:8px}header h1{flex-basis:100%;font-size:15px}header button,header .btn{padding:5px 9px;font-size:14px}}
+.ovl{position:fixed;inset:0;z-index:20;background:#0007;display:flex;align-items:center;justify-content:center;padding:10px}
+.ovl>div{background:var(--card);border-radius:12px;max-width:980px;width:100%;max-height:94vh;display:flex;flex-direction:column}
+.ovl .top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700;flex-wrap:wrap}
+.ovl .body{overflow:auto;padding:10px 14px 16px}
+#scriptBody{font-size:15.5px}
 #scriptBody h4{color:var(--accent);margin:14px 0 6px;font-size:15px}
 #scriptBody ul{padding-left:18px;margin:4px 0}
 #scriptBody p{margin:6px 0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tools input,.tools select{flex:1 1 160px;width:auto}
+table.cl{width:100%;border-collapse:collapse;font-size:14.5px}
+table.cl th{font-size:13px;color:var(--mute);text-align:left;padding:5px 6px;border-bottom:2px solid var(--line)}
+table.cl td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.cl tr.rw{cursor:pointer}
+table.cl tr.rw:hover td{background:var(--waitbg)}
+table.cl td.mono{font-family:ui-monospace,Consolas,monospace;font-size:13.5px}
+.late{color:var(--no);font-weight:700}
+.cardh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.cardh .code{flex:1}
+.cols{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:800px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.panel{border:1px solid var(--line);border-radius:10px;padding:10px}
+.panel h3{margin:0 0 8px;font-size:15px;color:var(--accent)}
+pre.txt{white-space:pre-wrap;font:13px/1.45 ui-monospace,Consolas,monospace;margin:0;max-height:420px;overflow:auto}
+.note,.task{border-bottom:1px dashed var(--line);padding:6px 0;font-size:14.5px}
+.note small,.task small{color:var(--mute);display:block;font-size:12.5px}
+.task{display:flex;gap:8px;align-items:flex-start}
+.task .tx{flex:1}
+.task.done .tx{text-decoration:line-through;color:var(--mute)}
+.task button{padding:3px 9px;font-size:13px}
+.addrow{display:grid;gap:6px;grid-template-columns:minmax(0,1fr) auto;margin-top:8px}
+.addrow.t3{grid-template-columns:200px minmax(0,1fr) auto}
+@media (max-width:600px){.addrow.t3{grid-template-columns:1fr}}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
+.cal .dw{font-size:12px;color:var(--mute);text-align:center}
+.cal .d{border:1px solid var(--line);border-radius:8px;min-height:52px;padding:4px;cursor:pointer;font-size:14px;position:relative}
+.cal .d.oth{opacity:.35}
+.cal .d.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cal .d.sel{background:var(--waitbg)}
+.cal .d .n{position:absolute;right:4px;bottom:4px;background:var(--accent);color:var(--card);border-radius:999px;font-size:11.5px;padding:0 6px;font-weight:700}
+.cal .d .n.late{background:var(--no);color:#fff}
+.calnav{display:flex;gap:8px;align-items:center}
+.calnav b{flex:1;text-align:center}
+#toasts{position:fixed;bottom:70px;right:10px;z-index:40;display:flex;flex-direction:column;gap:8px;max-width:min(420px,calc(100vw - 20px))}
+.toast{background:var(--card);border:2px solid var(--accent);border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px #0005;font-size:14.5px}
+.toast.rem{border-color:var(--no)}
+.toast .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.toast .acts button{padding:5px 10px;font-size:13.5px}
 #summary{min-height:200px;font:13px/1.4 ui-monospace,Consolas,monospace;margin-top:8px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.actions select{width:100%;min-width:0;max-width:100%;flex:1 1 200px}
+#cStage{max-width:100%}
 .hidden{display:none!important}
 </style>
 </head>
 <body>
 <header>
   <h1 id="title"></h1>
-  <button id="lang-ru" type="button">RU</button>
-  <button id="lang-kk" type="button">KZ</button>
-  <button id="reset" type="button"></button>
+  <div class="grp">
+    <a id="regBtn" class="btn" href="https://aisoip.adilet.gov.kz/debtors" target="_blank" rel="noopener"></a>
+    <button id="lang-ru" type="button">RU</button>
+    <button id="lang-kk" type="button">KZ</button>
+    <button id="themeBtn" type="button"></button>
+    <button id="yearBtn" type="button"></button>
+  </div>
+  <div class="grp">
+    <button id="saveBtn" type="button" class="pri"></button>
+    <button id="clientsBtn" type="button"></button>
+    <button id="calBtn" type="button"></button>
+    <button id="reset" type="button"></button>
+    <span id="progress"></span>
+  </div>
 </header>
 <main>
   <div id="form"></div>
   <aside>
     <div>
       <div id="result"></div>
-      <div class="actions"><button id="copy" type="button"></button></div>
+      <div class="actions">
+        <select id="lawSvc"></select>
+        <button id="copy" type="button"></button>
+        <button id="copyMe" type="button"></button>
+      </div>
       <textarea id="summary" class="hidden" readonly></textarea>
     </div>
   </aside>
 </main>
 <button id="jump" type="button"></button>
 <button id="scriptBtn" type="button">📜</button>
-<div id="scriptBox" class="hidden"><div>
-  <div class="top"><span id="scriptTitle"></span><button id="scriptClose" type="button">✕</button></div>
-  <div id="scriptBody"></div>
+<div id="scriptBox" class="ovl hidden"><div>
+  <div class="top"><span id="scriptTitle"></span><button data-close="scriptBox" type="button">✕</button></div>
+  <div class="body" id="scriptBody"></div>
 </div></div>
+<div id="crmBox" class="ovl hidden"><div>
+  <div class="top"><span id="crmTitle"></span><span class="grp" id="crmTabs"></span><button data-close="crmBox" type="button">✕</button></div>
+  <div class="body" id="crmBody"></div>
+</div></div>
+<div id="toasts"></div>
+<input type="file" id="importFile" accept="application/json,.json" class="hidden">
 
 <script>
 'use strict';
-// ================= constants (2026) =================
-const MRP = 4325;
-const LIMIT = 1600 * MRP;               // 6 920 000: out-of-court bankruptcy and collective settlement ceiling
-const CS_MIN = 150 * MRP;               // 648 750: collective settlement floor
-const PM = 51000;                       // living minimum as in the owner's notes
-const REG_URL = 'https://aisoip.adilet.gov.kz/debtors';
-const KEY = 'adal.main.v2', LKEY = 'adal.main.lang';
-const SCRIPT = {ru: "<h4>ПРИВЕТСТВИЕ И УСТАНОВЛЕНИЕ КОНТАКТА<\/h4><ul><li><b>Менеджер:<\/b> Здравствуйте! Добрый день! (или Добрый вечер!)<\/li><li><b>Менеджер:<\/b> Я звоню вам из юридической компании «ADAL QYZMET». Вы оставляли свой личный номер телефона, так как вам нужна помощь и вы хотели получить консультацию по вашим займам и кредитам, верно?<\/li><li><b>Менеджер:<\/b> Меня зовут ________________. Я являюсь ведущим специалистом нашей компании. Давайте познакомимся, как я могу к вам обращаться?<\/li><\/ul><hr><h4>КВАЛИФИКАЦИЯ КЛИЕНТА (СБОР ИНФОРМАЦИИ)<\/h4><ul><li><b>Менеджер:<\/b> Расскажите, пожалуйста, немного о себе:<\/li><ul><li>Сколько вам лет?<\/li><li>Из какого города вы звоните (где находитесь)?<\/li><li>Работаете ли вы сейчас официально?<\/li><li>Какой у вас ежемесячный доход?<\/li><li>Сколько у вас детей? Сколько из них несовершеннолетних (до 18 лет)?<\/li><\/ul><li><b>Менеджер:<\/b> Хорошо, я вас понял(а). Теперь давайте перейдем непосредственно к вашей проблеме:<\/li><ul><li>У вас кредиты в банках или микрокредиты (займы)?<\/li><li>Сколько всего кредитов? Назовите, пожалуйста, наименования банков и суммы ежемесячных платежей. В каких числах месяца вы обычно платите по кредитам?<\/li><li>Есть ли у вас просрочки? Если да, то какой срок?<\/li><li>Когда именно вы брали эти кредиты? Прошло ли уже более 6 месяцев?<\/li><li>Брали ли вы по этим кредитам отсрочку?<\/li><li>По какой причине вы сейчас не можете их оплачивать?<\/li><\/ul><\/ul><hr><h4>ФОРМИРОВАНИЕ СТРАХА / ОБРИСОВКА РИСКОВ<\/h4><ul><li><b>Менеджер:<\/b> [Имя клиента], (Уважаемый/Уважаемая), вы должны понимать, что если не вносить платежи вовремя, банк будет вынужден использовать все свои законные права для взыскания задолженности. Вы ведь наверняка об этом знаете?<\/li><li><b>Менеджер:<\/b> Например: на сумму просроченного платежа начисляется пеня, то есть проценты. Банки могут списывать деньги с ваших счетов без вашего ведома (безакцептное списание).<\/li><li><b>Менеджер:<\/b> Также они передают дело на досудебное взыскание, а затем обращаются в суд с исковым заявлением. Если просрочка по ежемесячному платежу превысит 90 дней, ваши счета будут заблокированы (арестованы), и в будущем вы больше не сможете получить кредит.<\/li><\/ul><hr><h4>ПРЕЗЕНТАЦИЯ РЕШЕНИЯ И ПРЕИМУЩЕСТВ КОМПАНИИ<\/h4><ul><li><b>Менеджер:<\/b> Но вы, главное, не переживайте! Мы поможем вам вместе с квалифицированными юристами нашей компании.<\/li><li><b>Менеджер:<\/b> Как строится наша работа:<\/li><ul><li>Первым делом для оказания юридических услуг наша компания обязательно заключает с вами официальный договор.<\/li><li>За вами будет закреплен квалифицированный юрист. На протяжении всего процесса вы будете находиться под его защитой. От начала и до самого конца работы я (как ваш менеджер) и наши юристы будем с вами на связи.<\/li><li>Если ваши банковские кредиты по системе оптимизации будут выведены на новый график, ваш кредитный рейтинг вырастет. То есть по шкале скоринга (от 1 до 1000 баллов) ваш балл поднимется до 750–850. Но это при условии, что после этого вы будете своевременно платить в течение 3–4 месяцев. Не беспокойтесь, этот график никак не навредит вашей кредитной истории, и вы сможете дальше брать кредиты при необходимости.<\/li><\/ul><li><b>Менеджер:<\/b> Самое главное — вашей 100% гарантией выполнения услуг является официальный договор, который будет у вас на руках.<\/li><\/ul><hr><h4>ПОВЫШЕНИЕ ДОВЕРИЯ (СОЦИАЛЬНОЕ ДОКАЗАТЕЛЬСТВО)<\/h4><ul><li><b>Менеджер:<\/b> Вы ведь, скорее всего, пришли к нам по рекламе в Instagram, верно? Вы можете еще раз заглянуть на нашу страницу в Instagram и изучить её внимательнее. Мы работаем абсолютно открыто: делимся рабочими процессами, записываем видео, показываем свои лица.<\/li><li><b>Менеджер:<\/b> Юридическая компания «ADAL QYZMET» на рынке уже 3 года. Изначально мы открылись в Шымкенте, но сейчас, ввиду высокого спроса, перебазировались в Астану. При этом мы оказываем услуги в онлайн-формате по всем городам Казахстана.<\/li><\/ul><hr><h4>ОТРАБОТКА ВОЗРАЖЕНИЯ (ЕСЛИ КЛИЕНТ НЕ ДОВЕРЯЕТ)<\/h4><ul><li><b>Менеджер:<\/b> Что касается гарантий и сомнений: когда вы производите оплату, у вас на руках остается фискальный чек. На основании этого чека, согласно части 2 статьи 190 Уголовного кодекса РК (пункт 4), вы полностью защищены законом и можете в любой момент подать заявление, если ваши права будут нарушены. Поэтому ни о чем не переживайте. Мы берем на себя работу ответственно и так же ответственно доведем её до конца.<\/li><\/ul><hr><h4>ЗАКЛЮЧЕНИЕ ДОГОВОРА И ДАЛЬНЕЙШИЕ ШАГИ<\/h4><ul><li><b>Менеджер:<\/b> Для заключения договора мне понадобятся следующие данные:<\/li><ul><li>Фамилия, Имя, Отчество<\/li><li>Адрес проживания<\/li><li>Номер телефона<\/li><li>ИИН<\/li><\/ul><li><b>Менеджер:<\/b> Пожалуйста, заполните и отправьте этот пакет данных прямо сюда в чат. После заключения договора юрист напишет вам в WhatsApp. Как только вы передадите юристу полный пакет документов, мы отправим официальные заявления в банки от вашего имени.<\/li><li><b>Менеджер:<\/b> Ответ от банков приходит в течение 3–15 рабочих дней. В среднем весь рабочий процесс занимает от 15 рабочих дней до одного месяца.<\/li><\/ul><hr><h4>ШПАРГАЛКА ДЛЯ МЕНЕДЖЕРА (ТЕРМИНОЛОГИЯ)<\/h4><ul><li><b>Виды арестов (выделяют 3 типа):<\/b> ВНУТРЕННИЙ (банковский), НОТАРИАЛЬНЫЙ (по исполнительной надписи), СУДЕБНЫЙ.<\/li><li><b>Рефинансирование:<\/b> Объединение всех кредитов в один и составление единого графика выплат на срок до 60 месяцев (на 5 лет).<\/li><li><b>Оптимизация:<\/b> Снижение и облегчение суммы ежемесячного платежа.<\/li><\/ul>", kk: "<h4>СКРИПТ<\/h4><p>Сәлеметсіз бе! Қайырлы күн! (Кеш)<\/p><p>Мен сізге ADAL QYZMET заңгерлік компаниясынан хабарласып отырмын. Сіз көмек қажет деп, жеке нөмеріңізді қалдырған екенсіз, займ, кредиттеріңіз бойынша кеңес алғым келеді деп иә?!<\/p><p>Есімім __________. Осы компанияның жетекші маманы болып келемін. -Танысып отырайық есіміңіз [кім] болады? Өзіңіз туралы кішкене ақпарат бере кетсеңіз.<\/p><ul><li>Жасыңыз нешеде?<\/li><li>Қай қаладан хабарласып отырсыз?<\/li><li>Қазіргі таңда ресми жұмыс жасайсыз ба?<\/li><li>Айлық табасыңыз қанша?<\/li><li>Қанша бала шағаңыз бар? 18-ге толмаған нешеу?<\/li><\/ul><p>Түсінікті:<\/p><p>Енді сіздің проблемаңызға келсек<\/p><ul><li>Сізде кредиттерма, займ ба?<\/li><li>Қанша кредитіңіз бар? Маған банктердің атауын және ай сайынғы төлемнің суммасын айтып жіберсеңіз. Кредитті айдың қай күнінде төлейсіз?<\/li><li>Просрочка болды ма? Қанша уақыт ?<\/li><li>Осы кредиттеріңізді қашан алып едіңіз? 6 айдан асты ма?<\/li><li>Отсрочка алғансыз ба осы кредиттеріңізге?<\/li><li>Не себептен төлей алмай қалдыңыз?<\/li><\/ul><p>Есімін айтып мырза (ханым) сіз егер төлемдерді уақытылы салмасаңыз банк қарызды өндіріп алу үшін барлық құқығын пайдалануға мәжбүр болады. Білетін шығарсыз?<\/p><p><i>Мысалы:<\/i><\/p><p>Мерзімі өткен төлем суммасына пеня, яғни процент есептейді. Шоттарыңыздағы ақшаны рұқсатсыз есептен шығарады. Берешекті сотқа дейінгі өндіруге жібереді де талап арызбен сотқа жүгінеді. Ай сайынғы төлеміңіз 90 күнге дейін просрочкаға шықса счеттарыңыз бұзылып, бұдан бұлай мүлдем кредит ала алмай қалуыңыз ықтимал.<\/p><p>Бірақ еш уайымдамаңыз?!!<\/p><p>Біздің компанияның білікті заңгерлерімен бірге көмектесетін боламыз!!!<\/p><ul><li>Бірінші біздің компания заңгерлік қызмет көрсету үшін алдымен договорға отыратын болады.<\/li><li>[С]іздің атыңызға білікті заңгер тағайындалатын болады. Жұмыстың барысында заңгердің қорғауында боласыз. Жұмыстың басынан аяғына дейін сіздің менеджеріңіз мен және заңгер хабарласып отырамыз.<\/li><li>Банктеріңіздегі кредиттеріңізге оптимизация жүйесі бойынша графикке қойылатын болса рейтингіңіз көтеріледі. Яғни скорбалмен есептегенде 1-1000 балдық шкалада 750-850 ге дейін көтеріледі. Егер еді. Егер 3-4 ай уақытылы төлеп отыратын болсаңыз. Еш уайымдамаңыз бұл график сіздің кредиттік тарихыңызға кері әсер етпейді. Үстінен үстемелеп кредит ала берсеңіз болады.<\/li><\/ul><p>Самое главное 100 % услугаға гарантия қолыңызда бізбен тұрған договор болады.<\/p><p>Енді сіз бізге реклама бойынша инстаграм жүйесінен келіп отырған боларсыз ия?! Сол Инстаграм парақшаға тағы бір көз жүгіртіп шолу жасап шықсаңыз болады. Біз ашық форматта жұмыс жасаймыз жұмыс барысымен бөлісіп, өз түрімізді түсіріп видео салып қойғанбыз.<\/p><p>«ADAL QYZMET» заңгерлік компаниясының нарықта жүргеніне 3 жыл болды. Бастапқыда Шымкент қаласынан ашылып, қазіргі таңда сұраныс көп болғандықтан Астана қаласына ауысып келген болатынбыз. Қазақстанның бүкіл қалаларына онлайн форматта қызмет көрсетеміз.<\/p><h4>Сенімсіздікке жауап.<\/h4><p>Сіз оплата Жасаған жағдайда сіздің қолыңызда фискальный чек болады, сол арқылы сіз ҚР қылмыстық кодексінің 190 бабының 2-ші бөлігінің 4-ші тармағы бойынша өзіңіздің құқығыңызды толықтай қорғап кез-келген уақытта арыз жаза аласыз. Сол себепті еш уайымдамаңыз. Сіз жұмысты жауапкершілікпен алған соң жауапкершілікпен бітіріп береміз.<\/p><h4>Договорға тұру үшін маған:<\/h4><ul><li>Фамилия. Имя. Отчество<\/li><li>Адрес проживания<\/li><li>Номер телефона<\/li><li>ИИН<\/li><\/ul><p>Қажет болады, осы пакет документті чатқа толтырып жазып жіберсеңіз.<\/p><p>Келісім шартқа отырғаннан кейін сізге юрист ватсапқа жазатын болады. Юристке толық документ тапсырған соң, банктеріңізге арыз жіберетін боламыз сіздің атыңыздан. Оның жауабы 3-15 жұмыс күн ішінде келеді. Жалпы жұмыс процесі 15 жұмыс күні мен айға дейін жасалатын болады.<\/p><p><b>Арест 2-гее бөлінеді: НОТАРИАЛЬНЫЙ, СУДЕБНЫЙ.<\/b><\/p><p><b>Восстановление платежеспособности : бүкіл банкті біріктіріп 60 айға яғни жылға график жасау.<\/b><\/p><p><b>Оптимизация: Ай сайынғы төлемді 50%-ке дейін жеңілдету.<\/b><\/p>"};
-
-// ================= helpers =================
+// ================= storage =================
 const store = {
   get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+  set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
 };
-let L = store.get(LKEY) === 'kk' ? 'kk' : 'ru';
+const SKEY = 'adal.app.v1', KEY = 'adal.main.v3', DBKEY = 'adal.crm.v1';
+const SCRIPT = {ru: "<h4>ПРИВЕТСТВИЕ И УСТАНОВЛЕНИЕ КОНТАКТА<\/h4><ul><li><b>Менеджер:<\/b> Здравствуйте! Добрый день! (или Добрый вечер!)<\/li><li><b>Менеджер:<\/b> Я звоню вам из юридической компании «ADAL QYZMET». Вы оставляли свой личный номер телефона, так как вам нужна помощь и вы хотели получить консультацию по вашим займам и кредитам, верно?<\/li><li><b>Менеджер:<\/b> Меня зовут ________________. Я являюсь ведущим специалистом нашей компании. Давайте познакомимся, как я могу к вам обращаться?<\/li><\/ul><hr><h4>КВАЛИФИКАЦИЯ КЛИЕНТА (СБОР ИНФОРМАЦИИ)<\/h4><ul><li><b>Менеджер:<\/b> Расскажите, пожалуйста, немного о себе:<\/li><ul><li>Сколько вам лет?<\/li><li>Из какого города вы звоните (где находитесь)?<\/li><li>Работаете ли вы сейчас официально?<\/li><li>Какой у вас ежемесячный доход?<\/li><li>Сколько у вас детей? Сколько из них несовершеннолетних (до 18 лет)?<\/li><\/ul><li><b>Менеджер:<\/b> Хорошо, я вас понял(а). Теперь давайте перейдем непосредственно к вашей проблеме:<\/li><ul><li>У вас кредиты в банках или микрокредиты (займы)?<\/li><li>Сколько всего кредитов? Назовите, пожалуйста, наименования банков и суммы ежемесячных платежей. В каких числах месяца вы обычно платите по кредитам?<\/li><li>Есть ли у вас просрочки? Если да, то какой срок?<\/li><li>Когда именно вы брали эти кредиты? Прошло ли уже более 6 месяцев?<\/li><li>Брали ли вы по этим кредитам отсрочку?<\/li><li>По какой причине вы сейчас не можете их оплачивать?<\/li><\/ul><\/ul><hr><h4>ФОРМИРОВАНИЕ СТРАХА / ОБРИСОВКА РИСКОВ<\/h4><ul><li><b>Менеджер:<\/b> [Имя клиента], (Уважаемый/Уважаемая), вы должны понимать, что если не вносить платежи вовремя, банк будет вынужден использовать все свои законные права для взыскания задолженности. Вы ведь наверняка об этом знаете?<\/li><li><b>Менеджер:<\/b> Например: на сумму просроченного платежа начисляется пеня, то есть проценты. Банки могут списывать деньги с ваших счетов без вашего ведома (безакцептное списание).<\/li><li><b>Менеджер:<\/b> Также они передают дело на досудебное взыскание, а затем обращаются в суд с исковым заявлением. Если просрочка по ежемесячному платежу превысит 90 дней, ваши счета будут заблокированы (арестованы), и в будущем вы больше не сможете получить кредит.<\/li><\/ul><hr><h4>ПРЕЗЕНТАЦИЯ РЕШЕНИЯ И ПРЕИМУЩЕСТВ КОМПАНИИ<\/h4><ul><li><b>Менеджер:<\/b> Но вы, главное, не переживайте! Мы поможем вам вместе с квалифицированными юристами нашей компании.<\/li><li><b>Менеджер:<\/b> Как строится наша работа:<\/li><ul><li>Первым делом для оказания юридических услуг наша компания обязательно заключает с вами официальный договор.<\/li><li>За вами будет закреплен квалифицированный юрист. На протяжении всего процесса вы будете находиться под его защитой. От начала и до самого конца работы я (как ваш менеджер) и наши юристы будем с вами на связи.<\/li><li>Если ваши банковские кредиты по системе оптимизации будут выведены на новый график, ваш кредитный рейтинг вырастет. То есть по шкале скоринга (от 1 до 1000 баллов) ваш балл поднимется до 750–850. Но это при условии, что после этого вы будете своевременно платить в течение 3–4 месяцев. Не беспокойтесь, этот график никак не навредит вашей кредитной истории, и вы сможете дальше брать кредиты при необходимости.<\/li><\/ul><li><b>Менеджер:<\/b> Самое главное — вашей 100% гарантией выполнения услуг является официальный договор, который будет у вас на руках.<\/li><\/ul><hr><h4>ПОВЫШЕНИЕ ДОВЕРИЯ (СОЦИАЛЬНОЕ ДОКАЗАТЕЛЬСТВО)<\/h4><ul><li><b>Менеджер:<\/b> Вы ведь, скорее всего, пришли к нам по рекламе в Instagram, верно? Вы можете еще раз заглянуть на нашу страницу в Instagram и изучить её внимательнее. Мы работаем абсолютно открыто: делимся рабочими процессами, записываем видео, показываем свои лица.<\/li><li><b>Менеджер:<\/b> Юридическая компания «ADAL QYZMET» на рынке уже 3 года. Изначально мы открылись в Шымкенте, но сейчас, ввиду высокого спроса, перебазировались в Астану. При этом мы оказываем услуги в онлайн-формате по всем городам Казахстана.<\/li><\/ul><hr><h4>ОТРАБОТКА ВОЗРАЖЕНИЯ (ЕСЛИ КЛИЕНТ НЕ ДОВЕРЯЕТ)<\/h4><ul><li><b>Менеджер:<\/b> Что касается гарантий и сомнений: когда вы производите оплату, у вас на руках остается фискальный чек. На основании этого чека, согласно части 2 статьи 190 Уголовного кодекса РК (пункт 4), вы полностью защищены законом и можете в любой момент подать заявление, если ваши права будут нарушены. Поэтому ни о чем не переживайте. Мы берем на себя работу ответственно и так же ответственно доведем её до конца.<\/li><\/ul><hr><h4>ЗАКЛЮЧЕНИЕ ДОГОВОРА И ДАЛЬНЕЙШИЕ ШАГИ<\/h4><ul><li><b>Менеджер:<\/b> Для заключения договора мне понадобятся следующие данные:<\/li><ul><li>Фамилия, Имя, Отчество<\/li><li>Адрес проживания<\/li><li>Номер телефона<\/li><li>ИИН<\/li><\/ul><li><b>Менеджер:<\/b> Пожалуйста, заполните и отправьте этот пакет данных прямо сюда в чат. После заключения договора юрист напишет вам в WhatsApp. Как только вы передадите юристу полный пакет документов, мы отправим официальные заявления в банки от вашего имени.<\/li><li><b>Менеджер:<\/b> Ответ от банков приходит в течение 3–15 рабочих дней. В среднем весь рабочий процесс занимает от 15 рабочих дней до одного месяца.<\/li><\/ul><hr><h4>ШПАРГАЛКА ДЛЯ МЕНЕДЖЕРА (ТЕРМИНОЛОГИЯ)<\/h4><ul><li><b>Виды арестов (выделяют 3 типа):<\/b> ВНУТРЕННИЙ (банковский), НОТАРИАЛЬНЫЙ (по исполнительной надписи), СУДЕБНЫЙ.<\/li><li><b>Рефинансирование:<\/b> Объединение всех кредитов в один и составление единого графика выплат на срок до 60 месяцев (на 5 лет).<\/li><li><b>Оптимизация:<\/b> Снижение и облегчение суммы ежемесячного платежа.<\/li><\/ul>", kk: "<h4>СКРИПТ<\/h4><p>Сәлеметсіз бе! Қайырлы күн! (Кеш)<\/p><p>Мен сізге ADAL QYZMET заңгерлік компаниясынан хабарласып отырмын. Сіз көмек қажет деп, жеке нөмеріңізді қалдырған екенсіз, займ, кредиттеріңіз бойынша кеңес алғым келеді деп иә?!<\/p><p>Есімім __________. Осы компанияның жетекші маманы болып келемін. -Танысып отырайық есіміңіз [кім] болады? Өзіңіз туралы кішкене ақпарат бере кетсеңіз.<\/p><ul><li>Жасыңыз нешеде?<\/li><li>Қай қаладан хабарласып отырсыз?<\/li><li>Қазіргі таңда ресми жұмыс жасайсыз ба?<\/li><li>Айлық табасыңыз қанша?<\/li><li>Қанша бала шағаңыз бар? 18-ге толмаған нешеу?<\/li><\/ul><p>Түсінікті:<\/p><p>Енді сіздің проблемаңызға келсек<\/p><ul><li>Сізде кредиттерма, займ ба?<\/li><li>Қанша кредитіңіз бар? Маған банктердің атауын және ай сайынғы төлемнің суммасын айтып жіберсеңіз. Кредитті айдың қай күнінде төлейсіз?<\/li><li>Просрочка болды ма? Қанша уақыт ?<\/li><li>Осы кредиттеріңізді қашан алып едіңіз? 6 айдан асты ма?<\/li><li>Отсрочка алғансыз ба осы кредиттеріңізге?<\/li><li>Не себептен төлей алмай қалдыңыз?<\/li><\/ul><p>Есімін айтып мырза (ханым) сіз егер төлемдерді уақытылы салмасаңыз банк қарызды өндіріп алу үшін барлық құқығын пайдалануға мәжбүр болады. Білетін шығарсыз?<\/p><p><i>Мысалы:<\/i><\/p><p>Мерзімі өткен төлем суммасына пеня, яғни процент есептейді. Шоттарыңыздағы ақшаны рұқсатсыз есептен шығарады. Берешекті сотқа дейінгі өндіруге жібереді де талап арызбен сотқа жүгінеді. Ай сайынғы төлеміңіз 90 күнге дейін просрочкаға шықса счеттарыңыз бұзылып, бұдан бұлай мүлдем кредит ала алмай қалуыңыз ықтимал.<\/p><p>Бірақ еш уайымдамаңыз?!!<\/p><p>Біздің компанияның білікті заңгерлерімен бірге көмектесетін боламыз!!!<\/p><ul><li>Бірінші біздің компания заңгерлік қызмет көрсету үшін алдымен договорға отыратын болады.<\/li><li>[С]іздің атыңызға білікті заңгер тағайындалатын болады. Жұмыстың барысында заңгердің қорғауында боласыз. Жұмыстың басынан аяғына дейін сіздің менеджеріңіз мен және заңгер хабарласып отырамыз.<\/li><li>Банктеріңіздегі кредиттеріңізге оптимизация жүйесі бойынша графикке қойылатын болса рейтингіңіз көтеріледі. Яғни скорбалмен есептегенде 1-1000 балдық шкалада 750-850 ге дейін көтеріледі. Егер еді. Егер 3-4 ай уақытылы төлеп отыратын болсаңыз. Еш уайымдамаңыз бұл график сіздің кредиттік тарихыңызға кері әсер етпейді. Үстінен үстемелеп кредит ала берсеңіз болады.<\/li><\/ul><p>Самое главное 100 % услугаға гарантия қолыңызда бізбен тұрған договор болады.<\/p><p>Енді сіз бізге реклама бойынша инстаграм жүйесінен келіп отырған боларсыз ия?! Сол Инстаграм парақшаға тағы бір көз жүгіртіп шолу жасап шықсаңыз болады. Біз ашық форматта жұмыс жасаймыз жұмыс барысымен бөлісіп, өз түрімізді түсіріп видео салып қойғанбыз.<\/p><p>«ADAL QYZMET» заңгерлік компаниясының нарықта жүргеніне 3 жыл болды. Бастапқыда Шымкент қаласынан ашылып, қазіргі таңда сұраныс көп болғандықтан Астана қаласына ауысып келген болатынбыз. Қазақстанның бүкіл қалаларына онлайн форматта қызмет көрсетеміз.<\/p><h4>Сенімсіздікке жауап.<\/h4><p>Сіз оплата Жасаған жағдайда сіздің қолыңызда фискальный чек болады, сол арқылы сіз ҚР қылмыстық кодексінің 190 бабының 2-ші бөлігінің 4-ші тармағы бойынша өзіңіздің құқығыңызды толықтай қорғап кез-келген уақытта арыз жаза аласыз. Сол себепті еш уайымдамаңыз. Сіз жұмысты жауапкершілікпен алған соң жауапкершілікпен бітіріп береміз.<\/p><h4>Договорға тұру үшін маған:<\/h4><ul><li>Фамилия. Имя. Отчество<\/li><li>Адрес проживания<\/li><li>Номер телефона<\/li><li>ИИН<\/li><\/ul><p>Қажет болады, осы пакет документті чатқа толтырып жазып жіберсеңіз.<\/p><p>Келісім шартқа отырғаннан кейін сізге юрист ватсапқа жазатын болады. Юристке толық документ тапсырған соң, банктеріңізге арыз жіберетін боламыз сіздің атыңыздан. Оның жауабы 3-15 жұмыс күн ішінде келеді. Жалпы жұмыс процесі 15 жұмыс күні мен айға дейін жасалатын болады.<\/p><p><b>Арест 2-гее бөлінеді: НОТАРИАЛЬНЫЙ, СУДЕБНЫЙ.<\/b><\/p><p><b>Восстановление платежеспособности : бүкіл банкті біріктіріп 60 айға яғни жылға график жасау.<\/b><\/p><p><b>Оптимизация: Ай сайынғы төлемді 50%-ке дейін жеңілдету.<\/b><\/p>"};
+const REG_URL = 'https://aisoip.adilet.gov.kz/debtors';
+const MANAGER = 'Қыран';
+const SET = (() => { try { return JSON.parse(store.get(SKEY) || '{}'); } catch (e) { return {}; } })();
+if (!SET.lang && store.get('adal.main.lang')) SET.lang = store.get('adal.main.lang');
+const saveSet = () => store.set(SKEY, JSON.stringify(SET));
+if (!SET.theme) { try { SET.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { SET.theme = 'light'; } }
+
+// ================= year constants =================
+// 2026: owner's notes (PM 51 000, children under 10: 25 000). 2027: law (PM 55 173, MRP 4 693), children under 10: half.
+const YEARS = {2026: {mrp: 4325, pm: 51000, pmk: 25000}, 2027: {mrp: 4693, pm: 55173, pmk: 27587}};
+let YEAR, MRP, LIMIT, CS_MIN, PM, PMK;
+function applyYear(y){
+  YEAR = YEARS[y] ? +y : 2026;
+  MRP = YEARS[YEAR].mrp; PM = YEARS[YEAR].pm; PMK = YEARS[YEAR].pmk;
+  LIMIT = 1600 * MRP;   // out-of-court bankruptcy and collective settlement ceiling
+  CS_MIN = 150 * MRP;   // collective settlement floor
+}
+applyYear(SET.year || (new Date().getFullYear() >= 2027 ? 2027 : 2026));
+
+// ================= helpers =================
+let L = SET.lang === 'kk' ? 'kk' : 'ru';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const tr = x => Array.isArray(x) ? x[L === 'ru' ? 0 : 1] : (x || '');
 const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (_, k) => v && v[k] !== undefined ? v[k] : '');
 const num = v => parseInt(String(v || '').replace(/\D/g, ''), 10) || 0;
 const fmt = n => (n < 0 ? '−' : '') + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const fmtP = n => fmt(n).replace('−', '-');   // plain minus for copied texts
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rng = (a, b) => Math.round(a) === Math.round(b) ? fmt(a) : fmt(a) + (a < 0 || b < 0 ? ' … ' : '–') + fmt(b);
+const clone = o => JSON.parse(JSON.stringify(o));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const isoDay = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const isoLocal = d => isoDay(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+const G = () => ({lim: fmt(LIMIT), min: fmt(CS_MIN), pm: fmt(PM), pmk: fmt(PMK), year: YEAR});
 function monthsSince(iso){
   if (!iso) return null;
   const d = new Date(iso + 'T00:00:00'); if (isNaN(d)) return null;
@@ -162,50 +271,60 @@ function workDaysSince(iso){
   while (d <= t) { const w = d.getDay(); if (w > 0 && w < 6) n++; d.setDate(d.getDate() + 1); }
   return n;
 }
-
-// ================= state =================
-const NEW_LOAN = () => ({cr:'', kind:'cons', debt:'', amt:'', pay:'', got:'', od:'', def:'none'});
-const NEW_PROP = () => ({kind:'', own:'me', pledged:false, only:false});
-const EMPTY = () => ({name:'', age:'', city:'', job:'', income:'', kids:'', kids18:'', married:'', spWork:'', spInc:'', benefits:'', asp:false, dep:'', alim:'', alimVal:'', rent:'', med:'', edu:'', otherCost:'',
-  types:[], total:'', loans:[NEW_LOAN()], reason:'', proof:'', lastPay:'', egov:false,
-  pkb:false, reg:'', arrType:'', arrDate:'', arrTaken:'', arrWhat:[], withhold:'', docs:'', docDate:'',
-  props:[], biz:'', prior:'', deals:'', dealsText:'', consent:'', notes:''});
-let S = EMPTY();
-try { Object.assign(S, JSON.parse(store.get(KEY) || '{}')); } catch (e) {}
-if (!Array.isArray(S.loans) || !S.loans.length) S.loans = [NEW_LOAN()];
-if (!Array.isArray(S.props)) S.props = [];
-if (S.costs && !S.otherCost) { S.otherCost = S.costs; } delete S.costs;   // old single expenses field
-if (S.biz === 'yes') S.biz = 'ip';                                       // old yes/no answer
-const save = () => store.set(KEY, JSON.stringify(S));
-const has = (k, v) => Array.isArray(S[k]) && S[k].includes(v);
-const hasBiz = () => S.biz === 'ip' || S.biz === 'too';
-const maxOdNow = () => S.loans.reduce((a, l) => Math.max(a, num(l.od)), 0);
-// court / notary documents normally come only after long overdue, an arrest or a collector
-const docsVisible = () => maxOdNow() >= 90 || S.reg === 'arrest' || S.loans.some(l => l.cr === 'coll');
+function fmtPhone(d){
+  d = String(d || '');
+  if (!d) return '';
+  let s = '+7 (' + d.slice(0, 3);
+  if (d.length >= 3) s += ')';
+  if (d.length > 3) s += ' ' + d.slice(3, 6);
+  if (d.length > 6) s += ' ' + d.slice(6, 8);
+  if (d.length > 8) s += ' ' + d.slice(8, 10);
+  return s;
+}
+function phoneDigits(v){
+  v = String(v || '');
+  let d = v.replace(/\D/g, '');
+  if (/^\s*\+7/.test(v)) d = d.slice(1);
+  if (d[0] === '8') d = d.slice(1);                    // 8 7XX… : trunk prefix (all KZ numbers start with 7 after +7)
+  if (d.length > 10 && d[0] === '7') d = d.slice(1);   // 7 7XX… typed with the country code
+  return d.slice(0, 10);
+}
+const fmtDT = iso => { if (!iso) return ''; const d = new Date(iso); if (isNaN(d)) return iso; return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const fmtD = iso => { if (!iso) return ''; const p = String(iso).slice(0, 10).split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : iso; };
 
 // ================= dictionaries =================
 const UI = {
-  title:['ADAL QYZMET: шпаргалка звонка','ADAL QYZMET: қоңырау парақшасы'],
-  reset:['Новый клиент','Жаңа клиент'], resetArm:['Точно? Нажми ещё раз','Сенімдісіз бе? Тағы басыңыз'],
-  copy:['Скопировать для юриста','Заңгерге көшіру'], copied:['Скопировано ✓','Көшірілді ✓'],
+  title:['ADAL QYZMET: шпаргалка и клиенты','ADAL QYZMET: парақша және клиенттер'],
+  reset:['Новый клиент','Жаңа клиент'], resetArm:['Не сохранено! Нажми ещё раз','Сақталмаған! Тағы басыңыз'],
+  save:['💾 Сохранить','💾 Сақтау'], clients:['👥 Клиенты','👥 Клиенттер'], cal:['📅 Календарь','📅 Күнтізбе'], reg:['🔍 Реестр','🔍 Тізілім'],
+  themeD:['🌙 Тёмная','🌙 Қараңғы'], themeL:['☀️ Светлая','☀️ Жарық'],
+  copy:['📋 Для юриста (KZ)','📋 Заңгерге (KZ)'], copyMe:['📋 Для меня','📋 Өзіме'], copied:['Скопировано ✓','Көшірілді ✓'],
+  lawAuto:['Услуга для юриста: главная','Заңгерге қызмет: негізгі'],
   script:['📜 Скрипт','📜 Скрипт'], scriptT:['Скрипт звонка (данные не пропадут)','Қоңырау скрипті (деректер өшпейді)'],
   yes:['Да','Иә'], no:['Нет','Жоқ'],
   addLoan:['+ добавить кредит','+ несие қосу'], addProp:['+ добавить имущество','+ мүлік қосу'], del:['убрать','алып тастау'],
+  addInc:['+ добавить доход','+ табыс қосу'], addCost:['+ добавить расход','+ шығын қосу'],
   loanN:['Кредит №{n}','№{n} несие'], propN:['Имущество №{n}','№{n} мүлік'],
-  legend:['🗣 читать клиенту · 📘 правило компании · ⚖️ закон','🗣 клиентке оқу · 📘 компания ережесі · ⚖️ заң'],
-  loadH:['📊 Нагрузка сейчас','📊 Қазіргі жүктеме'],
-  famInc:['Доход для расчёта','Есепке табыс'], payAll:['Платежи по кредитам в месяц','Айлық несие төлемдері'],
-  loadP:['Нагрузка','Жүктеме'], pmFam:['Прожиточный минимум семьи ({n} × 51 000)','Отбасының күнкөріс деңгейі ({n} × 51 000)'],
-  leftNow:['Остаётся после платежей и минимума','Төлем мен минимумнан кейін қалады'],
-  alimL:['Алименты (вычтены из дохода)','Алимент (табыстан шегерілді)'], costsL:['Обязательные расходы семьи','Отбасының міндетті шығыны'],
-  leftAll:['Остаётся после всех расходов','Барлық шығыннан кейін қалады'], newLeftAll:['…и после расходов семьи','…және отбасы шығынынан кейін'],
+  legend:['🗣 читать клиенту · 📘 правило компании · ⚖️ закон · рамка: 🟥 обязательно, не заполнено · 🟩 заполнено · 🟨 по желанию','🗣 клиентке оқу · 📘 компания ережесі · ⚖️ заң · жиек: 🟥 міндетті, толмаған · 🟩 толды · 🟨 қалауынша'],
+  progress:['Обязательные: {a}/{b}','Міндетті: {a}/{b}'],
+  loadH:['📊 Бюджет семьи сейчас (в месяц)','📊 Отбасы бюджеті қазір (айына)'],
+  incC:['Доход клиента','Клиент табысы'], incSp:['Доход супруга(и)','Жұбайының табысы'], incO:['Другие доходы','Басқа табыс'],
+  famInc:['Доход семьи','Отбасы табысы'], payAll:['Платежи по кредитам','Несие төлемдері'],
+  loadP:['Нагрузка (кредиты / доход семьи)','Жүктеме (несие / отбасы табысы)'],
+  pmFam:['Прожиточный минимум семьи ({n} чел., {y})','Отбасының күнкөріс деңгейі ({n} адам, {y})'],
+  alimL:['Алименты','Алимент'], spLoansL:['Кредиты супруга(и)','Жұбайының несиесі'], costsL:['Расходы семьи','Отбасы шығыны'],
+  leftNow:['Остаётся (минус = не хватает)','Қалады (минус = жетпейді)'],
   debtAll:['Общий долг','Жалпы қарыз'],
   mainH:['⭐ Главная услуга','⭐ Негізгі қызмет'], alsoH:['Ещё можно предложить','Тағы ұсынуға болады'],
   noneYet:['Ответь на вопросы слева: услуги подберутся сами.','Сол жақтағы сұрақтарға жауап бер: қызмет өзі таңдалады.'],
   noneAll:['Ни одна услуга не подходит. Вежливо объясни причину (смотри «Все услуги»).','Ешбір қызмет келмейді. Себебін сыпайы түсіндір («Барлық қызметтер»).'],
-  afterH:['📉 Что будет после услуги','📉 Қызметтен кейін не болады'],
-  newPay:['Платёж в месяц станет','Айлық төлем болады'], newLeft:['Останется после минимума','Минимумнан кейін қалады'],
-  newLoad:['Нагрузка станет','Жүктеме болады'], termL:['Срок','Мерзімі'],
+  afterH:['📉 До и после услуги (в месяц)','📉 Қызметке дейін және кейін (айына)'],
+  nowC:['Сейчас','Қазір'], afterC:['После','Кейін'],
+  rPay:['Платежи по кредитам','Несие төлемдері'], rLeft:['Остаётся семье','Отбасына қалады'], rDrop:['Платёж меньше на','Төлем азаяды'],
+  rInc:['Доход семьи','Отбасы табысы'], rExp:['Расходы + алименты + кредиты супруга(и)','Шығын + алимент + жұбайының несиесі'], rPm:['Прожиточный минимум','Күнкөріс деңгейі'],
+  needInc:['Не хватает дохода: {x} тг/мес. Чтобы подойти, доход семьи должен быть больше на эту сумму.','Табыс жетпейді: айына {x} тг. Келу үшін отбасы табысы осы сомаға көп болуы керек.'],
+  graceL:['Первые до 6 мес. (льгота Kaspi)','Алғашқы 6 айға дейін (Kaspi жеңілдігі)'],
+  termL:['Срок','Мерзімі'],
   priceH:['💰 Цена нашей услуги','💰 Біздің қызмет бағасы'], priceTot:['Итого','Барлығы'],
   paidH:['💸 Платит клиент НЕ нам','💸 Клиент БІЗГЕ ЕМЕС төлейді'],
   sayH:['🗣 Скажи клиенту','🗣 Клиентке айт'], warnH:['⚠️ Предупреди','⚠️ Ескерт'], lawyerH:['👨‍⚖️ На анализ юристу','👨‍⚖️ Заңгерге талдауға'],
@@ -217,23 +336,58 @@ const UI = {
   noGuar:['Не обещай результат: решает банк, МФО или суд. Не советуй перестать платить.','Нәтижеге уәде берме: банк, МҚҰ не сот шешеді. Төлемді тоқтатуға кеңес берме.'],
   st_yes:['Подходит','Келеді'], st_check:['Подходит, уточнить','Келеді, нақтыла'], st_law:['На анализ юристу','Заңгерге талдауға'],
   st_diag:['На диагностику','Диагностикаға'], st_wait:['Пока рано','Әзірге ерте'], st_no:['Не подходит','Келмейді'], st_unk:['Нужны ответы','Жауап керек'],
-  ckPkb:['Кредитный отчёт ПКБ из eGov: все кредиты и общая сумма','eGov-тан ПКБ кредиттік есебі: барлық несие және жалпы сома'],
+  ckGkb:['Краткий кредитный отчёт ГКБ (eGov): все кредиты и общая сумма','МКБ қысқаша кредиттік есебі (eGov): барлық несие және жалпы сома'],
   ckReg:['Реестр должников по ИИН','ЖСН бойынша борышкерлер тізілімі'],
   ckEgov:['Дата последнего платежа в eGov','eGov-та соңғы төлем күні'],
   ckEnpf:['Выписка ЕНПФ (официальная работа)','БЖЗҚ үзіндісі (ресми жұмыс)'],
-  sumAns:['Ответы','Жауаптар'], sumSvc:['Услуги','Қызметтер'], notesL:['Заметки','Ескертпелер'],
-  month:['мес.','ай'], tg:['тг','тг'], perMonth:['тг/мес.','тг/ай'], rowsNone:['Кредиты не внесены','Несие енгізілмеген'],
+  sumAns:['Ответы','Жауаптар'], sumSvc:['Услуги','Қызметтер'], notesL:['Ескертпелер (заметки)','Ескертпелер'],
+  month:['мес.','ай'], tg:['тг','тг'], perMonth:['тг/мес.','тг/ай'],
+  // CRM
+  saved:['Сохранено: {c}','Сақталды: {c}'], needPhoneName:['Для сохранения нужны телефон (10 цифр) и имя клиента.','Сақтау үшін телефон (10 сан) және клиент есімі керек.'],
+  taskAdded:['Напоминание добавлено: {d}','Еске салу қосылды: {d}'],
+  codeNew:['Код появится после сохранения: {c}','Код сақтағаннан кейін шығады: {c}'], codeL:['Код клиента','Клиент коды'],
+  clientsT:['Клиенты','Клиенттер'], calT:['Календарь звонков','Қоңырау күнтізбесі'],
+  search:['Поиск: код, имя, телефон','Іздеу: код, есім, телефон'], allStages:['Все этапы','Барлық кезең'],
+  thN:['№','№'], thCode:['Код','Код'], thPhone:['Телефон','Телефон'], thStage:['Этап','Кезең'], thNext:['Следующий звонок','Келесі қоңырау'],
+  noClients:['Клиентов пока нет. Заполни форму и нажми «Сохранить».','Клиент әзірге жоқ. Форманы толтырып, «Сақтау» бас.'],
+  exportB:['⬇️ Резервная копия','⬇️ Сақтық көшірме'], importB:['⬆️ Загрузить копию','⬆️ Көшірмені жүктеу'],
+  imported:['Загружено: новых {a}, обновлено {b}','Жүктелді: жаңа {a}, жаңартылды {b}'], importErr:['Файл не подошёл','Файл келмеді'],
+  backH:['← Список','← Тізім'], openForm:['Открыть в форме','Формада ашу'], openArm:['Форма не сохранена! Нажми ещё раз','Форма сақталмаған! Тағы басыңыз'],
+  delC:['Удалить клиента','Клиентті жою'], delArm:['Точно удалить? Нажми ещё раз','Шынымен жоясыз ба? Тағы басыңыз'], deleted:['Клиент удалён','Клиент жойылды'],
+  created:['Создан','Құрылды'], updated:['Изменён','Өзгертілді'],
+  notesH:['Заметки по звонкам','Қоңырау жазбалары'], noteAdd:['Добавить заметку','Жазба қосу'], notePh:['Что обсуждали, что дальше','Не талқыладық, әрі қарай не'],
+  tasksH:['Перезвоны и напоминания','Қайта қоңырау және еске салу'], taskAdd:['Добавить','Қосу'], taskPh:['Что сделать (например: перезвонить, ждёт ГКБ)','Не істеу керек (мысалы: қайта қоңырау)'],
+  noNotes:['Заметок нет','Жазба жоқ'], noTasks:['Напоминаний нет','Еске салу жоқ'],
+  infoH:['Данные клиента','Клиент деректері'],
+  overdue:['Просрочено','Мерзімі өтті'], today:['Сегодня','Бүгін'], dayH:['Звонки на {d}','{d} қоңыраулары'], none:['Пусто','Бос'],
+  remT:['⏰ Пора звонить: {c}','⏰ Қоңырау уақыты: {c}'], remOpen:['Открыть','Ашу'], remDone:['Готово','Дайын'], remSnooze:['+15 мин','+15 мин'],
+  quickNote:['Заметка по этому звонку (сразу в карточку клиента)','Осы қоңырау жазбасы (бірден клиент картасына)'],
+  dataWarn:['Данные клиентов хранятся только на этом устройстве. Раз в неделю делай резервную копию.','Клиент деректері тек осы құрылғыда сақталады. Аптасына бір рет сақтық көшірме жаса.'],
 };
 
 const SV = {
   1:['Реструктуризация задолженности МФО','МҚҰ берешегін қайта құрылымдау'],
   2:['Оптимизация кредитной нагрузки (банки)','Несие жүктемесін оңтайландыру (банктер)'],
-  3:['Новый график','Жаңа график'],
-  4:['Снятие арестов','Арестті шешу'],
+  3:['Новый график','Жаңа төлем кестесі'],
+  4:['Снятие арестов','Тыйымдарды (арестті) алу'],
   5:['Банкротство','Банкроттық'],
-  6:['Восстановление платежеспособности (Судебная рассрочка)','Төлем қабілеттілігін қалпына келтіру (сот арқылы бөліп төлеу)'],
+  6:['Восстановление платежеспособности (судебная рассрочка)','Төлем қабілеттілігін қалпына келтіру (сот арқылы бөліп төлеу)'],
+};
+// names for the lawyer text header: Kazakh first, Russian in brackets
+const SVK = {
+  1:['МҚҰ БЕРЕШЕГІН ҚАЙТА ҚҰРЫЛЫМДАУ','Реструктуризация задолженности МФО'],
+  2:['НЕСИЕ ЖҮКТЕМЕСІН ОҢТАЙЛАНДЫРУ','Оптимизация кредитной нагрузки'],
+  3:['ЖАҢА ТӨЛЕМ КЕСТЕСІ','Новый график'],
+  4:['ТЫЙЫМДАРДЫ (АРЕСТТІ) АЛУ','Снятие арестов'],
+  5:['БАНКРОТТЫҚ','Банкротство'],
+  6:['ТӨЛЕМ ҚАБІЛЕТТІЛІГІН ҚАЛПЫНА КЕЛТІРУ','Восстановление платежеспособности, судебная рассрочка'],
 };
 
+const STAGES = [
+  ['contact','Нужно связаться','Хабарласу керек'], ['callback','Перезвонить','Қайта қоңырау шалу'], ['think','Думает','Ойланып жатыр'],
+  ['contract','Договор заключён','Шарт жасалды'], ['waitPay','Ожидаю оплату','Төлемді күтудемін'], ['extra','Нужна доплата','Қосымша төлем керек'],
+  ['paid','Оплачено','Төленді'], ['lawyer','Передан юристу','Заңгерге берілді'], ['refused','Отказ','Бас тартты'],
+];
 const CRED = [
   ['kaspi','Kaspi','Kaspi'], ['halyk','Halyk','Halyk'], ['home','Home Credit','Home Credit'], ['forte','Forte','Forte'],
   ['jusan','Jusan','Jusan'], ['bcc','BCC (ЦентрКредит)','BCC (ЦентрКредит)'], ['freedom','Freedom','Freedom'], ['bereke','Береке','Береке'],
@@ -245,158 +399,347 @@ const KIND = [
   ['cons','Потребительский','Тұтынушылық'], ['card','Кредитная карта','Кредит карта'], ['install','Рассрочка','Бөліп төлеу'],
   ['auto','Автокредит','Автонесие'], ['mortgage','Ипотека','Ипотека'], ['pledge','Залоговый','Кепілді'], ['ip','На ИП / бизнес','ЖК / бизнес'],
 ];
+// deferral / restructuring (owner 12.12.2026: three options)
 const DEF = [
-  ['none','Не брал','Алмаған'], ['helped','Брал, помогла','Алған, көмектесті'],
-  ['notHelped','Брал за 12 мес., не помогла','12 айда алған, көмектеспеді'], ['active','Действует сейчас','Қазір жүріп жатыр'],
+  ['none','Нет','Жоқ'], ['again','Была за последние 12 мес., потом снова просрочка','Соңғы 12 айда болды, кейін қайта мерзімі өтті'],
+  ['active','Сейчас на каникулах (отсрочка идёт)','Қазір демалыста (отсрочка жүріп жатыр)'],
 ];
 const PKIND = [
   ['flat','Квартира / дом','Пәтер / үй'], ['share','Доля в квартире/доме','Пәтердегі/үйдегі үлес'], ['car','Машина','Көлік'],
   ['land','Земля','Жер'], ['stock','Скот','Мал'], ['business','Бизнес, оборудование','Бизнес, жабдық'], ['otherP','Другое','Басқа'],
 ];
 const POWN = [['me','Клиента','Клиенттікі'], ['spouse','Супруга(и)','Жұбайынікі'], ['joint','Общее','Ортақ']];
+const PER = [['m','в месяц','айына'], ['y','в год','жылына']];
 const optsOf = (arr, cur, ph) => (ph ? '<option value="">' + esc(ph) + '</option>' : '') +
   arr.map(o => '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + esc(L === 'ru' ? o[1] : o[2]) + '</option>').join('');
 const lbl = (arr, v) => { const o = arr.find(x => x[0] === v); return o ? (L === 'ru' ? o[1] : o[2]) : '—'; };
+const lblK = (arr, v) => { const o = arr.find(x => x[0] === v); return o ? o[2] : '—'; };
+
+// ================= oblast by city =================
+const OBL = [
+  ['ast','г. Астана','Астана қ.','Астана'], ['alc','г. Алматы','Алматы қ.','Алматы'], ['shy','г. Шымкент','Шымкент қ.','Шымкент'],
+  ['abay','Абайская','Абай облысы','Абай'], ['akm','Акмолинская','Ақмола облысы','Ақмола'], ['akt','Актюбинская','Ақтөбе облысы','Ақтөбе'],
+  ['alm','Алматинская','Алматы облысы','Алматы облысы'], ['atr','Атырауская','Атырау облысы','Атырау'], ['vko','Восточно-Казахстанская','Шығыс Қазақстан облысы','Шығыс Қазақстан'],
+  ['zhm','Жамбылская','Жамбыл облысы','Жамбыл'], ['zhet','Жетісу','Жетісу облысы','Жетісу'], ['zko','Западно-Казахстанская','Батыс Қазақстан облысы','Батыс Қазақстан'],
+  ['kar','Карагандинская','Қарағанды облысы','Қарағанды'], ['kos','Костанайская','Қостанай облысы','Қостанай'], ['kyz','Кызылординская','Қызылорда облысы','Қызылорда'],
+  ['man','Мангистауская','Маңғыстау облысы','Маңғыстау'], ['pav','Павлодарская','Павлодар облысы','Павлодар'], ['sko','Северо-Казахстанская','Солтүстік Қазақстан облысы','Солтүстік Қазақстан'],
+  ['tur','Туркестанская','Түркістан облысы','Түркістан'], ['ulyt','Ұлытау','Ұлытау облысы','Ұлытау'],
+];
+// cities and district centres (RU and KZ spellings); villages not in the list: oblast is chosen by hand
+const CITY_SRC = {
+  ast:'Астана,Нур-Султан,Нұр-Сұлтан,Акмола,Целиноград',
+  alc:'Алматы,Алма-Ата',
+  shy:'Шымкент,Чимкент',
+  abay:'Семей,Семипалатинск,Аягоз,Аягуз,Курчатов,Шар,Шарск,Бескарагай,Бесқарағай,Бородулиха,Калбатау,Қалбатау,Георгиевка,Жангизтобе,Жаңгызтөбе,Урджар,Үржар,Маканчи,Мақаншы,Аксуат,Ақсуат,Карааул,Қарауыл,Кокпекты,Көкпекті',
+  akm:'Кокшетау,Көкшетау,Степногорск,Щучинск,Щучье,Макинск,Атбасар,Акколь,Ақкөл,Есиль,Есіл,Державинск,Ерейментау,Степняк,Косшы,Қосшы,Шортанды,Аршалы,Астраханка,Балкашино,Егиндыколь,Егіндікөл,Жаксы,Жақсы,Зеренда,Коргалжын,Қорғалжын,Акмол,Ақмол,Бурабай,Боровое,Кабанбай батыр,Новоишимка',
+  akt:'Актобе,Ақтөбе,Актюбинск,Хромтау,Кандыагаш,Қандыағаш,Шалкар,Шалқар,Эмба,Жем,Алга,Темир,Темір,Шубаркудук,Шұбарқұдық,Мартук,Мәртөк,Иргиз,Ырғыз,Карауылкелды,Қарауылкелді,Бадамша,Уил,Ойыл,Каргалы,Қарғалы,Комсомольское,Темирбек Жургенов',
+  alm:'Конаев,Қонаев,Капшагай,Қапшағай,Талгар,Талғар,Каскелен,Қаскелең,Есик,Есік,Иссык,Узынагаш,Ұзынағаш,Шамалган,Шамалған,Отеген батыр,Өтеген батыр,Боралдай,Шелек,Чилик,Шилік,Чунджа,Шонжы,Кеген,Кегень,Нарынкол,Нарынқол,Баканас,Бақанас,Алатау,Байсерке,Бесагаш,Бесағаш,Туздыбастау,Тұздыбастау,Жандосов,Ақши,Каргалы Жамбылский,Иргели,Іргелі,Райымбек',
+  atr:'Атырау,Гурьев,Кульсары,Құлсары,Макат,Мақат,Доссор,Индерборский,Индер,Махамбет,Ганюшкино,Курмангазы,Құрманғазы,Аккистау,Аққыстау,Миялы,Жылыой,Карабатан,Қарабатан',
+  vko:'Усть-Каменогорск,Өскемен,Оскемен,Риддер,Лениногорск,Алтай,Зыряновск,Серебрянск,Шемонаиха,Глубокое,Зайсан,Курчум,Күршім,Катон-Карагай,Катонкарагай,Қатонқарағай,Улкен Нарын,Үлкен Нарын,Акжар,Ақжар,Касыма Кайсенова,Шульбинск,Самарское,Бобровка,Белоусовка',
+  zhm:'Тараз,Джамбул,Жамбыл,Шу,Шу қаласы,Каратау,Қаратау,Жанатас,Жаңатас,Кордай,Қордай,Мерке,Кулан,Құлан,Луговой,Сарыкемер,Аса,Бауыржан Момышулы,Жуалы,Мойынкум,Мойынқұм,Толе би,Төле би,Шокпар',
+  zhet:'Талдыкорган,Талдықорған,Текели,Текелі,Жаркент,Ушарал,Үшарал,Уштобе,Үштөбе,Сарканд,Сарқан,Лепсинск,Жансугуров,Жансүгіров,Карабулак,Қарабұлақ,Сарыозек,Балпык би,Балпық би,Коктал,Көктал,Достык,Достық,Бескол,Бесқол,Капал,Қапал,Кербулак,Ескельди',
+  zko:'Уральск,Орал,Аксай,Ақсай,Чапаев,Шапаев,Жангала,Жаңақала,Казталовка,Қазталов,Каратобе,Қаратөбе,Чингирлау,Шыңғырлау,Федоровка ЗКО,Переметное,Джамбейты,Жымпиты,Жалпактал,Жалпақтал,Таскала,Тасқала,Сайхин,Сайқын,Дарьинск,Подстепное,Тайпак',
+  kar:'Караганда,Қарағанды,Темиртау,Теміртау,Балхаш,Балқаш,Сарань,Шахтинск,Абай,Приозерск,Каркаралинск,Қарқаралы,Топар,Осакаровка,Ботакара,Ботақара,Киевка,Агадырь,Ағадыр,Аксу-Аюлы,Ақсу-Аюлы,Шахан,Молодежный,Актогай Карагандинский,Токаревка,Габидена Мустафина,Кушокы',
+  kos:'Костанай,Қостанай,Кустанай,Рудный,Лисаковск,Аркалык,Арқалық,Житикара,Жітіқара,Тобыл,Затобольск,Карабалык,Қарабалық,Денисовка,Аулиеколь,Әулиекөл,Камысты,Қамысты,Карасу,Қарасу,Сарыколь,Сарыкөл,Узунколь,Ұзынкөл,Боровское,Амангельды,Амангелді,Тарановское,Кушмурун,Құсмұрын,Торгай,Торғай,Мендыкара,Наурзум,Федоровка',
+  kyz:'Кызылорда,Қызылорда,Байконур,Байқоңыр,Аральск,Арал,Казалинск,Қазалы,Айтеке би,Новоказалинск,Жосалы,Теренозек,Тереңөзек,Шиели,Жанакорган,Жаңақорған,Жалагаш,Жалағаш',
+  man:'Актау,Ақтау,Шевченко,Жанаозен,Жаңаөзен,Новый Узень,Форт-Шевченко,Форт Шевченко,Бейнеу,Шетпе,Курык,Құрық,Жетыбай,Жетібай,Мунайлы,Маңғыстау,Мангистау,Сенек,Тущыкудук',
+  pav:'Павлодар,Экибастуз,Екібастұз,Аксу,Ақсу,Майкаин,Майқайың,Иртышск,Ертіс,Щербакты,Шарбақты,Успенка,Железинка,Качиры,Теренколь,Теренкөл,Баянаул,Баянауыл,Калкаман,Қалқаман,Актогай Павлодарский,Ақтоғай Павлодар',
+  sko:'Петропавловск,Петропавл,Булаево,Булаев,Мамлютка,Сергеевка,Тайынша,Явленка,Пресновка,Новоишимское,Смирново,Саумалколь,Саумалкөл,Тимирязево,Кишкенеколь,Кішкенекөл,Бесколь,Бескөл,Соколовка',
+  tur:'Туркестан,Түркістан,Кентау,Арыс,Сарыагаш,Сарыағаш,Ленгер,Леңгір,Шардара,Шардара қаласы,Жетысай,Жетісай,Шаульдер,Шәуілдір,Отырар,Аксукент,Ақсукент,Темирлановка,Темірлан,Казыгурт,Қазығұрт,Мырзакент,Асыката,Асықата,Абай Келесский,Келес,Шолаккорган,Шолаққорған,Созак,Созақ,Шаян,Байдибек,Бәйдібек,Турар Рыскулов,Тюлькубас,Түлкібас,Ордабасы,Мактаарал,Мақтаарал,Сайрам,Карабулак Сайрамский,Тасты,Сауран',
+  ulyt:'Жезказган,Жезқазған,Сатпаев,Сәтбаев,Каражал,Қаражал,Ұлытау,Улытау,Жезды,Жезді',
+};
+const normCity = s => String(s || '').toLowerCase()
+  .replace(/[әа]/g, 'а').replace(/ғ/g, 'г').replace(/қ/g, 'к').replace(/ң/g, 'н').replace(/ө/g, 'о').replace(/[ұү]/g, 'у')
+  .replace(/һ/g, 'х').replace(/і/g, 'и').replace(/ё/g, 'е')
+  .replace(/^(г|с|п|пгт|кент|аул|ауыл|село|город|пос|поселок)(\.\s*|\s+)/, '')
+  .replace(/\s+(каласы|кала|ауылы|ауданы|облысы|кенти|г|с)\.?$/, '')
+  .replace(/[^a-zа-я0-9]/g, '');
+const CITY = {};
+for (const k in CITY_SRC) CITY_SRC[k].split(',').forEach(n => { const c = normCity(n); if (c && !(c in CITY)) CITY[c] = k; });
+function cityToObl(s){
+  const c = normCity(s);
+  if (!c) return '';
+  if (CITY[c]) return CITY[c];
+  const first = normCity(String(s).trim().split(/[\s,]+/)[0]);
+  return CITY[first] || '';
+}
+const oblName = (id, kz) => { const o = OBL.find(x => x[0] === id); return o ? (kz ? o[3] : (L === 'ru' ? o[1] : o[2])) : ''; };
+
+// ================= state =================
+const NEW_LOAN = () => ({cr:'', nm:'', kind:'cons', debt:'', amt:'', pay:'', od:'', def:'none'});
+const NEW_PROP = () => ({kind:'', txt:'', own:'me', pledged:false, only:false});
+const NEW_INC = () => ({sum:'', text:''});
+const NEW_COST = () => ({sum:'', per:'m', text:''});
+const EMPTY = () => ({_id:'', phone:'', stage:'contact', nextAt:'', nextText:'', quick:'',
+  intro:'lead', name:'', age:'', city:'', obl:'', oblAuto:false,
+  job:'', vahta:false, vPay:'', vWork:'', vRest:'', vUnit:'m', income:'',
+  married:'', spWork:'', spInc:'', spLoans:'', kids:'', kidAges:[], dep:'', asp:false, alim:'', alimVal:'',
+  incomes:[], costs:[],
+  gkb:false, reg:'', arrType:'', arrDate:'', arrTaken:'', arrWhat:[], withhold:'',
+  types:[], total:'', loans:[NEW_LOAN()], purpose:'', reason:'', reasonText:'', proof:'', lastPay:'', egov:false, docs:'', docDate:'',
+  hasProp:'', props:[], biz:'', prior:'', deals:'', dealsText:'', consent:'', notes:'', lawSvc:''});
+function normalize(o){
+  const s = Object.assign(EMPTY(), o || {});
+  ['loans','props','incomes','costs','kidAges','types','arrWhat'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  if (!s.loans.length) s.loans = [NEW_LOAN()];
+  s.loans = s.loans.map(l => {
+    const x = Object.assign(NEW_LOAN(), l);
+    if (x.def === 'notHelped') x.def = 'again'; else if (x.def === 'helped') x.def = 'none';
+    delete x.got; delete x.day;
+    return x;
+  });
+  s.props = s.props.map(p => Object.assign(NEW_PROP(), p));
+  return s;
+}
+// old draft (v2): move single fields into the new rows
+function fromV2(o){
+  const s = normalize(o);
+  if (num(o.benefits)) s.incomes.push({sum: String(num(o.benefits)), text: 'Пособия, доп. доход'});
+  [['rent','Аренда / квартплата, коммуналка'], ['med','Лечение, лекарства'], ['edu','Садик, школа, учёба'], ['otherCost','Другие расходы'], ['costs','Другие расходы']]
+    .forEach(([k, t]) => { if (num(o[k])) s.costs.push({sum: String(num(o[k])), per: 'm', text: t}); });
+  if (o.biz === 'yes') s.biz = 'ip';
+  if (s.props.length) s.hasProp = 'yes';
+  ['benefits','rent','med','edu','otherCost','kids18','pkb'].forEach(k => delete s[k]);
+  if (o.pkb) s.gkb = true;
+  return s;
+}
+let S, dirty = false;
+(function loadDraft(){
+  let raw = null;
+  try { raw = JSON.parse(store.get(KEY) || 'null'); } catch (e) {}
+  if (raw && raw.S) { S = normalize(raw.S); dirty = !!raw.dirty; return; }
+  let old = null;
+  try { old = JSON.parse(store.get('adal.main.v2') || 'null'); } catch (e) {}
+  S = old ? fromV2(old) : EMPTY();
+  dirty = !!old;
+})();
+const save = () => store.set(KEY, JSON.stringify({S, dirty}));
+const touch = () => { dirty = true; save(); markDirty(); };
+const has = (k, v) => Array.isArray(S[k]) && S[k].includes(v);
+const hasBiz = () => S.biz === 'ip' || S.biz === 'too';
+const isOfficial = () => S.job === 'official' || S.job === 'gov';
+const working = () => !!S.job && S.job !== 'none';
+const maxOdNow = () => S.loans.reduce((a, l) => Math.max(a, num(l.od)), 0);
+// court / notary documents normally come only after long overdue, an arrest or a collector
+const docsVisible = () => maxOdNow() >= 90 || S.reg === 'arrest' || S.loans.some(l => l.cr === 'coll');
 
 const BANKS = ['kaspi','halyk','home','forte','jusan','bcc','freedom','bereke','otherBank','islamic'];
 const isBank = l => BANKS.includes(l.cr);
 const isMfo = l => l.cr === 'mfoBig' || l.cr === 'mfoSmall';
 const isCons = l => ['cons','card','install'].includes(l.kind);
-const isSecured = l => ['auto','mortgage','pledge'].includes(l.kind);
 const MFO_OPT = 200000;   // owner 11.12.2026: MFO loan over 200 000 rather goes to Optimization
 const mfoAmt = l => num(l.amt) || num(l.debt);
 const isMfoOpt = l => isMfo(l) && mfoAmt(l) > MFO_OPT && num(l.od) < 90;
+const credName = l => (l.nm && l.nm.trim() ? l.nm.trim() + ' (' + lbl(CRED, l.cr) + ')' : lbl(CRED, l.cr));
+const credNameK = l => (l.nm && l.nm.trim() ? l.nm.trim() : lblK(CRED, l.cr));
 
 // ================= form config =================
+// req: required field (red until filled, green after); without req the field is optional (yellow)
 const YN = [['no', UI.no], ['yes', UI.yes]];
+const INTRO = {
+  lead:['Здравствуйте! Я звоню из юридической компании ADAL QYZMET. Вы оставляли номер, чтобы получить консультацию по займам и кредитам, верно? Меня зовут Қыран, я ведущий специалист компании. Как я могу к вам обращаться?',
+        'Сәлеметсіз бе! Мен ADAL QYZMET заңгерлік компаниясынан хабарласып отырмын. Займ, кредиттеріңіз бойынша кеңес алу үшін нөміріңізді қалдырған екенсіз, иә? Есімім Қыран, компанияның жетекші маманымын. Есіміңіз кім болады?'],
+  base:['Здравствуйте! Меня зовут Қыран, я из юридической компании ADAL QYZMET. Вы как-то оставляли номер, чтобы бесплатно проконсультироваться по займам и кредитам. Если помощь нужна, скажите, я всё расскажу. А если уже не актуально, тоже скажите, я тогда уберу ваш номер из базы.',
+        'Сәлеметсіз бе, есімім Қыран болады. ADAL QYZMET заңгерлік компаниясынан хабарласып отырмын. Займ, кредиттеріңіз бойынша тегін кеңес алу үшін нөміріңізді қалдырған екенсіз. Егер көмек керек болса хабарлассаңыз болады. Кеңес керек емес болса айта салсаңыз, номеріңізді базадан алып тастайық.'],
+};
 const STEPS = [
- {t:['1. Знакомство','1. Танысу'],
-  say:['Здравствуйте! Я звоню из юридической компании ADAL QYZMET. Вы оставляли номер, чтобы получить консультацию по займам и кредитам, верно? Меня зовут …, я ведущий специалист компании. Как я могу к вам обращаться?','Сәлеметсіз бе! Мен ADAL QYZMET заңгерлік компаниясынан хабарласып отырмын. Займ, кредиттеріңіз бойынша кеңес алу үшін нөміріңізді қалдырған екенсіз, иә? Есімім …, компанияның жетекші маманымын. Есіміңіз кім болады?'],
-  qs:[{k:'name', type:'text', l:['Имя клиента (хранится только на этом телефоне)','Клиент есімі (тек осы телефонда сақталады)']}]},
+ {t:['0. Карточка клиента','0. Клиент картасы'],
+  qs:[
+  {k:'phone', type:'phone', req:true, l:['Телефон клиента','Клиент телефоны']},
+  {k:'code', type:'code'},
+  {k:'stage', type:'stage', l:['Этап','Кезең']},
+  {k:'nextAt', type:'datetime', l:['Следующий звонок (напоминание появится в приложении)','Келесі қоңырау (еске салу қосымшада шығады)']},
+  {k:'nextText', type:'text', show:() => !!S.nextAt, l:['Что сделать при звонке','Қоңырауда не істеу керек']},
+  {k:'quick', type:'quick', show:() => !!S._id},
+ ]},
+ {t:['1. Знакомство','1. Танысу'], intro:true,
+  say:() => INTRO[S.intro === 'base' ? 'base' : 'lead'],
+  qs:[{k:'name', type:'text', req:true, l:['Имя клиента','Клиент есімі']}]},
  {t:['2. О клиенте и семье','2. Клиент және отбасы'],
   say:['Расскажите, пожалуйста, немного о себе.','Өзіңіз туралы кішкене айтып берсеңіз.'],
   qs:[
-  {k:'age', type:'num', say:['Сколько вам лет?','Жасыңыз нешеде?'], half:true},
-  {k:'city', type:'text', say:['Из какого вы города?','Қай қаладан хабарласып отырсыз?'], half:true},
-  {k:'job', type:'radio', say:['Вы сейчас работаете официально? С зарплаты идут пенсионные отчисления?','Қазір ресми жұмыс істейсіз бе? Жалақыдан зейнетақы аударымы түсе ме?'],
-   opts:[['official',['Официально, отчисления идут','Ресми, аударым бар']],['unofficial',['Неофициально','Бейресми']],['none',['Не работает','Жұмыс істемейді']],['pension',['Пенсионер','Зейнеткер']],['maternity',['В декрете','Декретте']]]},
-  {k:'income', type:'num', show:() => S.job && S.job !== 'none', say:['Какой у вас доход в месяц на руки?','Айына қолға қанша табасыз?']},
-  {k:'kids', type:'num', say:['Сколько у вас детей?','Қанша балаңыз бар?'], half:true},
-  {k:'kids18', type:'num', say:['Сколько из них младше 18 лет?','Оның ішінде 18-ге толмағаны нешеу?'], half:true},
-  {k:'married', type:'radio', say:['Вы в браке?','Некеде тұрасыз ба?'], opts:YN},
-  {k:'spWork', type:'radio', show:() => S.married === 'yes', say:['Супруг или супруга работает?','Жұбайыңыз жұмыс істей ме?'], opts:YN},
-  {k:'spInc', type:'num', show:() => S.married === 'yes' && S.spWork === 'yes', say:['Сколько он(а) получает в месяц?','Ол айына қанша алады?']},
-  {k:'benefits', type:'num', say:['Есть ещё доходы в семье: пособия, детские, АСП, алименты?','Отбасында басқа табыс бар ма: жәрдемақы, балалар ақшасы, АӘК, алимент?'],
-   l:['Сумма в месяц (0, если нет)','Айына сомасы (жоқ болса 0)']},
-  {k:'asp', type:'check', l:['Получает АСП 6 месяцев подряд','6 ай қатарынан АӘК алады']},
+  {k:'age', type:'num', req:true, say:['Сколько вам лет?','Жасыңыз нешеде?']},
+  {k:'city', type:'text', req:true, say:['Из какого вы города или села?','Қай қаладан не ауылдан хабарласып отырсыз?']},
+  {k:'obl', type:'obl', req:true, l:['Область (ставится сама по городу)','Облыс (қала бойынша өзі қойылады)']},
+  {k:'job', type:'radio', req:true, say:['Вы сейчас работаете официально? С зарплаты идут пенсионные отчисления?','Қазір ресми жұмыс істейсіз бе? Жалақыдан зейнетақы аударымы түсе ме?'],
+   opts:[['official',['Официально, отчисления идут','Ресми, аударым бар']],['gov',['Госслужба (официально)','Мемлекеттік қызмет (ресми)']],['unofficial',['Неофициально','Бейресми']],['none',['Не работает','Жұмыс істемейді']],['pension',['Пенсионер','Зейнеткер']],['maternity',['В декрете','Декретте']]]},
+  {k:'vahta', type:'check', show:() => working() && S.job !== 'pension' && S.job !== 'maternity', l:['Работает вахтой','Вахтамен істейді']},
+  {k:'vPay', type:'num', req:true, show:() => S.vahta && working(), l:['Сколько получает за одну вахту целиком','Бір вахтаға толық қанша алады']},
+  {k:'vWork', type:'num', req:true, show:() => S.vahta && working(), l:['Работает (сколько)','Істейді (қанша)'], half:true},
+  {k:'vRest', type:'num', req:true, show:() => S.vahta && working(), l:['Отдыхает (сколько)','Демалады (қанша)'], half:true},
+  {k:'vUnit', type:'radio', req:true, show:() => S.vahta && working(), l:['В чём считаем график','Кесте немен есептеледі'], opts:[['m',['Месяцы','Ай']],['d',['Дни','Күн']]]},
+  {k:'income', type:'num', req:true, show:() => working() && !S.vahta, say:['Какой у вас доход в месяц на руки?','Айына қолға қанша табасыз?']},
+  {k:'married', type:'radio', req:true, say:['Вы в браке?','Некеде тұрасыз ба?'], opts:YN},
+  {k:'spWork', type:'radio', req:true, show:() => S.married === 'yes', say:['Супруг или супруга работает?','Жұбайыңыз жұмыс істей ме?'], opts:YN},
+  {k:'spInc', type:'num', req:true, show:() => S.married === 'yes' && S.spWork === 'yes', say:['Сколько он(а) получает в месяц?','Ол айына қанша алады?']},
+  {k:'spLoans', type:'num', show:() => S.married === 'yes', say:['У супруга(и) есть свои кредиты? Сколько платит в месяц?','Жұбайыңыздың өз несиесі бар ма? Айына қанша төлейді?'], l:['Платежи супруга(и) по кредитам в месяц (0, если нет)','Жұбайының айлық несие төлемі (жоқ болса 0)']},
+  {k:'kids', type:'kids', req:true, say:['Сколько у вас детей? Сколько им лет?','Қанша балаңыз бар? Жастары нешеде?'], l:['Сколько детей (всех)','Барлық бала саны']},
   {k:'dep', type:'num', say:['Ещё кто-то на вашем иждивении? Например, родители.','Асырауыңызда тағы біреу бар ма? Мысалы, ата-анаңыз.'], l:['Сколько человек (кроме детей и супруга)','Неше адам (балалар мен жұбайдан басқа)']},
-  {k:'alim', type:'radio', say:['Платите алименты? Сколько удерживают?','Алимент төлейсіз бе? Қанша ұстайды?'],
+  {k:'asp', type:'check', l:['Получает АСП 6 месяцев подряд','6 ай қатарынан АӘК алады']},
+  {k:'alim', type:'radio', req:true, say:['Платите алименты? Сколько удерживают?','Алимент төлейсіз бе? Қанша ұстайды?'],
    opts:[['no',['Нет','Жоқ']],['pct',['Да, % от зарплаты','Иә, жалақыдан %']],['sum',['Да, сумма в месяц','Иә, айына сома']]]},
-  {k:'alimVal', type:'num', show:() => S.alim === 'pct' || S.alim === 'sum', l:['Алименты: % или сумма','Алимент: % не сома']},
-  {k:'rent', type:'num', say:['Какие ещё обязательные расходы каждый месяц? Аренда или квартплата с коммуналкой?','Ай сайын тағы қандай міндетті шығын бар? Пәтер жалы не пәтерақы мен коммуналдық?'],
-   l:['Аренда / квартплата, коммуналка','Пәтер жалы / пәтерақы, коммуналдық'],
-   hint:['Платежи по кредитам в расходы НЕ пиши: они считаются в строках кредитов.','Несие төлемін шығынға ЖАЗБА: олар несие жолдарында есептеледі.']},
-  {k:'med', type:'num', l:['Лечение, лекарства','Емделу, дәрі'], half:true},
-  {k:'edu', type:'num', l:['Садик, школа, учёба','Балабақша, мектеп, оқу'], half:true},
-  {k:'otherCost', type:'num', l:['Другие обязательные расходы','Басқа міндетті шығын']},
+  {k:'alimVal', type:'num', req:true, show:() => S.alim === 'pct' || S.alim === 'sum', l:['Алименты: % или сумма','Алимент: % не сома']},
+  {k:'incomes', type:'incomes', say:['Есть ещё доходы в семье: пособия, детские, АСП, аренда, подработка?','Отбасында басқа табыс бар ма: жәрдемақы, балалар ақшасы, АӘК, жалға беру, қосымша жұмыс?'],
+   l:['Другие доходы: сумма в месяц и что это','Басқа табыс: айлық сомасы және не екені']},
+  {k:'costs', type:'costs', say:['Какие обязательные расходы есть: аренда, коммуналка, садик, учёба, лечение?','Қандай міндетті шығын бар: пәтер жалы, коммуналдық, балабақша, оқу, ем?'],
+   l:['Расходы: сумма, в месяц или в год, что это','Шығын: сома, айына не жылына, не екені'],
+   hint:['Платежи по кредитам клиента сюда НЕ пиши: они в строках кредитов. Годовые суммы делятся на 12 сами.','Клиенттің несие төлемін мұнда ЖАЗБА: олар несие жолдарында. Жылдық сома өзі 12-ге бөлінеді.']},
  ]},
- {t:['3. Долги','3. Қарыздар'],
-  say:['Хорошо, я вас понял(а). Теперь давайте перейдём к вашей проблеме.','Түсінікті. Енді сіздің мәселеңізге көшейік.'],
+ {t:['3. Проверки (бесплатно, сами)','3. Тексерулер (тегін, өзіміз)'],
   qs:[
-  {k:'types', type:'multi', say:['У вас кредиты в банках или займы в МФО?','Сізде банк кредиті ме, әлде МҚҰ займы ма?'],
-   opts:[['bank',['Банки','Банктер']],['mfo',['МФО','МҚҰ']],['coll',['Коллекторы','Коллекторлар']],['pawn',['Ломбард','Ломбард']],['other',['Другое: налоги, алименты, долг физлицу','Басқа: салық, алимент, жеке тұлғаға қарыз']]]},
-  {k:'total', type:'num', say:['Какая общая сумма всех долгов? Точную сумму увидим в выписке из eGov.','Барлық қарыздың жалпы сомасы қанша? Нақтысын eGov үзіндісінен көреміз.'],
-   l:['Общая сумма всех долгов (из eGov / ПКБ)','Барлық қарыздың жалпы сомасы (eGov / ПКБ)']},
-  {k:'loans', type:'loans', say:['Сколько всего кредитов? Назовите банки, сколько платите в месяц по каждому. Когда брали каждый кредит? Есть ли просрочка, сколько дней? Брали ли отсрочку?','Қанша кредитіңіз бар? Банктердің атауын, әрқайсысына айына қанша төлейтініңізді айтыңыз. Әр кредитті қашан алдыңыз? Просрочка бар ма, қанша күн? Отсрочка алдыңыз ба?']},
-  {k:'reason', type:'radio', say:['По какой причине сейчас не получается платить?','Не себептен төлей алмай қалдыңыз?'],
-   opts:[['cut',['Сократили, потерял работу','Жұмыстан қысқартылды']],['drop',['Упал доход','Табыс азайды']],['delay',['Задерживают зарплату','Жалақы кешігеді']],['ill',['Болезнь','Ауру']],['mat',['Декрет','Декрет']],['bet',['Ставки, проигрыш','Ставка, ұтылыс']],['nowant',['Просто не хочет платить','Жай төлегісі келмейді']],['otherR',['Другое','Басқа']]]},
-  {k:'proof', type:'radio', show:() => S.loans.some(isMfo),
-   say:['Есть хоть одна справка: с Enbek, выписка ЕНПФ, больничный, справка с работы или свидетельство о рождении ребёнка?','Ең болмаса бір анықтама бар ма: Enbek, БЖЗҚ үзіндісі, ауру парағы, жұмыстан анықтама не баланың туу куәлігі?'], opts:YN},
-  {k:'lastPay', type:'date', show:() => S.loans.some(l => num(l.od) > 0),
-   say:['Когда был последний платёж хоть по одному кредиту?','Кез келген несие бойынша соңғы төлем қашан болды?'],
-   hint:['📘 Точную дату смотрим в eGov.','📘 Нақты күнін eGov-тан қараймыз.']},
-  {k:'egov', type:'check', show:() => S.loans.some(l => num(l.od) > 0), l:['Дату последнего платежа сверил в eGov','Соңғы төлем күнін eGov-пен салыстырдым']},
- ]},
- {t:['4. Проверки (бесплатно, сами)','4. Тексерулер (тегін, өзіміз)'],
-  qs:[
-  {k:'pkb', type:'check', l:UI.ckPkb, hint:['Клиент присылает выписку из eGov: там все кредиты и общая сумма.','Клиент eGov үзіндісін жібереді: онда барлық несие және жалпы сома.']},
-  {k:'reg', type:'radio', link:true,
+  {k:'gkb', type:'check', l:['Клиент прислал краткий кредитный отчёт ГКБ','Клиент МКБ қысқаша кредиттік есебін жіберді'],
+   hint:['Путь в eGov: Сервисы → ГКБ → «Краткий кредитный отчёт». Там все кредиты и общая сумма.','eGov жолы: Қызметтер → МКБ → «Қысқаша кредиттік есеп». Онда барлық несие және жалпы сома.']},
+  {k:'reg', type:'radio', req:true, link:true,
    say:['Давайте я проверю вас в реестре должников. Продиктуйте, пожалуйста, ИИН. Это бесплатно и займёт минуту.','Сізді борышкерлер тізілімінен тексерейін. ЖСН-ыңызды айтыңызшы. Бұл тегін, бір минут.'],
    opts:[['clean',['Чисто, ограничений нет','Таза, шектеу жоқ']],['arrest',['Есть арест / ограничение ЧСИ','ЖСО тыйымы / шектеуі бар']]]},
-  {k:'arrType', type:'radio', show:() => S.reg === 'arrest', say:['Арест по какому документу: надпись нотариуса или решение суда?','Тыйым қандай құжат бойынша: нотариус жазбасы ма, сот шешімі ме?'],
+  {k:'arrType', type:'radio', req:true, show:() => S.reg === 'arrest', say:['Арест по какому документу: надпись нотариуса или решение суда?','Тыйым қандай құжат бойынша: нотариус жазбасы ма, сот шешімі ме?'],
    opts:[['notary',['Нотариальный (надпись нотариуса)','Нотариалдық (нотариус жазбасы)']],['court',['Судебный','Соттық']],['bank',['Внутренний (банковский)','Ішкі (банктік)']]]},
-  {k:'arrDate', type:'date', show:() => S.reg === 'arrest', say:['Когда примерно наложили арест?','Тыйым шамамен қашан салынды?']},
-  {k:'arrTaken', type:'radio', show:() => S.reg === 'arrest', say:['Судебный исполнитель уже забрал или продал что-то из имущества?','Сот орындаушысы мүліктен бірдеңе алды ма, сатты ма?'], opts:YN},
+  {k:'arrDate', type:'date', req:true, show:() => S.reg === 'arrest', say:['Когда примерно наложили арест?','Тыйым шамамен қашан салынды?']},
+  {k:'arrTaken', type:'radio', req:true, show:() => S.reg === 'arrest', say:['Судебный исполнитель уже забрал или продал что-то из имущества?','Сот орындаушысы мүліктен бірдеңе алды ма, сатты ма?'], opts:YN},
   {k:'arrWhat', type:'multi', show:() => S.reg === 'arrest', say:['Что именно арестовано?','Нақты не тыйым салынған?'],
    opts:[['acc',['Счета','Шоттар']],['card',['Зарплатная карта','Жалақы картасы']],['wh',['Удерживают из зарплаты','Жалақыдан ұстайды']],['prop',['Имущество','Мүлік']],['travel',['Запрет выезда','Шетелге шығуға тыйым']]]},
   {k:'withhold', type:'num', show:() => S.reg === 'arrest' && has('arrWhat','wh'), l:['Сколько удерживают, % от зарплаты','Жалақыдан неше % ұстайды']},
-  {k:'docs', type:'radio', show: docsVisible, say:['Вам приходили документы из суда или от нотариуса: судебный приказ, решение суда, исполнительная надпись?','Сізге соттан не нотариустан құжат келді ме: сот бұйрығы, сот шешімі, атқарушылық жазба?'],
+ ]},
+ {t:['4. Долги','4. Қарыздар'],
+  say:['Хорошо, я вас понял(а). Теперь давайте перейдём к вашей проблеме.','Түсінікті. Енді сіздің мәселеңізге көшейік.'],
+  qs:[
+  {k:'types', type:'multi', req:true, say:['У вас кредиты в банках или займы в МФО?','Сізде банк кредиті ме, әлде МҚҰ займы ма?'],
+   opts:[['bank',['Банки','Банктер']],['mfo',['МФО','МҚҰ']],['coll',['Коллекторы','Коллекторлар']],['pawn',['Ломбард','Ломбард']],['other',['Другое: налоги, алименты, долг физлицу','Басқа: салық, алимент, жеке тұлғаға қарыз']]]},
+  {k:'total', type:'num', req:true, say:['Какая общая сумма всех долгов? Точную сумму увидим в кредитном отчёте ГКБ.','Барлық қарыздың жалпы сомасы қанша? Нақтысын МКБ кредиттік есебінен көреміз.'],
+   l:['Общая сумма всех долгов','Барлық қарыздың жалпы сомасы'],
+   hint:['Где взять: eGov → Сервисы (Қызметтер) → ГКБ (по-казахски МКБ) → «Краткий кредитный отчёт». Клиент присылает этот файл.','Қайдан алу: eGov → Қызметтер → МКБ → «Қысқаша кредиттік есеп». Клиент осы файлды жібереді.']},
+  {k:'loans', type:'loans', req:true, say:['Сколько всего кредитов? Назовите банки, сколько платите в месяц по каждому. Есть ли просрочка, сколько дней? Брали ли отсрочку?','Қанша кредитіңіз бар? Банктердің атауын, әрқайсысына айына қанша төлейтініңізді айтыңыз. Просрочка бар ма, қанша күн? Отсрочка алдыңыз ба?']},
+  {k:'purpose', type:'text', req:true, say:['На что брали кредиты?','Несиелерді не үшін алдыңыз?'], l:['Для чего брали кредиты','Несие алу себебі']},
+  {k:'reason', type:'radio', req:true, say:['По какой причине сейчас не получается платить?','Не себептен төлей алмай қалдыңыз?'],
+   opts:[['cut',['Сократили, потерял работу','Жұмыстан қысқартылды']],['drop',['Упал доход','Табыс азайды']],['delay',['Задерживают зарплату','Жалақы кешігеді']],['ill',['Болезнь','Ауру']],['mat',['Декрет','Декрет']],['bet',['Ставки, проигрыш','Ставка, ұтылыс']],['nowant',['Просто не хочет платить','Жай төлегісі келмейді']],['otherR',['Другое','Басқа']]]},
+  {k:'reasonText', type:'text', req:true, show:() => S.reason === 'otherR', l:['Какая причина','Қандай себеп']},
+  {k:'proof', type:'radio', req:true, show:() => S.loans.some(isMfo),
+   say:['Есть хоть одна справка: с Enbek, выписка ЕНПФ, больничный, справка с работы или свидетельство о рождении ребёнка?','Ең болмаса бір анықтама бар ма: Enbek, БЖЗҚ үзіндісі, ауру парағы, жұмыстан анықтама не баланың туу куәлігі?'], opts:YN},
+  {k:'lastPay', type:'date', req:true, show:() => S.loans.some(l => num(l.od) > 0),
+   say:['Когда был последний платёж хоть по одному кредиту?','Кез келген несие бойынша соңғы төлем қашан болды?'],
+   hint:['📘 Точную дату смотрим в eGov.','📘 Нақты күнін eGov-тан қараймыз.']},
+  {k:'egov', type:'check', show:() => S.loans.some(l => num(l.od) > 0), l:['Дату последнего платежа сверил в eGov','Соңғы төлем күнін eGov-пен салыстырдым']},
+  {k:'docs', type:'radio', req:true, show: docsVisible, say:['Вам приходили документы из суда или от нотариуса: судебный приказ, решение суда, исполнительная надпись?','Сізге соттан не нотариустан құжат келді ме: сот бұйрығы, сот шешімі, атқарушылық жазба?'],
    opts:[['none',['Нет','Жоқ']],['order',['Судебный приказ','Сот бұйрығы']],['decision',['Решение суда','Сот шешімі']],['writ',['Надпись нотариуса','Нотариус жазбасы']]]},
-  {k:'docDate', type:'date', show:() => docsVisible() && (S.docs === 'order' || S.docs === 'writ'), l:['Когда получили документ','Құжатты қашан алдыңыз']},
+  {k:'docDate', type:'date', req:true, show:() => docsVisible() && (S.docs === 'order' || S.docs === 'writ'), l:['Когда получили документ','Құжатты қашан алдыңыз']},
  ]},
  {t:['5. Имущество и бизнес','5. Мүлік және бизнес'],
   qs:[
-  {k:'props', type:'props', say:['Есть ли имущество на вас или на супруге: квартира, дом, доля, машина, земля?','Сізде не жұбайыңызда мүлік бар ма: пәтер, үй, үлес, көлік, жер?']},
-  {k:'biz', type:'radio', say:['На вас открыто ИП или ТОО?','Атыңызда ЖК не ЖШС бар ма?'], opts:[['no',['Нет','Жоқ']],['ip',['ИП','ЖК']],['too',['ТОО','ЖШС']]]},
-  {k:'prior', type:'radio', say:['Вы проходили банкротство за последние 7 лет?','Соңғы 7 жылда банкроттықтан өттіңіз бе?'], opts:YN},
-  {k:'deals', type:'radio', say:['За последние 3 года вы что-нибудь продавали, дарили или переоформляли на родственников или знакомых: квартиру, машину, землю, долю?','Соңғы 3 жылда туыстарға не таныстарға бірдеңе саттыңыз ба, сыйладыңыз ба, қайта рәсімдедіңіз бе: пәтер, көлік, жер, үлес?'], opts:YN},
-  {k:'dealsText', type:'text', show:() => S.deals === 'yes', l:['Что за сделка (что, кому, когда)','Қандай мәміле (не, кімге, қашан)']},
-  {k:'consent', type:'radio', show:() => S.married === 'yes', say:['Супруг(а) готов(а) дать письменное согласие, если пойдём через суд?','Сот арқылы барсақ, жұбайыңыз жазбаша келісім бере ме?'],
+  {k:'hasProp', type:'radio', req:true, say:['Есть ли имущество на вас или на супруге: квартира, дом, доля, машина, земля?','Сізде не жұбайыңызда мүлік бар ма: пәтер, үй, үлес, көлік, жер?'], opts:YN},
+  {k:'props', type:'props', req:true, show:() => S.hasProp === 'yes'},
+  {k:'biz', type:'radio', req:true, say:['На вас открыто ИП или ТОО?','Атыңызда ЖК не ЖШС бар ма?'], opts:[['no',['Нет','Жоқ']],['ip',['ИП','ЖК']],['too',['ТОО','ЖШС']]]},
+  {k:'prior', type:'radio', req:true, say:['Вы проходили банкротство за последние 7 лет?','Соңғы 7 жылда банкроттықтан өттіңіз бе?'], opts:YN},
+  {k:'deals', type:'radio', req:true, say:['За последние 3 года вы что-нибудь продавали, дарили или переоформляли на родственников или знакомых: квартиру, машину, землю, долю?','Соңғы 3 жылда туыстарға не таныстарға бірдеңе саттыңыз ба, сыйладыңыз ба, қайта рәсімдедіңіз бе: пәтер, көлік, жер, үлес?'], opts:YN},
+  {k:'dealsText', type:'text', req:true, show:() => S.deals === 'yes', l:['Что за сделка (что, кому, когда)','Қандай мәміле (не, кімге, қашан)']},
+  {k:'consent', type:'radio', req:true, show:() => S.married === 'yes', say:['Супруг(а) готов(а) дать письменное согласие, если пойдём через суд?','Сот арқылы барсақ, жұбайыңыз жазбаша келісім бере ме?'],
    opts:[['yes',['Да','Иә']],['unknown',['Пока не знает','Әлі білмейді']],['against',['Против','Қарсы']]]},
  ]},
- {t:['6. Заметки','6. Ескертпелер'], qs:[{k:'notes', type:'area', l:UI.notesL}]},
+ {t:['6. Ескертпелер (заметки)','6. Ескертпелер'], qs:[{k:'notes', type:'area', l:['Всё важное для юриста и для себя','Заңгерге және өзіме маңызды бәрі']}]},
 ];
+const QS = STEPS.flatMap(s => s.qs);
+const Q = k => QS.find(x => x.k === k);
+const shown = q => !q.show || q.show();
 
-// ================= facts =================
+// is a field answered?
+function filled(q){
+  const v = S[q.k];
+  switch (q.type) {
+    case 'phone': return String(v || '').length === 10;
+    case 'obl': return !!S.obl;
+    case 'kids': {
+      if (v === '' || v === undefined) return false;
+      const n = Math.min(num(v), 15);
+      for (let i = 0; i < n; i++) if (S.kidAges[i] === undefined || S.kidAges[i] === '') return false;
+      return true;
+    }
+    case 'loans': return S.loans.some(l => l.cr && l.pay !== '');
+    case 'props': return S.props.length > 0 && S.props.every(p => p.kind && (p.kind !== 'otherP' || p.txt.trim()));
+    case 'multi': return Array.isArray(v) && v.length > 0;
+    case 'check': return !!v;
+    case 'incomes': case 'costs': return Array.isArray(v) && v.some(r => num(r.sum));
+    default: return v !== '' && v !== undefined && v !== null && String(v).trim() !== '';
+  }
+}
+
+// ================= facts: family budget =================
+// owner 12.12.2026: common family budget. Spouse's salary is income, spouse's loan payments are a family expense,
+// every family member has a living minimum: 10 years and older PM, children under 10 PMK.
+function vahtaInfo(){
+  if (!S.vahta || !working()) return null;
+  const X = num(S.vWork), Y = num(S.vRest), pay = num(S.vPay);
+  if (!X || !pay) return null;
+  const months = S.vUnit === 'd' ? (X + Y) / 30 : (X + Y);
+  return {X, Y, pay, months, unit: S.vUnit === 'd' ? 'd' : 'm', avg: months ? pay / months : 0};
+}
 function facts(){
   const loans = S.loans.filter(l => l.cr);
-  const debtOf = l => num(l.debt);
   const totalPay = loans.reduce((a, l) => a + num(l.pay), 0);
-  const sumRows = loans.reduce((a, l) => a + debtOf(l), 0);
+  const sumRows = loans.reduce((a, l) => a + num(l.debt), 0);
   const total = num(S.total) || sumRows;
-  const inc = S.job && S.job !== 'none' ? num(S.income) : 0;
-  const spSurplus = S.married === 'yes' && S.spWork === 'yes' ? Math.max(0, num(S.spInc) - PM) : 0;
-  const alimony = S.alim === 'pct' ? Math.round(inc * Math.min(num(S.alimVal), 100) / 100) : S.alim === 'sum' ? num(S.alimVal) : 0;
-  const famInc = Math.max(0, inc - alimony) + num(S.benefits) + spSurplus;
-  const costs = num(S.rent) + num(S.med) + num(S.edu) + num(S.otherCost);
-  const people = 1 + num(S.kids18) + num(S.dep) + (S.married === 'yes' && S.spWork === 'no' ? 1 : 0);
-  const pmFam = PM * people;
+  const va = vahtaInfo();
+  const inc = !working() ? 0 : S.vahta ? (va ? va.avg : 0) : num(S.income);
+  const married = S.married === 'yes';
+  const spInc = married && S.spWork === 'yes' ? num(S.spInc) : 0;
+  const spLoans = married ? num(S.spLoans) : 0;
+  const incRows = S.incomes.filter(r => num(r.sum));
+  const otherInc = incRows.reduce((a, r) => a + num(r.sum), 0);
+  const famInc = inc + spInc + otherInc;
+  const alimony = S.alim === 'pct' ? inc * Math.min(num(S.alimVal), 100) / 100 : S.alim === 'sum' ? num(S.alimVal) : 0;
+  const costRows = S.costs.filter(r => num(r.sum)).map(r => ({sum: num(r.sum), per: r.per === 'y' ? 'y' : 'm', text: r.text || '', m: r.per === 'y' ? num(r.sum) / 12 : num(r.sum)}));
+  const costsM = costRows.reduce((a, r) => a + r.m, 0);
+  const expenses = alimony + spLoans + costsM;
+  // living minimum, person by person
+  const pmItems = [{who: 'me', v: PM}];
+  if (married) pmItems.push({who: 'sp', v: PM});
+  const kidsN = Math.min(num(S.kids), 15);
+  const minors = [];
+  for (let i = 0; i < kidsN; i++) {
+    const a = S.kidAges[i];
+    const age = a === undefined || a === '' ? null : num(a);
+    if (age !== null && age >= 18) continue;
+    minors.push(age);
+    pmItems.push({who: 'kid', age, v: age !== null && age < 10 ? PMK : PM});
+  }
+  for (let i = 0; i < num(S.dep); i++) pmItems.push({who: 'dep', v: PM});
+  const pmFam = pmItems.reduce((a, x) => a + x.v, 0);
   const maxOd = loans.reduce((a, l) => Math.max(a, num(l.od)), 0);
   const lpM = monthsSince(S.lastPay);
   const arrM = monthsSince(S.arrDate);
   const anyOverdue = loans.some(l => num(l.od) > 0);
   const debtTypes = loans.some(l => isBank(l) || isMfo(l) || l.cr === 'coll') || has('types','bank') || has('types','mfo') || has('types','coll');
-  return {loans, totalPay, sumRows, total, inc, alimony, costs, spSurplus, famInc, people, pmFam, maxOd, lpM, arrM, anyOverdue, debtTypes,
-    arrest: S.reg === 'arrest', left: famInc - totalPay - pmFam, leftAll: famInc - totalPay - pmFam - costs};
+  const base = famInc - expenses - pmFam;     // what is left for loans
+  return {loans, totalPay, sumRows, total, va, inc, spInc, spLoans, incRows, otherInc, famInc, alimony, costRows, costsM, expenses,
+    pmItems, pmFam, people: pmItems.length, minors, maxOd, lpM, arrM, anyOverdue, debtTypes, base,
+    arrest: S.reg === 'arrest', before: base - totalPay};
 }
+const leftAfter = (f, pay) => f.base - pay;
 
 // ================= texts: tips =================
 const T = {
   jobOff:['Официальный доход: возможно Восстановление (если платёж больше зарплаты). Банкротство только через суд.','Ресми табыс: Қалпына келтіру мүмкін (төлем жалақыдан көп болса). Банкроттық тек сот арқылы.'],
   jobNo:['📘 Восстановление платежеспособности не берём: нужна официальная работа с отчислениями.','📘 Қалпына келтіруді алмаймыз: аударымы бар ресми жұмыс керек.'],
   jobPen:['⚖️ Пенсия считается официальным доходом: для банкротства без суда уточни у юриста.','⚖️ Зейнетақы ресми табыс саналады: сотсыз банкроттық үшін заңгерден нақтыла.'],
-  payOver:['📘 Платежи {p} больше дохода {i}: это признак Восстановления платежеспособности.','📘 Төлем {p} табыстан {i} көп: бұл Қалпына келтірудің белгісі.'],
-  kids:['В расчёт идут дети до 18: по 51 000 на каждого.','Есепке 18-ге толмаған балалар кіреді: әрқайсысына 51 000.'],
-  married:['📘 Для банкротства важно и имущество супруга(и).','📘 Банкроттық үшін жұбайының мүлкі де маңызды.'],
-  spNo:['Неработающий супруг(а) идёт в прожиточный минимум (+51 000).','Жұмыссыз жұбай күнкөріс деңгейіне кіреді (+51 000).'],
-  spYes:['Супруг(а) обеспечивает себя сам(а): {i} − 51 000 = {r}. {x}','Жұбайы өзін өзі қамтиды: {i} − 51 000 = {r}. {x}'],
-  spAdd:['Излишек добавляем к доходу семьи.','Артығын отбасы табысына қосамыз.'],
-  spNone:['Излишка нет, к доходу не добавляем.','Артығы жоқ, табысқа қоспаймыз.'],
-  benefits:['📘 Идёт в доход семьи: суд смотрит на финансы всей семьи.','📘 Отбасы табысына кіреді: сот бүкіл отбасы қаржысын қарайды.'],
+  vahta:['Средний доход в месяц: {p} : {c} = {a} тг.','Айлық орташа табыс: {p} : {c} = {a} тг.'],
+  vahtaNo:['Укажи сумму за вахту и график, чтобы посчитать средний доход.','Орташа табысты есептеу үшін вахта сомасын және кестені көрсет.'],
+  payOver:['📘 Платежи {p} больше дохода клиента {i}: это признак Восстановления платежеспособности.','📘 Төлем {p} клиент табысынан {i} көп: бұл Қалпына келтірудің белгісі.'],
+  kids:['В прожиточный минимум идут дети до 18: младше 10 лет по {pmk}, с 10 лет по {pm} ({year}).','Күнкөріс деңгейіне 18-ге толмаған балалар кіреді: 10 жасқа дейін {pmk}, 10 жастан {pm} ({year}).'],
+  kidsAges:['Впиши возраст каждого ребёнка.','Әр баланың жасын жаз.'],
+  married:['📘 Общий бюджет семьи: зарплата супруга(и) идёт в доход, его/её кредиты в расходы, плюс прожиточный минимум на него/неё. Для банкротства важно и имущество супруга(и).','📘 Отбасының ортақ бюджеті: жұбайының айлығы табысқа, несиесі шығынға кіреді, оған да күнкөріс деңгейі қосылады. Банкроттық үшін жұбайының мүлкі де маңызды.'],
+  spMinus:['Супруг(а) сам(а) в минусе: {i} − {l} − {pm} = {r}. Этот минус закрывается из общего бюджета семьи.','Жұбайы өзі минуста: {i} − {l} − {pm} = {r}. Бұл минус отбасының ортақ бюджетінен жабылады.'],
+  incomes:['📘 Идёт в доход семьи: суд смотрит на финансы всей семьи.','📘 Отбасы табысына кіреді: сот бүкіл отбасы қаржысын қарайды.'],
   asp:['📘 АСП 6 мес. подряд: для банкротства правило «12 мес. просрочки» не нужно.','📘 6 ай қатарынан АӘК: банкроттыққа «12 ай мерзімі өту» ережесі керек емес.'],
-  costs:['Расходы семьи всего: {c} тг. Показаны отдельной строкой в нагрузке; в формулу услуг не входят (там прожиточный минимум). Довод для суда.','Отбасы шығыны барлығы: {c} тг. Жүктемеде бөлек жолмен көрсетіледі; қызмет формуласына кірмейді (онда күнкөріс деңгейі). Сотқа дәлел.'],
-  alim:['Алименты {a} тг вычитаем из дохода: доход для расчёта {r} тг. ⚖️ Алименты банкротство не списывает.','{a} тг алиментті табыстан шегереміз: есепке табыс {r} тг. ⚖️ Алиментті банкроттық есептен шығармайды.'],
+  costs:['Расходы в месяц: {c} тг (годовые поделены на 12). Вычитаются из бюджета семьи.','Айлық шығын: {c} тг (жылдықтар 12-ге бөлінді). Отбасы бюджетінен шегеріледі.'],
+  alim:['Алименты {a} тг в месяц: вычитаем как расход. ⚖️ Алименты банкротство не списывает.','Айына {a} тг алимент: шығын ретінде шегереміз. ⚖️ Алиментті банкроттық есептен шығармайды.'],
   alimNoInc:['Укажи доход выше, чтобы посчитать % алиментов.','Алимент % есептеу үшін жоғарыда табысты көрсет.'],
-  lGot:['Кредит получен {m} мес. назад.','Несие {m} ай бұрын алынған.'],
-  lGot6:['📘 С получения прошло меньше 6 мес.: банк может не пойти навстречу. Уточни у руководителя, сколько нужно (6 или 12 мес.).','📘 Алғаннан 6 айдан аз өтті: банк келіспеуі мүмкін. Қанша керек екенін (6 не 12 ай) басшыдан нақтыла.'],
-  lGot12:['📘 Прошло {m} мес.: если у банка правило 12 мес., может отказать. Уточни у руководителя.','📘 {m} ай өтті: банкте 12 ай ережесі болса, бас тартуы мүмкін. Басшыдан нақтыла.'],
+  oblAuto:['Область определена по городу.','Облыс қала бойынша анықталды.'],
+  oblNo:['Не нашёл такой город в списке: выбери область вручную.','Мұндай қала тізімде жоқ: облысты қолмен таңда.'],
+  phone7:['Казахстанский мобильный начинается с 7: проверь номер.','Қазақстандық ұялы нөмір 7-ден басталады: нөмірді тексер.'],
   other:['⚖️ Алименты не списываются никогда. Налоги и долги физлицам: только банкротство через суд.','⚖️ Алимент ешқашан есептен шығарылмайды. Салық пен жеке тұлғаға қарыз: тек сот арқылы банкроттық.'],
   pawn:['📘 Долги ломбардам банкротство не списывает.','📘 Ломбард қарызын банкроттық есептен шығармайды.'],
-  totOk:['До 1600 МРП (6 920 000): по сумме возможно банкротство без суда.','1600 АЕК-ке дейін (6 920 000): сомасы бойынша сотсыз банкроттық мүмкін.'],
-  totNear:['Близко к порогу 6 920 000: сверь точную сумму в выписке eGov.','6 920 000 шегіне жақын: нақты соманы eGov үзіндісінен тексер.'],
-  totOver:['Больше 1600 МРП (6 920 000): банкротство только через суд.','1600 АЕК-тен көп (6 920 000): банкроттық тек сот арқылы.'],
-  totRows:['Сумма по строкам кредитов: {s}. Если отличается, верь выписке eGov.','Несие жолдары бойынша сома: {s}. Өзгеше болса, eGov үзіндісіне сен.'],
-  // loan row
+  totOk:['До 1600 МРП ({lim}): по сумме возможно банкротство без суда.','1600 АЕК-ке дейін ({lim}): сомасы бойынша сотсыз банкроттық мүмкін.'],
+  totNear:['Близко к порогу {lim}: сверь точную сумму в отчёте ГКБ.','{lim} шегіне жақын: нақты соманы МКБ есебінен тексер.'],
+  totOver:['Больше 1600 МРП ({lim}): банкротство только через суд.','1600 АЕК-тен көп ({lim}): банкроттық тек сот арқылы.'],
+  totRows:['Сумма по строкам кредитов: {s}. Если отличается, верь отчёту ГКБ.','Несие жолдары бойынша сома: {s}. Өзгеше болса, МКБ есебіне сен.'],
   lIslamic:['📘 Исламский банк: Оптимизацию не делаем.','📘 Ислам банкі: Оңтайландыру жасамаймыз.'],
   lSecured:['📘 Авто, ипотека, залог, ИП: в Оптимизацию не входит. В Новом графике банк попросит первый взнос 50%.','📘 Авто, ипотека, кепіл, ЖК: Оңтайландыруға кірмейді. Жаңа графикте банк 50% бастапқы жарна сұрайды.'],
   lKaspi:['📘 Kaspi: льготный период до 6 мес. (платёж ÷ 4), потом ÷ 2.','📘 Kaspi: 6 айға дейін жеңілдік (төлем ÷ 4), кейін ÷ 2.'],
@@ -408,11 +751,10 @@ const T = {
   lMfoOld:['📘 МФО: старая просрочка (больше 6 мес.), реструктуризация не подходит: смотри банкротство.','📘 МҚҰ: ескі мерзімі өту (6 айдан көп), қайта құрылымдау келмейді: банкроттықты қара.'],
   lMfo0:['📘 МФО без просрочки: в материалах не сказано, уточни у руководителя.','📘 Мерзімі өтпеген МҚҰ: материалда айтылмаған, басшыдан нақтыла.'],
   lColl:['Долг у коллектора: это Новый график (просрочка уже 90+).','Қарыз коллекторда: бұл Жаңа график (90+ өткен).'],
-  lDefNo:['⚖️ Реструктуризация за 12 мес. не помогла: этот кредит можно включить в объединение.','⚖️ 12 айдағы қайта құрылымдау көмектеспеді: бұл несиені біріктіруге қосуға болады.'],
-  lDefActive:['⚖️ Действующая отсрочка больше 3 мес. мешает объединению кредитов.','⚖️ 3 айдан ұзақ жүріп жатқан отсрочка біріктіруге кедергі.'],
+  lDefAgain:['⚖️ Отсрочка за 12 мес. не помогла (снова просрочка): этот кредит можно включить в объединение. Окончательно решает банк.','⚖️ 12 айдағы отсрочка көмектеспеді (қайта мерзімі өтті): бұл несиені біріктіруге қосуға болады. Түпкілікті банк шешеді.'],
+  lDefActive:['⚖️ Отсрочка идёт сейчас: если она дольше 3 мес., объединять кредиты нельзя.','⚖️ Отсрочка қазір жүріп жатыр: 3 айдан ұзақ болса, несиелерді біріктіруге болмайды.'],
   lAmt:['Сумма займа нужна для цены и выбора услуги (больше 200 000 → Оптимизация).','Займ сомасы баға мен қызметті таңдау үшін керек (200 000-нан көп → Оңтайландыру).'],
   lMfoOpt:['📘 Займ больше 200 000: подходит и к Реструктуризации МФО, и к Оптимизации (скорее Оптимизация). Цену по МФО уточни у руководителя.','📘 200 000-нан көп займ: МҚҰ қайта құрылымдауына да, Оңтайландыруға да келеді (көбіне Оңтайландыру). МҚҰ бағасын басшыдан нақтыла.'],
-  // other
   reasonBad:['📘 МФО: при добровольной причине не берём.','📘 МҚҰ: ерікті себеп болса, алмаймыз.'],
   reasonOk:['📘 Причина вынужденная: для МФО подходит.','📘 Себеп мәжбүрлі: МҚҰ үшін келеді.'],
   proofNo:['📘 МФО: без хотя бы одной справки не берём.','📘 МҚҰ: бір анықтамасыз алмаймыз.'],
@@ -424,12 +766,13 @@ const T = {
   regClean:['Чисто: можно предлагать услугу.','Таза: қызмет ұсынуға болады.'],
   regArr:['📘 СТОП: по телефону не продаём. Записываем на диагностику к специалисту.','📘 ТОҚТА: телефонмен сатпаймыз. Маманға диагностикаға жазамыз.'],
   arrBank:['Внутренний (банковский) арест: детали уточни у юриста.','Ішкі (банктік) тыйым: егжей-тегжейін заңгерден нақтыла.'],
-  arrOld:['📘 Арест больше года назад: Снятие арестов не берём.','📘 Тыйым бір жылдан бұрын: Арестті шешуді алмаймыз.'],
+  arrOld:['📘 Арест больше года назад: Снятие арестов не берём.','📘 Тыйым бір жылдан бұрын: Тыйымды алуды алмаймыз.'],
   arrSoon:['📘 Скоро год с ареста (ещё {m} мес.): нужно спешить.','📘 Тыйымға жылға жуық (тағы {m} ай): асығу керек.'],
   arrTaken:['📘 Имущество уже забрали: выиграть в суде шансов нет.','📘 Мүлікті алып қойған: сотта жеңу мүмкіндігі жоқ.'],
   arrNot:['📘 Имущество не забрали: шанс есть. Скажи: решает суд, 50 на 50.','📘 Мүлік алынбаған: мүмкіндік бар. Айт: сот шешеді, 50/50.'],
   arrLaw:['⚖️ Из зарплаты можно удерживать не больше 50% и надо оставлять прожиточный минимум. Детские пособия не арестовывают.','⚖️ Жалақыдан 50%-дан артық ұстауға болмайды, күнкөріс деңгейі қалуы керек. Балалар жәрдемақысына тыйым салынбайды.'],
   wh50:['⚖️ Больше 50% удерживать нельзя (кроме алиментов): довод для снятия.','⚖️ 50%-дан артық ұстауға болмайды (алименттен басқа): шешуге дәлел.'],
+  whSum:['Удерживают примерно {s} тг в месяц.','Айына шамамен {s} тг ұстайды.'],
   docDec:['Есть решение суда: долг взыскивают через ЧСИ. Банк вряд ли даст Оптимизацию, юристу.','Сот шешімі бар: қарыз ЖСО арқылы өндіріледі. Банк Оңтайландыру бере қоймас, заңгерге.'],
   docLeft:['⚖️ Возражение в течение 10 рабочих дней. Осталось примерно {d} раб. дн.: срочно юристу!','⚖️ Қарсылық 10 жұмыс күні ішінде. Шамамен {d} жұмыс күні қалды: заңгерге шұғыл!'],
   docGone:['⚖️ 10 рабочих дней на возражение прошли: отменить только через суд, юристу.','⚖️ Қарсылыққа 10 жұмыс күні өтті: тек сот арқылы, заңгерге.'],
@@ -445,35 +788,41 @@ const T = {
   consentNo:['⚖️ Без письменного согласия супруга(и) в суд не подать.','⚖️ Жұбайының жазбаша келісімінсіз сотқа беруге болмайды.'],
   consentAsk:['⚖️ Для суда нужно письменное согласие супруга(и).','⚖️ Сот үшін жұбайының жазбаша келісімі керек.'],
 };
-const tt = (k, v) => fill(tr(T[k]), v);
+const tt = (k, v) => fill(tr(T[k]), Object.assign(G(), v));
 
 function tipsFor(f){
   const m = {};
   const add = (k, c, x) => (m[k] = m[k] || []).push([c, x]);
-  if (S.job === 'official') add('job','info', tt('jobOff'));
-  if (S.job && S.job !== 'official') add('job','warn', tt('jobNo'));
+  if (S.phone && S.phone[0] !== '7') add('phone','warn', tt('phone7'));
+  if (S.city && S.obl && S.oblAuto) add('obl','ok', tt('oblAuto'));
+  if (S.city && !S.obl) add('obl','warn', tt('oblNo'));
+  if (isOfficial()) add('job','info', tt('jobOff'));
+  if (S.job && !isOfficial()) add('job','warn', tt('jobNo'));
   if (S.job === 'pension') add('job','info', tt('jobPen'));
-  if (f.inc && f.totalPay > f.inc) add('income','warn', tt('payOver', {p: fmt(f.totalPay), i: fmt(f.inc)}));
-  if (num(S.kids18)) add('kids18','info', tt('kids'));
-  if (S.married === 'yes') add('married','info', tt('married'));
-  if (S.married === 'yes' && S.spWork === 'no') add('spWork','info', tt('spNo'));
-  if (S.married === 'yes' && S.spWork === 'yes' && num(S.spInc)) {
-    const r = num(S.spInc) - PM;
-    add('spInc', r > 0 ? 'ok' : 'info', tt('spYes', {i: fmt(num(S.spInc)), r: fmt(r), x: tt(r > 0 ? 'spAdd' : 'spNone')}));
+  if (S.vahta && working()) {
+    if (f.va) add('vUnit','ok', tt('vahta', {p: fmt(f.va.pay), c: f.va.unit === 'd' ? '(' + f.va.X + ' + ' + f.va.Y + ') ' + tr(['дн.','күн']) + ' = ' + (Math.round(f.va.months * 100) / 100).toString().replace('.', ',') + ' ' + tr(UI.month) : '(' + f.va.X + ' + ' + f.va.Y + ')', a: fmt(f.va.avg)}));
+    else add('vUnit','warn', tt('vahtaNo'));
   }
-  if (num(S.benefits)) add('benefits','info', tt('benefits'));
+  if (f.inc && f.totalPay > f.inc) add(S.vahta ? 'vUnit' : 'income','warn', tt('payOver', {p: fmt(f.totalPay), i: fmt(f.inc)}));
+  if (num(S.kids)) add('kids','info', tt('kids'));
+  if (num(S.kids) && !filled(Q('kids'))) add('kids','warn', tt('kidsAges'));
+  if (S.married === 'yes') add('married','info', tt('married'));
+  if (S.married === 'yes') {
+    const r = f.spInc - f.spLoans - PM;
+    if ((f.spInc || f.spLoans) && r < 0) add('spLoans','warn', tt('spMinus', {i: fmt(f.spInc), l: fmt(f.spLoans), pm: fmt(PM), r: fmt(r)}));
+  }
+  if (f.otherInc) add('incomes','info', tt('incomes'));
   if (S.asp) add('asp','ok', tt('asp'));
-  if (f.costs) add('otherCost','info', tt('costs', {c: fmt(f.costs)}));
+  if (f.costsM) add('costs','info', tt('costs', {c: fmt(f.costsM)}));
   if (S.alim === 'pct' && num(S.alimVal) && !f.inc) add('alimVal','warn', tt('alimNoInc'));
-  if (f.alimony) add('alimVal','info', tt('alim', {a: fmt(f.alimony), r: fmt(f.famInc)}));
+  if (f.alimony) add('alimVal','info', tt('alim', {a: fmt(f.alimony)}));
   if (has('types','other')) add('types','warn', tt('other'));
   if (has('types','pawn')) add('types','warn', tt('pawn'));
   if (f.total) {
     add('total', f.total > LIMIT ? 'warn' : 'ok', tt(f.total > LIMIT ? 'totOver' : 'totOk'));
-    if (f.total > 6500000 && f.total <= LIMIT) add('total','warn', tt('totNear'));
+    if (f.total > LIMIT * 0.94 && f.total <= LIMIT) add('total','warn', tt('totNear'));
   }
   if (num(S.total) && f.sumRows && f.sumRows !== num(S.total)) add('total','info', tt('totRows', {s: fmt(f.sumRows)}));
-  // loan rows
   S.loans.forEach((l, i) => {
     const k = 'loan' + i, od = num(l.od);
     if (!l.cr) return;
@@ -493,14 +842,7 @@ function tipsFor(f){
       if (od >= 90) add(k,'ok', tt('l90'));
     }
     if (od > 365) add(k,'info', tt('l365'));
-    const gm = monthsSince(l.got);
-    if (gm !== null && l.got) {
-      if (gm < 0) add(k,'warn', tt('future'));
-      else if (gm < 6) add(k,'warn', tt('lGot6'));
-      else if (gm < 12) add(k,'warn', tt('lGot12', {m: gm}));
-      else add(k,'info', tt('lGot', {m: gm}));
-    }
-    if (l.def === 'notHelped') add(k,'ok', tt('lDefNo'));
+    if (l.def === 'again') add(k,'ok', tt('lDefAgain'));
     if (l.def === 'active') add(k,'warn', tt('lDefActive'));
   });
   if (['bet','nowant'].includes(S.reason)) add('reason','no', tt('reasonBad'));
@@ -524,6 +866,7 @@ function tipsFor(f){
   if (S.arrTaken === 'yes') add('arrTaken','no', tt('arrTaken'));
   if (S.arrTaken === 'no') add('arrTaken','ok', tt('arrNot'));
   if (num(S.withhold) > 50) add('withhold','warn', tt('wh50'));
+  if (num(S.withhold) && f.inc) add('withhold','info', tt('whSum', {s: fmt(f.inc * Math.min(num(S.withhold), 100) / 100)}));
   if (docsVisible() && S.docs === 'decision') add('docs','warn', tt('docDec'));
   if (docsVisible() && (S.docs === 'order' || S.docs === 'writ')) {
     const wd = workDaysSince(S.docDate);
@@ -531,8 +874,7 @@ function tipsFor(f){
     else if (wd <= 10) add('docDate','no', tt('docLeft', {d: 10 - wd}));
     else add('docDate','warn', tt('docGone'));
   }
-  // property rows
-  S.props.forEach((p, i) => {
+  if (S.hasProp === 'yes') S.props.forEach((p, i) => {
     const k = 'prop' + i;
     if (!p.kind) return;
     if (p.pledged) add(k,'warn', tt('pPledged'));
@@ -540,8 +882,8 @@ function tipsFor(f){
     if (['flat','car','share'].includes(p.kind)) add(k,'info', tt('pVal'));
   });
   const pr = propStats();
-  if (pr.any) add('props','warn', tt('pAny'));
-  if (pr.many) add('props','warn', tt('pMany'));
+  if (pr.any) add('hasProp','warn', tt('pAny'));
+  if (pr.many) add('hasProp','warn', tt('pMany'));
   if (hasBiz()) add('biz','warn', tt('biz', {t: S.biz === 'ip' ? tr(['ИП','ЖК']) : tr(['ТОО','ЖШС'])}));
   if (S.prior === 'yes') add('prior','no', tt('prior'));
   if (S.deals === 'yes') add('deals','warn', tt('deals'));
@@ -551,14 +893,12 @@ function tipsFor(f){
 }
 
 function propStats(){
-  const ps = S.props.filter(p => p.kind);
+  const ps = S.hasProp === 'yes' ? S.props.filter(p => p.kind) : [];
   const flats = ps.filter(p => p.kind === 'flat' || p.kind === 'share').length;
   const cars = ps.filter(p => p.kind === 'car').length;
   const others = ps.filter(p => !['flat','share','car'].includes(p.kind)).length;
   return {any: ps.length > 0, valuation: flats + cars > 0, many: flats > 1 || cars > 1 || others > 0, list: ps};
 }
-
-// ================= services =================
 const SAY = {
   1:['«Перестаньте кормить МФО последними деньгами. Мы остановим рост долга и закроем его законно». Сумма фиксируется и больше не растёт, звонки МФО и коллекторов прекращаются.','«МҚҰ-ны соңғы ақшаңызбен асырауды тоқтатыңыз. Біз қарыздың өсуін тоқтатып, оны заңды түрде жабамыз». Сома бекітіліп, енді өспейді, МҚҰ мен коллектор қоңыраулары тоқтайды.'],
   2:['«Если сейчас платить тяжело, не нужно брать новые кредиты. Мы уменьшим ваш ежемесячный платёж до удобного уровня, чтобы вам оставалось на жизнь».','«Қазіргі соманы төлеу ауыр болса, жаңа несиелер алудың қажеті жоқ. Өмір сүруге ақшаңыз қалуы үшін біз сіздің айлық төлеміңізді ыңғайлы деңгейге дейін азайтамыз».'],
@@ -599,8 +939,7 @@ const X = {
   s2Kaspi:['{b}: до 6 мес. льготный {g} тг/мес., потом {r} тг/мес.','{b}: 6 айға дейін жеңілдік {g} тг/ай, кейін {r} тг/ай'],
   s2Term:['Срок по каждому банку станет длиннее до 1 года (бывает 2 мес., бывает 10).','Әр банк бойынша мерзім 1 жылға дейін ұзарады (2 ай да, 10 ай да болуы мүмкін).'],
   s2Sep:['📘 Каждый банк: отдельный график и отдельное заявление.','📘 Әр банк: жеке график және жеке өтініш.'],
-  s2Young:['📘 Кредит получен недавно: №{n}. Банк может не пойти навстречу, уточни у руководителя (6 или 12 мес.).','📘 Несие жақында алынған: №{n}. Банк келіспеуі мүмкін, басшыдан нақтыла (6 не 12 ай).'],
-  s2Over:['Даже после снижения платёж больше дохода: смотри Восстановление.','Азайғаннан кейін де төлем табыстан көп: Қалпына келтіруді қара.'],
+  s2Over:['Даже после снижения платежей семье не хватает (доход минус расходы и прожиточный минимум): смотри Восстановление и сколько дохода не хватает.','Төлем азайғаннан кейін де отбасына жетпейді (табыс минус шығын мен күнкөріс деңгейі): Қалпына келтіруді және қанша табыс жетпейтінін қара.'],
   s2Time:['📘 Ответ банка 3–15 рабочих дней, вся работа от 15 рабочих дней до месяца.','📘 Банк жауабы 3–15 жұмыс күні, барлық жұмыс 15 жұмыс күнінен айға дейін.'],
   p2Bank:['{b} (платёж {p}): {x}','{b} (төлем {p}): {x}'],
   // 3 new schedule
@@ -609,7 +948,7 @@ const X = {
   s3Reg:['📘 Сначала проверь реестр должников: это обязательно.','📘 Алдымен борышкерлер тізілімін тексер: міндетті.'],
   s3Row:['№{n} {b}: {d} → {x}','№{n} {b}: {d} → {x}'],
   s3RowPay:['взнос {fp}, потом {m} тг/мес. × 60','жарна {fp}, кейін {m} тг/ай × 60'],
-  s3RowNoDebt:['укажи остаток (из eGov)','қалдықты көрсет (eGov)'],
+  s3RowNoDebt:['укажи остаток (из отчёта ГКБ)','қалдықты көрсет (МКБ есебінен)'],
   s3Halyk:['📘 Halyk: первый взнос 8–10% (платится банку). Спроси, есть ли деньги.','📘 Halyk: 8–10% бастапқы жарна (банкке). Ақшасы бар ма, сұра.'],
   s3Sec:['📘 Авто, залог, ИП: первый взнос 50%. Спроси: есть ли деньги или сможет найти?','📘 Авто, кепіл, ЖК: 50% бастапқы жарна. Сұра: ақшасы бар ма, таба ала ма?'],
   s3Law:['⚖️ Банк или коллектор не обязан давать график, решает кредитор. Комиссия ЧСИ по закону от 3 до 25%.','⚖️ Банк не коллектор график беруге міндетті емес, кредитор шешеді. ЖСО комиссиясы заң бойынша 3–25%.'],
@@ -623,16 +962,17 @@ const X = {
   s4Ok:['Арест ЧСИ, имущество не забрали: шанс есть.','ЖСО тыйымы, мүлік алынбаған: мүмкіндік бар.'],
   s4How:['📘 Только через суд, клиент участвует по WhatsApp, юристы готовят. Примерно 1–2 мес. Решает суд: 50 на 50.','📘 Тек сот арқылы, клиент WhatsApp арқылы қатысады, заңгерлер дайындайды. Шамамен 1–2 ай. Сот шешеді: 50/50.'],
   p4:['{t} арест: цену всегда уточняет юрист','{t} тыйым: бағасын әрқашан заңгер нақтылайды'],
+  s4Wh:['Удерживают из зарплаты {p}%: примерно {s} тг в месяц.','Жалақыдан {p}% ұстайды: айына шамамен {s} тг.'],
   arrN:['Нотариальный','Нотариалдық'], arrC:['Судебный','Соттық'], arrB:['Внутренний','Ішкі'],
   // 5 bankruptcy
   s5NoDebt:['Нет долгов банкам, МФО или коллекторам.','Банк, МҚҰ, коллектор алдында қарыз жоқ.'],
   s5NoOd:['Просрочки нет: банкротство сейчас не нужно.','Мерзімі өтпеген: банкроттық қазір керек емес.'],
   s5Prior:['⚖️ Банкротство было меньше 7 лет назад.','⚖️ Банкроттық 7 жылдан аз бұрын болған.'],
   s5Consent:['⚖️ Супруг(а) против: в суд не подать.','⚖️ Жұбайы қарсы: сотқа беруге болмайды.'],
-  s5Out:['Путь: БЕЗ суда, через eGov (долг до 6 920 000, нет имущества и официального дохода, только банки/МФО/коллекторы).','Жолы: СОТСЫЗ, eGov арқылы (қарыз 6 920 000-ға дейін, мүлік пен ресми табыс жоқ, тек банк/МҚҰ/коллектор).'],
+  s5Out:['Путь: БЕЗ суда, через eGov (долг до {lim}, нет имущества и официального дохода, только банки/МФО/коллекторы).','Жолы: СОТСЫЗ, eGov арқылы (қарыз {lim} дейін, мүлік пен ресми табыс жоқ, тек банк/МҚҰ/коллектор).'],
   s5Out5:['Путь: БЕЗ суда, просрочка больше 5 лет: сумма и имущество не важны, списание за 1 мес.','Жолы: СОТСЫЗ, 5 жылдан көп өткен: сома мен мүлік маңызды емес, 1 айда.'],
   s5Court:['Путь: через СУД ({r}).','Жолы: СОТ арқылы ({r}).'],
-  r5Sum:['долг больше 6 920 000','қарыз 6 920 000-нан көп'], r5Prop:['есть имущество','мүлік бар'], r5Inc:['есть официальный доход','ресми табыс бар'],
+  r5Sum:['долг больше {lim}','қарыз {lim} көп'], r5Prop:['есть имущество','мүлік бар'], r5Inc:['есть официальный доход','ресми табыс бар'],
   r5Biz:['есть ИП/ТОО','ЖК/ЖШС бар'], r5Other:['есть долги не банкам/МФО','банк/МҚҰ-дан басқа қарыз бар'],
   s5WaitLp:['📘 Последний платёж {m} мес. назад: нужно 6 мес. без платежей (ещё {r} мес.).','📘 Соңғы төлем {m} ай бұрын: 6 ай төлемсіз керек (тағы {r} ай).'],
   s5WaitOd:['📘 Без суда нужна просрочка больше 12 мес. (сейчас {m}, ещё {r} мес.).','📘 Сотсыз 12 айдан көп өту керек (қазір {m}, тағы {r} ай).'],
@@ -649,10 +989,9 @@ const X = {
   // 6 restoration
   s6Job:['📘 Нужна официальная работа с пенсионными отчислениями.','📘 Зейнетақы аударымы бар ресми жұмыс керек.'],
   s6Biz:['📘 Есть ИП или ТОО.','📘 ЖК не ЖШС бар.'],
-  s6Calc:['Долг {d} ÷ 60 = {p} тг/мес. Остаётся: {i} − {p} − {pm} = {l}','Қарыз {d} ÷ 60 = {p} тг/ай. Қалады: {i} − {p} − {pm} = {l}'],
+  s6Calc:['Долг {d} : 60 = {p} тг/мес. Семье останется: {l} тг.','Қарыз {d} : 60 = {p} тг/ай. Отбасына қалады: {l} тг.'],
   s6Ok:['По расчёту хватает.','Есеп бойынша жетеді.'],
-  s6Minus:['📘 Минус до 50 000: на анализ юристу. Спроси про другие доходы семьи.','📘 50 000-ға дейін минус: заңгерге талдауға. Отбасының басқа табысын сұра.'],
-  s6Short:['📘 Не хватает {x} тг (больше 50 000): не тянет. Смотри банкротство.','📘 {x} тг жетпейді (50 000-нан көп): тартпайды. Банкроттықты қара.'],
+  s6Short:['Не хватает {x} тг в месяц. Чтобы подойти, доход семьи должен быть больше на {x} тг (официальная подработка, доход супруга(и), другие доходы). Спроси клиента.','Айына {x} тг жетпейді. Келу үшін отбасы табысы {x} тг көп болуы керек (ресми қосымша жұмыс, жұбайының табысы, басқа табыс). Клиенттен сұра.'],
   s6PayLow:['📘 Услуга для тех, у кого платёж больше зарплаты. Здесь платёж меньше: сначала смотри Оптимизацию.','📘 Қызмет төлемі жалақыдан асқандарға. Мұнда төлем аз: алдымен Оңтайландыруды қара.'],
   s6Props:['📘 Имущества больше, чем 1 квартира и 1 машина: на анализ юристу.','📘 1 пәтер мен 1 көліктен көп мүлік: заңгерге талдауға.'],
   s6How:['📘 Досудебно 1–2 мес. (банкам предлагаем график добровольно) → иск → через 15 дней определение суда → платежи и удержания стоят 6–8 мес. → суд по WhatsApp → решение. Решает судья; если проиграем, апелляция или новый иск.','📘 Сотқа дейін 1–2 ай (банктерге графикті өз еркімен ұсынамыз) → арыз → 15 күнде ұйғарым → төлем мен ұстау 6–8 ай тоқтайды → сот WhatsApp арқылы → шешім. Судья шешеді; жеңілсек, апелляция не жаңа арыз.'],
@@ -663,22 +1002,21 @@ const X = {
   pFm6:['85 000 тг: финансовому управляющему (обязательно)','85 000 тг: қаржы басқарушысына (міндетті)'],
   pVal6:['20–30 тыс. тг: оценка имущества','20–30 мың тг: мүлікті бағалау'],
   // merge
-  mgNone:['Объединить нельзя: ни один кредит не подходит (нужна просрочка 90+ или отсрочка, которая не помогла).','Біріктіруге болмайды: бірде-бір несие келмейді (90+ өту не көмектеспеген отсрочка керек).'],
+  mgNone:['Объединить нельзя: ни один кредит не подходит (нужна просрочка 90+ или отсрочка за 12 мес., после которой снова просрочка).','Біріктіруге болмайды: бірде-бір несие келмейді (90+ өту не 12 айдағы отсрочкадан кейін қайта мерзімі өту керек).'],
   mgYes:['⚖️ Можно объединить в один план (коллективное урегулирование): №{n}, сумма {s} тг. Предлагаем в рамках «{svc}».','⚖️ Бір жоспарға біріктіруге болады (ұжымдық реттеу): №{n}, сомасы {s} тг. «{svc}» аясында ұсынамыз.'],
   mgOne:['Подходит только один кредитор: для объединения нужно 2 и больше.','Тек бір кредитор келеді: біріктіруге 2 және одан көп керек.'],
-  mgSum:['Сумма {s} вне диапазона 648 750–6 920 000: объединение не подходит.','{s} сомасы 648 750–6 920 000 аралығынан тыс: біріктіру келмейді.'],
-  mgNoSum:['Укажи остатки по этим кредитам (или общую сумму), чтобы проверить диапазон 648 750–6 920 000.','648 750–6 920 000 аралығын тексеру үшін осы несиелердің қалдығын (не жалпы соманы) көрсет.'],
+  mgSum:['Сумма {s} вне диапазона {min}–{lim}: объединение не подходит.','{s} сомасы {min}–{lim} аралығынан тыс: біріктіру келмейді.'],
+  mgNoSum:['Укажи остатки по этим кредитам (или общую сумму), чтобы проверить диапазон {min}–{lim}.','{min}–{lim} аралығын тексеру үшін осы несиелердің қалдығын (не жалпы соманы) көрсет.'],
   mgOut:['№{n} отдельно: {why}','№{n} бөлек: {why}'],
-  whySec:['залог, авто или ИП','кепіл, авто не ЖК'], whyOd:['просрочка меньше 90 и отсрочка не «не помогла»','90-нан аз өткен және отсрочка «көмектеспеді» емес'],
-  whyAct:['действует отсрочка','отсрочка жүріп жатыр'], whyPawn:['ломбард не входит','ломбард кірмейді'],
+  whySec:['залог, авто или ИП','кепіл, авто не ЖК'], whyOd:['просрочка меньше 90 и не было отсрочки, после которой снова просрочка','90-нан аз өткен және отсрочкадан кейін қайта мерзімі өтпеген'],
+  whyAct:['сейчас идёт отсрочка (⚖️ мешает, если дольше 3 мес.)','қазір отсрочка жүріп жатыр (⚖️ 3 айдан ұзақ болса кедергі)'], whyPawn:['ломбард не входит','ломбард кірмейді'],
   mg6:['📘 В Восстановлении платежеспособности все кредиты объединяются всегда (один график на 60 мес. через суд).','📘 Қалпына келтіруде барлық несие әрқашан біріктіріледі (сот арқылы 60 айға бір график).'],
   // loan targets
   tgMfo:['Реструктуризация МФО','МҚҰ қайта құрылымдау'], tgOpt:['Оптимизация','Оңтайландыру'], tgNew:['Новый график','Жаңа график'],
   tgNone:['нет услуги по отдельности (только Восстановление / банкротство)','жеке қызмет жоқ (тек Қалпына келтіру / банкроттық)'],
   tgPawn:['ломбард: только сам договаривается','ломбард: өзі келіседі'],
 };
-const xx = (k, v) => fill(tr(X[k]), v);
-const credName = l => lbl(CRED, l.cr);
+const xx = (k, v) => fill(tr(X[k]), Object.assign(G(), v));
 
 // price helpers (owner's price list)
 function priceMfoRow(amount){
@@ -730,11 +1068,14 @@ function evalServices(f){
         r.st = r.miss.length ? 'unk' : (chk.length && !ok.length ? 'check' : (chk.length ? 'check' : 'yes'));
         // after
         let lo = 0, hi = 0;
+        r.useCalc = [];
         use.forEach(x => {
           const d = x.debt || 0;
           if (x.l.cr === 'mfoSmall') { lo += d / 12; hi += d / 3; } else { lo += d / 60; hi += d / 60; }
+          r.useCalc.push({n: x.n, name: credNameK(x.l), debt: d, small: x.l.cr === 'mfoSmall', od: x.od});
         });
         const replaced = use.reduce((a, x) => a + x.pay, 0);
+        r.cover = f.totalPay ? replaced / f.totalPay : 1;
         if (use.every(x => x.debt)) r.after = {lo: f.totalPay - replaced + lo, hi: f.totalPay - replaced + hi};
         if (use.some(x => x.l.cr === 'mfoSmall')) r.lines.push(xx('s1Small'));
         if (use.some(x => x.l.cr === 'mfoBig')) r.lines.push(xx('s1Big'));
@@ -777,13 +1118,17 @@ function evalServices(f){
       const groups = {};
       now.forEach(x => { const key = x.l.cr === 'otherBank' || isMfo(x.l) ? 'ob' + x.n : x.l.cr; (groups[key] = groups[key] || {cr: x.l.cr, rows: [], pay: 0}).rows.push(x); groups[key].pay += x.pay; });
       let lo = 0, hi = 0, loG = 0, hiG = 0, moved = 0;
+      r.groups = [];
       Object.values(groups).forEach(g => {
         const name = lbl(CRED, g.cr) + (g.rows.length > 1 ? ' (№' + g.rows.map(x => x.n).join(', ') + ')' : ' (№' + g.rows[0].n + ')');
         if (!g.pay) { r.miss.push(name + ': ' + tr(['платёж','төлем'])); return; }
         const a = g.pay / 2, b = g.pay / 2 + 10000;
         moved += g.pay; lo += a; hi += b;
+        const gr = {name: (g.rows.length === 1 ? credNameK(g.rows[0].l) : lblK(CRED, g.cr)) + ' (№' + g.rows.map(x => x.n).join(', ') + ')', pay: g.pay, lo: a, hi: b};
+        r.groups.push(gr);
         if (g.cr === 'kaspi') {
           const ga = g.pay / 4, gb = g.pay / 4 + 10000;
+          gr.kaspi = true; gr.glo = ga; gr.ghi = gb;
           loG += ga; hiG += gb;
           r.why.push(xx('s2Kaspi', {b: name, g: rng(ga, gb), r: rng(a, b)}));
         } else { loG += a; hiG += b; r.why.push(xx('s2Bank', {b: name, p: fmt(g.pay), r: rng(a, b)})); }
@@ -791,16 +1136,15 @@ function evalServices(f){
         r.priceSum += p;
         r.price.push(xx('p2Bank', {b: name, p: fmt(g.pay), x: fmt(p)}));
       });
+      r.moved = moved; r.lo = lo; r.hi = hi;
       if (moved) {
         r.after = {lo: f.totalPay - moved + lo, hi: f.totalPay - moved + hi};
         if (loG !== lo || hiG !== hi) r.afterGrace = {lo: f.totalPay - moved + loG, hi: f.totalPay - moved + hiG};
-        if (f.famInc && r.after.lo > f.famInc) { r.st = 'check'; r.why.push(xx('s2Over')); }
+        if (f.famInc && r.after.lo > f.base) { r.st = 'check'; r.why.push(xx('s2Over')); }
       }
       r.lines.push(xx('s2Term'), xx('s2Sep'), xx('s2Time'));
       r.term = '+2–12';
       if (docsVisible() && S.docs === 'decision') { r.st = 'check'; r.lawyer.push(tt('docDec')); }
-      const young = now.filter(x => { const m = monthsSince(x.l.got); return x.l.got && m !== null && m >= 0 && m < 12; });
-      if (young.length) { r.st = 'check'; r.why.push(xx('s2Young', {n: young.map(x => x.n + ' (' + monthsSince(x.l.got) + ' ' + tr(UI.month) + ')').join(', ')})); }
       r.say = tr(SAY[2]);
     }
   }
@@ -818,6 +1162,7 @@ function evalServices(f){
       r.st = S.reg === '' ? 'check' : 'yes';
       if (S.reg === '') r.why.push(xx('s3Reg'));
       let lo = 0, hi = 0, moved = 0, allDebt = true;
+      r.rowsCalc = [];
       const single = rows.length === 1 && num(S.total);
       elig.forEach(x => {
         const d = x.debt || (single ? num(S.total) : 0);
@@ -828,8 +1173,10 @@ function evalServices(f){
         if (!isCons(x.l)) { fpLo = fpHi = d * 0.5; r.paid.push(xx('pSec', {n: x.n, r: fmt(fpLo)})); }
         const mLo = (d - fpHi) / 60, mHi = (d - fpLo) / 60;
         lo += mLo; hi += mHi; moved += x.pay;
+        r.rowsCalc.push({n: x.n, name: credNameK(x.l), d, fpLo, fpHi, mLo, mHi});
         r.lines.push(xx('s3Row', {n: x.n, b: name, d: fmt(d), x: xx('s3RowPay', {fp: fpHi ? rng(fpLo, fpHi) : '0', m: rng(mLo, mHi)})}));
       });
+      r.moved = moved; r.lo = lo; r.hi = hi;
       if (allDebt) r.after = {lo: f.totalPay - moved + lo, hi: f.totalPay - moved + hi};
       if (elig.some(x => x.l.cr === 'halyk')) r.lines.push(xx('s3Halyk'));
       if (elig.some(x => !isCons(x.l))) r.lines.push(xx('s3Sec'));
@@ -851,6 +1198,7 @@ function evalServices(f){
       r.st = 'diag'; r.why.push(xx('s4Ok'));
       if (!S.arrDate || !S.arrTaken) r.miss.push(xx('mArr'));
       if (f.arrM !== null && f.arrM >= 9) r.warn.push(tt('arrSoon', {m: 12 - f.arrM}));
+      if (num(S.withhold) && f.inc) r.why.push(xx('s4Wh', {p: num(S.withhold), s: fmt(f.inc * Math.min(num(S.withhold), 100) / 100)}));
       r.lines.push(xx('s4How'));
       r.warn.push(tt('arrLaw'));
       r.term = '1–2';
@@ -875,7 +1223,7 @@ function evalServices(f){
       const rs = [];
       if (f.total > LIMIT) rs.push(xx('r5Sum'));
       if (pr.any) rs.push(xx('r5Prop'));
-      if (S.job === 'official' || S.job === 'pension') rs.push(xx('r5Inc'));
+      if (isOfficial() || S.job === 'pension') rs.push(xx('r5Inc'));
       if (hasBiz()) rs.push(xx('r5Biz'));
       if (has('types','other') || has('types','pawn') || rows.some(x => x.l.cr === 'pawn')) rs.push(xx('r5Other'));
       const court = rs.length > 0 && !over5;
@@ -912,25 +1260,26 @@ function evalServices(f){
   // ---------- 6. Restoration ----------
   { const r = mk(); R[6] = r;
     const stops = [];
-    if (S.job && S.job !== 'official') stops.push(xx('s6Job'));
+    if (S.job && !isOfficial()) stops.push(xx('s6Job'));
     if (hasBiz()) stops.push(xx('s6Biz'));
     if (rows.length && !f.debtTypes) stops.push(xx('s5NoDebt'));
     if (stops.length) { r.st = 'no'; r.why = stops; }
     else {
       if (!S.job) r.miss.push(xx('mJob'));
-      if (S.job === 'official' && !num(S.income)) r.miss.push(xx('mInc'));
+      if (isOfficial() && !f.inc) r.miss.push(xx('mInc'));
       if (!f.total) r.miss.push(xx('mTotal'));
       if (!S.biz) r.miss.push(xx('mBiz'));
       if (r.miss.length) r.st = 'unk';
       else {
+        // owner 12.12.2026: no "-50 000" rule any more; if the family is in minus after the service, show how much income is missing
         const plan = f.total / 60;
-        const left = f.famInc - plan - f.pmFam;
-        r.why.push(xx('s6Calc', {d: fmt(f.total), p: fmt(plan), i: fmt(f.famInc), pm: fmt(f.pmFam), l: fmt(left)}));
+        const left = leftAfter(f, plan);
+        r.plan = plan;
+        r.why.push(xx('s6Calc', {d: fmt(f.total), p: fmt(plan), l: fmt(left)}));
         if (left >= 0) { r.st = 'yes'; r.why.push(xx('s6Ok')); }
-        else if (left >= -50000) { r.st = 'law'; r.why.push(xx('s6Minus')); }
-        else { r.st = 'no'; r.why.push(xx('s6Short', {x: fmt(-left)})); }
-        if (r.st !== 'no') {
-          if (f.totalPay && f.totalPay <= f.inc) { r.payLow = true; if (r.st === 'yes') r.st = 'check'; r.why.push(xx('s6PayLow')); }
+        else { r.st = 'check'; r.need = -left; r.why.push(xx('s6Short', {x: fmt(-left)})); }
+        {
+          if (f.totalPay && f.inc && f.totalPay <= f.inc) { r.payLow = true; if (r.st === 'yes') r.st = 'check'; r.why.push(xx('s6PayLow')); }
           if (propStats().many) { r.st = 'law'; r.lawyer.push(xx('s6Props')); }
           if (S.deals === 'yes') { r.lawyer.push(xx('s5Deals', {t: S.dealsText || '—'})); if (r.st === 'yes' || r.st === 'check') r.st = 'law'; }
           r.after = {lo: plan, hi: plan};
@@ -965,7 +1314,7 @@ function mergeCheck(f, R){
     if (x.l.cr === 'pawn') why = xx('whyPawn');
     else if (!isCons(x.l)) why = xx('whySec');
     else if (x.l.def === 'active') why = xx('whyAct');
-    else if (!(x.od >= 90 || x.l.cr === 'coll' || x.l.def === 'notHelped')) why = xx('whyOd');
+    else if (!(x.od >= 90 || x.l.cr === 'coll' || x.l.def === 'again')) why = xx('whyOd');
     if (why) out.push({x, why}); else inG.push(x);
   });
   const res = {lines: [], ok: false};
@@ -1004,50 +1353,70 @@ const ORDER = [4, 6, 5, 3, 2, 1];
 function pickMain(R){
   // notes: restoration is for payments above salary; if they are lower and Optimization fits, Optimization leads
   if (R[6].payLow && ['yes','check'].includes(R[2].st) && ['yes','check','law'].includes(R[6].st)) return 2;
+  // MFO restructuring leads only when MFO loans are at least half of the monthly payments
+  const st = k => (+k === 1 && R[1].st === 'yes' && (R[1].cover || 0) < 0.5) ? 'check' : R[k].st;
   for (const want of ['yes', 'diag', 'check', 'law'])
-    for (const k of ORDER) if (R[k].st === want) return +k;
+    for (const k of ORDER) if (st(k) === want) return +k;
   return null;
 }
 
 // ================= rendering: form =================
+const F = {
+  cr:['Кредитор','Кредитор'], nm:['Название (МФО, другой банк)','Атауы (МҚҰ, басқа банк)'], kind:['Вид кредита','Несие түрі'], debt:['Остаток долга (необязательно)','Қарыз қалдығы (міндетті емес)'],
+  amt:['Сумма займа (для цены МФО)','Займ сомасы (МҚҰ бағасы үшін)'], pay:['Платёж в месяц','Айлық төлем'],
+  od:['Просрочка, дней (0 = нет)','Мерзімі өткен күн (0 = жоқ)'], def:['Отсрочка / реструктуризация','Отсрочка / қайта құрылымдау'],
+  pk:['Вид имущества','Мүлік түрі'], ptxt:['Что именно','Нақты не'], po:['Чьё','Кімдікі'], pp:['В залоге (ипотека, автокредит)','Кепілде (ипотека, автонесие)'], ponly:['Единственное жильё','Жалғыз баспана'],
+  choose:['— выбери —','— таңда —'], sum:['Сумма','Сома'], what:['Что это','Не екені'], kidN:['Ребёнок {n}: лет','{n}-бала: жасы'],
+};
+const numInp = (arr, i, f, v, ph) => '<input type="text" inputmode="numeric" autocomplete="off" data-arr="' + arr + '" data-i="' + i + '" data-f="' + f + '" value="' + esc(v ? fmt(num(v)) : '') + '" placeholder="' + esc(ph || '0') + '">';
+const txtInp = (arr, i, f, v, ph) => '<input type="text" autocomplete="off" data-arr="' + arr + '" data-i="' + i + '" data-f="' + f + '" value="' + esc(v || '') + '" placeholder="' + esc(ph || '') + '">';
+const delBtn = (arr, i) => '<button type="button" data-del="' + arr + '" data-i="' + i + '" title="' + esc(tr(UI.del)) + '">✕</button>';
+
 function fieldHtml(q){
   const v = S[q.k];
-  if (q.type === 'radio' || q.type === 'multi') {
-    const type = q.type === 'multi' ? 'checkbox' : 'radio';
-    return '<div class="opts">' + q.opts.map(o => {
-      const on = q.type === 'multi' ? has(q.k, o[0]) : v === o[0];
-      return '<label class="opt"><input type="' + type + '" name="' + q.k + '" value="' + o[0] + '" data-k="' + q.k + '"' + (on ? ' checked' : '') + '><span>' + esc(tr(o[1])) + '</span></label>';
-    }).join('') + '</div>';
+  switch (q.type) {
+    case 'radio': case 'multi': {
+      const type = q.type === 'multi' ? 'checkbox' : 'radio';
+      return '<div class="opts">' + q.opts.map(o => {
+        const on = q.type === 'multi' ? has(q.k, o[0]) : v === o[0];
+        return '<label class="opt"><input type="' + type + '" name="' + q.k + '" value="' + o[0] + '" data-k="' + q.k + '"' + (on ? ' checked' : '') + '><span>' + esc(tr(o[1])) + '</span></label>';
+      }).join('') + '</div>';
+    }
+    case 'num': return '<input type="text" inputmode="numeric" autocomplete="off" data-k="' + q.k + '" value="' + esc(v !== '' && v !== undefined ? fmt(num(v)) : '') + '" placeholder="0">';
+    case 'date': return '<input type="date" data-k="' + q.k + '" value="' + esc(v) + '">';
+    case 'datetime': return '<input type="datetime-local" data-k="' + q.k + '" value="' + esc(v) + '">';
+    case 'check': return '<label class="opt"><input type="checkbox" data-k="' + q.k + '"' + (v ? ' checked' : '') + '><span>' + esc(tr(q.l)) + '</span></label>';
+    case 'area': return '<textarea data-k="' + q.k + '" rows="3">' + esc(v) + '</textarea>';
+    case 'phone': return '<input type="tel" class="ph" inputmode="numeric" autocomplete="off" data-k="phone" value="' + esc(fmtPhone(v)) + '" placeholder="+7 (7XX) XXX XX XX">';
+    case 'stage': return '<select data-k="stage">' + optsOf(STAGES, v || 'contact') + '</select>';
+    case 'obl': return '<select data-k="obl">' + '<option value="">' + esc(tr(F.choose)) + '</option>' + OBL.map(o => '<option value="' + o[0] + '"' + (o[0] === S.obl ? ' selected' : '') + '>' + esc(L === 'ru' ? o[1] : o[2]) + '</option>').join('') + '</select>';
+    case 'code': return '<div id="codeBox"></div>';
+    case 'quick': return '<span class="lbl">' + esc(tr(UI.quickNote)) + '</span><div class="addrow"><input type="text" id="quickNote" autocomplete="off" placeholder="' + esc(tr(UI.notePh)) + '"><button type="button" id="quickAdd">' + esc(tr(UI.noteAdd)) + '</button></div>';
+    case 'kids': return '<input type="text" inputmode="numeric" autocomplete="off" data-k="kids" value="' + esc(v !== '' && v !== undefined ? String(num(v)) : '') + '" placeholder="0"><div class="mini" id="kidAges"></div>';
+    case 'loans': return loansHtml();
+    case 'props': return propsHtml();
+    case 'incomes': return S.incomes.map((r, i) => '<div class="rowx">' + numInp('incomes', i, 'sum', r.sum, tr(F.sum)) + txtInp('incomes', i, 'text', r.text, tr(F.what)) + delBtn('incomes', i) + '</div>').join('') +
+      '<button type="button" class="add" data-add="incomes">' + esc(tr(UI.addInc)) + '</button>';
+    case 'costs': return S.costs.map((r, i) => '<div class="rowx c4">' + numInp('costs', i, 'sum', r.sum, tr(F.sum)) +
+      '<select data-arr="costs" data-i="' + i + '" data-f="per">' + optsOf(PER, r.per || 'm') + '</select>' + txtInp('costs', i, 'text', r.text, tr(F.what)) + delBtn('costs', i) + '</div>').join('') +
+      '<button type="button" class="add" data-add="costs">' + esc(tr(UI.addCost)) + '</button>';
   }
-  if (q.type === 'num') return '<input type="text" inputmode="numeric" autocomplete="off" data-k="' + q.k + '" value="' + esc(v ? fmt(num(v)) : '') + '" placeholder="0">';
-  if (q.type === 'date') return '<input type="date" data-k="' + q.k + '" value="' + esc(v) + '">';
-  if (q.type === 'check') return '<label class="opt"><input type="checkbox" data-k="' + q.k + '"' + (v ? ' checked' : '') + '><span>' + esc(tr(q.l)) + '</span></label>';
-  if (q.type === 'area') return '<textarea data-k="' + q.k + '" rows="3">' + esc(v) + '</textarea>';
-  if (q.type === 'loans') return loansHtml();
-  if (q.type === 'props') return propsHtml();
   return '<input type="text" autocomplete="off" data-k="' + q.k + '" value="' + esc(v) + '">';
 }
 
-const F = {
-  cr:['Кредитор','Кредитор'], kind:['Вид кредита','Несие түрі'], debt:['Остаток долга (необязательно)','Қарыз қалдығы (міндетті емес)'],
-  amt:['Сумма займа (для цены МФО)','Займ сомасы (МҚҰ бағасы үшін)'], pay:['Платёж в месяц','Айлық төлем'], got:['Когда получил кредит','Несиені қашан алды'],
-  od:['Просрочка, дней (0 = нет)','Мерзімі өткен күн (0 = жоқ)'], def:['Отсрочка / реструктуризация','Отсрочка / қайта құрылымдау'],
-  pk:['Вид имущества','Мүлік түрі'], po:['Чьё','Кімдікі'], pp:['В залоге (ипотека, автокредит)','Кепілде (ипотека, автонесие)'], ponly:['Единственное жильё','Жалғыз баспана'],
-  choose:['— выбери —','— таңда —'],
-};
 function loansHtml(){
   return S.loans.map((l, i) => {
-    const t = (k, w) => '<div><label>' + esc(tr(F[k])) + '</label>' + w + '</div>';
-    const inp = k => '<input type="text" inputmode="numeric" autocomplete="off" data-arr="loans" data-i="' + i + '" data-f="' + k + '" value="' + esc(l[k] ? fmt(num(l[k])) : '') + '">';
+    const t = (k, w, cls) => '<div' + (cls ? ' class="' + cls + '" data-i="' + i + '"' : '') + '><label>' + esc(tr(F[k])) + '</label>' + w + '</div>';
     return '<div class="item"><div class="head"><span>' + esc(fill(tr(UI.loanN), {n: i + 1})) + '</span>' +
       (S.loans.length > 1 ? '<button type="button" data-del="loans" data-i="' + i + '">' + esc(tr(UI.del)) + '</button>' : '') + '</div>' +
       '<div class="row2">' +
       t('cr', '<select data-arr="loans" data-i="' + i + '" data-f="cr">' + optsOf(CRED, l.cr, tr(F.choose)) + '</select>') +
+      t('nm', txtInp('loans', i, 'nm', l.nm), 'nmBox') +
       t('kind', '<select data-arr="loans" data-i="' + i + '" data-f="kind">' + optsOf(KIND, l.kind) + '</select>') +
-      t('pay', inp('pay')) + t('got', '<input type="date" data-arr="loans" data-i="' + i + '" data-f="got" value="' + esc(l.got || '') + '">') + t('od', inp('od')) +
+      t('pay', numInp('loans', i, 'pay', l.pay)) + t('od', numInp('loans', i, 'od', l.od)) +
       t('def', '<select data-arr="loans" data-i="' + i + '" data-f="def">' + optsOf(DEF, l.def) + '</select>') +
-      t('debt', inp('debt')) +
-      '<div class="mfoAmt" data-i="' + i + '"><label>' + esc(tr(F.amt)) + '</label>' + inp('amt') + '</div>' +
+      t('debt', numInp('loans', i, 'debt', l.debt)) +
+      t('amt', numInp('loans', i, 'amt', l.amt), 'mfoAmt') +
       '</div><div class="tips" data-tips="loan' + i + '"></div></div>';
   }).join('') + '<button type="button" class="add" data-add="loans">' + esc(tr(UI.addLoan)) + '</button>';
 }
@@ -1055,6 +1424,7 @@ function propsHtml(){
   return S.props.map((p, i) => '<div class="item"><div class="head"><span>' + esc(fill(tr(UI.propN), {n: i + 1})) + '</span>' +
     '<button type="button" data-del="props" data-i="' + i + '">' + esc(tr(UI.del)) + '</button></div><div class="row2">' +
     '<div><label>' + esc(tr(F.pk)) + '</label><select data-arr="props" data-i="' + i + '" data-f="kind">' + optsOf(PKIND, p.kind, tr(F.choose)) + '</select></div>' +
+    '<div class="ptxt" data-i="' + i + '"><label>' + esc(tr(F.ptxt)) + '</label>' + txtInp('props', i, 'txt', p.txt) + '</div>' +
     '<div><label>' + esc(tr(F.po)) + '</label><select data-arr="props" data-i="' + i + '" data-f="own">' + optsOf(POWN, p.own) + '</select></div>' +
     '</div><div class="opts" style="margin-top:6px">' +
     '<label class="opt"><input type="checkbox" data-arr="props" data-i="' + i + '" data-f="pledged"' + (p.pledged ? ' checked' : '') + '><span>' + esc(tr(F.pp)) + '</span></label>' +
@@ -1062,22 +1432,48 @@ function propsHtml(){
     '</div><div class="tips" data-tips="prop' + i + '"></div></div>').join('') +
     '<button type="button" class="add" data-add="props">' + esc(tr(UI.addProp)) + '</button>';
 }
+function kidAgesHtml(){
+  const n = Math.min(num(S.kids), 15);
+  let h = '';
+  for (let i = 0; i < n; i++) {
+    const a = S.kidAges[i];
+    h += '<div><label>' + esc(fill(tr(F.kidN), {n: i + 1})) + '</label><input type="text" inputmode="numeric" autocomplete="off" data-arr="kidAges" data-i="' + i + '" value="' + esc(a === undefined ? '' : a) + '"></div>';
+  }
+  return h;
+}
 
-function renderForm(){
+function renderHeader(){
   document.documentElement.lang = L === 'ru' ? 'ru' : 'kk';
+  document.documentElement.dataset.theme = SET.theme === 'dark' ? 'dark' : 'light';
   document.title = tr(UI.title);
   $('#title').textContent = tr(UI.title);
+  $('#regBtn').textContent = tr(UI.reg);
+  $('#themeBtn').textContent = SET.theme === 'dark' ? tr(UI.themeL) : tr(UI.themeD);
+  $('#yearBtn').textContent = '📆 ' + YEAR;
+  $('#saveBtn').textContent = tr(UI.save);
+  $('#clientsBtn').textContent = tr(UI.clients);
+  $('#calBtn').innerHTML = esc(tr(UI.cal)) + ' <span class="badge" id="calBadge"></span>';
   $('#reset').textContent = tr(UI.reset);
   $('#copy').textContent = tr(UI.copy);
+  $('#copyMe').textContent = tr(UI.copyMe);
   $('#scriptBtn').textContent = tr(UI.script);
   $('#scriptTitle').textContent = tr(UI.scriptT);
   $('#scriptBody').innerHTML = SCRIPT[L];
   $('#lang-ru').classList.toggle('on', L === 'ru');
   $('#lang-kk').classList.toggle('on', L === 'kk');
+  markDirty(); updateBadge();
+}
+function markDirty(){ const b = $('#saveBtn'); if (b) b.classList.toggle('dirty', dirty); }
+
+function renderForm(){
+  renderHeader();
   let h = '<div class="hint" style="margin:0 0 10px">' + esc(tr(UI.legend)) + '</div>';
   STEPS.forEach((st, si) => {
-    h += '<section data-step="' + si + '"><h2>' + esc(tr(st.t)) + '</h2>';
-    if (st.say) h += '<div class="say">' + esc(tr(st.say)) + '</div>';
+    h += '<section data-step="' + si + '"><h2><span>' + esc(tr(st.t)) + '</span>';
+    if (st.intro) h += '<span class="tg"><button type="button" data-intro="lead" class="' + (S.intro !== 'base' ? 'on' : '') + '">ЛИД</button><button type="button" data-intro="base" class="' + (S.intro === 'base' ? 'on' : '') + '">БАЗА</button></span>';
+    h += '</h2>';
+    const say = typeof st.say === 'function' ? st.say() : st.say;
+    if (say) h += '<div class="say">' + esc(tr(say)) + '</div>';
     st.qs.forEach(q => {
       h += '<div class="q" data-q="' + q.k + '">';
       if (q.say) h += '<div class="say">' + esc(tr(q.say)) + '</div>';
@@ -1094,69 +1490,117 @@ function renderForm(){
   refresh();
 }
 
-// ================= events =================
+// ================= events: form =================
 function onInput(e){
   const el = e.target;
+  if (el.closest('#crmBox') || el.id === 'quickNote' || el.id === 'importFile') return;
   if (el.dataset.arr) {
     const arr = S[el.dataset.arr], i = +el.dataset.i, fk = el.dataset.f;
+    if (el.dataset.arr === 'kidAges') { S.kidAges[i] = el.value.replace(/\D/g, '').slice(0, 2); if (e.type === 'change') el.value = S.kidAges[i]; touch(); refresh(); return; }
     if (!arr[i]) return;
     if (el.type === 'checkbox') arr[i][fk] = el.checked;
-    else if (el.tagName === 'SELECT' || el.type === 'date') arr[i][fk] = el.value;
+    else if (el.tagName === 'SELECT' || fk === 'text' || fk === 'nm' || fk === 'txt') arr[i][fk] = el.value;
     else { arr[i][fk] = el.value.replace(/\D/g, ''); if (e.type === 'change') el.value = arr[i][fk] ? fmt(num(arr[i][fk])) : ''; }
-    save(); refresh(); return;
+    touch(); refresh(); return;
   }
   const k = el.dataset.k; if (!k) return;
-  const q = STEPS.flatMap(s => s.qs).find(x => x.k === k);
+  const q = Q(k); if (!q) return;
   if (q.type === 'multi') { const set = new Set(S[k]); el.checked ? set.add(el.value) : set.delete(el.value); S[k] = Array.from(set); }
   else if (q.type === 'radio') S[k] = el.value;
   else if (q.type === 'check') S[k] = el.checked;
-  else if (q.type === 'num') { S[k] = el.value.replace(/\D/g, ''); if (e.type === 'change') el.value = S[k] ? fmt(num(S[k])) : ''; }
+  else if (q.type === 'num') { S[k] = el.value.replace(/\D/g, ''); if (e.type === 'change') el.value = S[k] !== '' ? fmt(num(S[k])) : ''; }
+  else if (q.type === 'kids') { S.kids = el.value.replace(/\D/g, '').slice(0, 2); }
+  else if (q.type === 'phone') { S.phone = phoneDigits(el.value); el.value = fmtPhone(S.phone); }
+  else if (q.type === 'obl') { S.obl = el.value; S.oblAuto = false; }
   else S[k] = el.value;
-  save(); refresh();
+  if (k === 'city') { const o = cityToObl(S.city); if (o) { S.obl = o; S.oblAuto = true; } else if (S.oblAuto) { S.obl = ''; S.oblAuto = false; } }
+  touch(); refresh();
 }
 document.addEventListener('input', onInput);
 document.addEventListener('change', onInput);
+const NEWROW = {loans: NEW_LOAN, props: NEW_PROP, incomes: NEW_INC, costs: NEW_COST};
 document.addEventListener('click', e => {
-  const a = e.target.closest('[data-add]'), d = e.target.closest('[data-del]');
-  if (a) { S[a.dataset.add].push(a.dataset.add === 'loans' ? NEW_LOAN() : NEW_PROP()); save(); renderForm(); }
-  if (d) { S[d.dataset.del].splice(+d.dataset.i, 1); if (!S.loans.length) S.loans = [NEW_LOAN()]; save(); renderForm(); }
+  if (e.target.closest('#crmBox')) return;
+  const a = e.target.closest('[data-add]'), d = e.target.closest('[data-del]'), it = e.target.closest('[data-intro]');
+  if (a && NEWROW[a.dataset.add]) { S[a.dataset.add].push(NEWROW[a.dataset.add]()); touch(); renderForm(); }
+  if (d && S[d.dataset.del]) { S[d.dataset.del].splice(+d.dataset.i, 1); if (!S.loans.length) S.loans = [NEW_LOAN()]; touch(); renderForm(); }
+  if (it) { S.intro = it.dataset.intro; save(); renderForm(); }
 });
+
+// ================= required fields =================
+function reqState(){
+  let a = 0, b = 0, first = null;
+  QS.forEach(q => {
+    if (!q.req || !shown(q)) return;
+    b++;
+    if (filled(q)) a++; else if (!first) first = q.k;
+  });
+  return {a, b, first};
+}
 
 // ================= rendering: result =================
 const STL = {yes:'st_yes', check:'st_check', law:'st_law', diag:'st_diag', wait:'st_wait', no:'st_no', unk:'st_unk'};
 const ICON = {yes:'✅', check:'⚠️', law:'👨‍⚖️', diag:'🩺', wait:'⏳', no:'❌', unk:'…'};
 const ul = a => a.length ? '<ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
-const kv = (k, v, cls) => '<div class="kv"><span>' + esc(k) + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></div>';
+const kv = (k, v, cls, rowCls) => '<div class="kv' + (rowCls ? ' ' + rowCls : '') + '"><span>' + esc(k) + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></div>';
 const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+const pmWho = x => x.who === 'me' ? tr(['клиент','клиент']) : x.who === 'sp' ? tr(['супруг(а)','жұбайы']) : x.who === 'dep' ? tr(['иждивенец','асыраудағы']) : (x.age === null ? tr(['ребёнок','бала']) : tr(['ребёнок {a} л.','бала {a} жас']).replace('{a}', x.age));
 
 function refresh(){
   const f = facts();
-  STEPS.forEach((st, si) => st.qs.forEach(q => {
+  QS.forEach(q => {
     const el = document.querySelector('[data-q="' + q.k + '"]');
-    if (el) el.classList.toggle('hidden', !!q.show && !q.show());
-  }));
+    if (!el) return;
+    const vis = shown(q);
+    el.classList.toggle('hidden', !vis);
+    const fl = filled(q);
+    el.classList.toggle('rq0', !!q.req && !fl);
+    el.classList.toggle('rq1', !!q.req && fl);
+    el.classList.toggle('op', !q.req && q.type !== 'code' && q.type !== 'quick');
+  });
   $$('.mfoAmt').forEach(el => { const l = S.loans[+el.dataset.i]; el.classList.toggle('hidden', !(l && isMfo(l))); });
+  $$('.nmBox').forEach(el => { const l = S.loans[+el.dataset.i]; el.classList.toggle('hidden', !(l && (isMfo(l) || ['otherBank','coll','pawn','islamic'].includes(l.cr)))); });
+  $$('.ptxt').forEach(el => { const p = S.props[+el.dataset.i]; el.classList.toggle('hidden', !(p && p.kind === 'otherP')); });
+  const ka = $('#kidAges');
+  if (ka && ka.children.length !== Math.min(num(S.kids), 15)) ka.innerHTML = kidAgesHtml();
+  const os = $('select[data-k=obl]'); if (os && os.value !== S.obl) os.value = S.obl;
+  const cb = $('#codeBox');
+  if (cb) {
+    const c = S._id && findClient(S._id);
+    cb.innerHTML = c ? '<span class="lbl">' + esc(tr(UI.codeL)) + '</span><span class="code">' + esc(c.code) + '</span>'
+      : '<span class="hint">' + esc(fill(tr(UI.codeNew), {c: makeCode(new Date(), true)})) + '</span>';
+  }
   const tips = tipsFor(f);
   $$('[data-tips]').forEach(b => {
     const a = tips[b.dataset.tips] || [];
     b.innerHTML = a.map(([c, x]) => '<div class="tip t-' + c + '">' + esc(x) + '</div>').join('');
   });
+  const rs = reqState(), pg = $('#progress');
+  pg.innerHTML = fill(esc(tr(UI.progress)), {a: '<b>' + rs.a + '</b>', b: rs.b});
+  pg.classList.toggle('done', rs.a === rs.b);
+  pg.dataset.first = rs.first || '';
   renderResult(f);
 }
 
 function afterHtml(f, r){
   if (!r.after) return '';
   const a = r.after;
-  const leftLo = f.famInc - a.hi - f.pmFam, leftHi = f.famInc - a.lo - f.pmFam;
-  let h = '<div class="box"><h3>' + esc(tr(UI.afterH)) + '</h3>';
-  if (r.afterGrace) h += kv(tr(['Первые до 6 мес. (Kaspi льгота)','Алғашқы 6 айға дейін (Kaspi жеңілдігі)']), rng(r.afterGrace.lo, r.afterGrace.hi) + ' ' + tr(UI.tg));
-  h += kv(tr(UI.newPay), rng(a.lo, a.hi) + ' ' + tr(UI.tg) + (f.totalPay ? ' (' + tr(['было','болған']) + ' ' + fmt(f.totalPay) + ')' : ''));
-  if (f.famInc) {
-    h += kv(tr(UI.newLoad), (pct(a.lo, f.famInc) === pct(a.hi, f.famInc) ? pct(a.lo, f.famInc) : pct(a.lo, f.famInc) + '–' + pct(a.hi, f.famInc)));
-    h += kv(tr(UI.newLeft), rng(leftLo, leftHi) + ' ' + tr(UI.tg), leftLo < 0 ? 'neg' : 'pos');
-    if (f.costs) h += kv(tr(UI.newLeftAll), rng(leftLo - f.costs, leftHi - f.costs) + ' ' + tr(UI.tg), leftLo - f.costs < 0 ? 'neg' : 'pos');
+  const leftLo = leftAfter(f, a.hi), leftHi = leftAfter(f, a.lo);
+  const td = (x, cls) => '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + x + '</td>';
+  let h = '<div class="box"><h3>' + esc(tr(UI.afterH)) + '</h3><table class="ba"><tr><th></th><th>' + esc(tr(UI.nowC)) + '</th><th>' + esc(tr(UI.afterC)) + '</th></tr>';
+  if (f.famInc) h += '<tr>' + td(esc(tr(UI.rInc))) + td(fmt(f.famInc)) + td(fmt(f.famInc)) + '</tr>';
+  if (f.expenses) h += '<tr>' + td(esc(tr(UI.rExp))) + td('−' + fmt(f.expenses)) + td('−' + fmt(f.expenses)) + '</tr>';
+  h += '<tr>' + td(esc(tr(UI.rPm))) + td('−' + fmt(f.pmFam)) + td('−' + fmt(f.pmFam)) + '</tr>';
+  if (r.afterGrace) h += '<tr>' + td(esc(tr(UI.graceL))) + td('') + td('−' + rng(r.afterGrace.lo, r.afterGrace.hi)) + '</tr>';
+  h += '<tr>' + td('<b>' + esc(tr(UI.rPay)) + '</b>') + td('−' + fmt(f.totalPay)) + td('<b>−' + rng(a.lo, a.hi) + '</b>') + '</tr>';
+  if (f.famInc || f.totalPay) h += '<tr>' + td('<b>' + esc(tr(UI.rLeft)) + '</b>') + td('<b>' + fmt(f.before) + '</b>', f.before < 0 ? 'neg' : 'pos') + td('<b>' + rng(leftLo, leftHi) + '</b>', leftLo < 0 ? 'neg' : 'pos') + '</tr>';
+  h += '</table>';
+  if (f.totalPay && f.totalPay > a.lo) {
+    const dLo = Math.max(0, f.totalPay - a.hi), dHi = f.totalPay - a.lo;
+    h += kv(tr(UI.rDrop), rng(dLo, dHi) + ' ' + tr(UI.tg) + ' (' + (pct(dLo, f.totalPay) === pct(dHi, f.totalPay) ? pct(dHi, f.totalPay) : pct(dLo, f.totalPay) + '–' + pct(dHi, f.totalPay)) + ')', 'pos');
   }
   if (r.term) h += kv(tr(UI.termL), r.term + ' ' + tr(UI.month));
+  if ((f.famInc || f.totalPay) && leftLo < 0) h += '<div class="need">' + esc(fill(tr(UI.needInc), {x: rng(Math.max(0, -leftHi), -leftLo)})) + '</div>';
   return h + '</div>';
 }
 
@@ -1177,26 +1621,34 @@ function svcHtml(f, k, r, isMain){
   return h + '</div>';
 }
 
+function budgetHtml(f){
+  let h = '<div class="box"><h3>' + esc(tr(UI.loadH)) + '</h3>';
+  h += kv(tr(UI.incC) + (f.va ? ' (' + tr(['вахта','вахта']) + ')' : ''), fmt(f.inc));
+  if (f.spInc) h += kv('+ ' + tr(UI.incSp), fmt(f.spInc));
+  f.incRows.forEach(r => h += kv('+ ' + (r.text || tr(UI.incO)), fmt(num(r.sum)), '', 'sub'));
+  h += kv(tr(UI.famInc), fmt(f.famInc) + ' ' + tr(UI.tg), '', 'tot');
+  if (f.alimony) h += kv('− ' + tr(UI.alimL), fmt(f.alimony));
+  if (f.spLoans) h += kv('− ' + tr(UI.spLoansL), fmt(f.spLoans));
+  if (f.costsM) {
+    h += kv('− ' + tr(UI.costsL), fmt(f.costsM));
+    f.costRows.forEach(r => h += kv((r.text || '—') + (r.per === 'y' ? ' (' + fmt(r.sum) + ' : 12)' : ''), fmt(r.m), '', 'sub'));
+  }
+  h += kv('− ' + fill(tr(UI.pmFam), {n: f.people, y: YEAR}), fmt(f.pmFam));
+  h += kv(f.pmItems.map(x => pmWho(x) + ' ' + fmt(x.v)).join(' + '), '', '', 'sub');
+  h += kv('− ' + tr(UI.payAll), fmt(f.totalPay));
+  h += kv(tr(UI.leftNow), fmt(f.before) + ' ' + tr(UI.tg), f.before < 0 ? 'neg' : 'pos', 'tot');
+  h += kv(tr(UI.loadP), pct(f.totalPay, f.famInc), f.totalPay > f.famInc ? 'neg' : '');
+  if (f.total) h += kv(tr(UI.debtAll), fmt(f.total) + ' ' + tr(UI.tg));
+  return h + '</div>';
+}
+
 function renderResult(f){
   const R = evalServices(f);
   const main = pickMain(R);
   let h = '';
   if (f.arrest) h += '<div class="banner s-diag">' + esc(tr(UI.diagBanner)) + '</div>';
   else if (S.reg === '' && f.loans.length) h += '<div class="banner s-check">' + esc(tr(UI.regBanner)) + '</div>';
-
-  // current load
-  if (f.loans.length || f.famInc) {
-    h += '<div class="box"><h3>' + esc(tr(UI.loadH)) + '</h3>';
-    if (f.alimony) h += kv(tr(UI.alimL), '−' + fmt(f.alimony) + ' ' + tr(UI.tg));
-    h += kv(tr(UI.famInc), fmt(f.famInc) + ' ' + tr(UI.tg));
-    h += kv(tr(UI.payAll), fmt(f.totalPay) + ' ' + tr(UI.tg));
-    h += kv(tr(UI.loadP), pct(f.totalPay, f.famInc), f.totalPay > f.famInc ? 'neg' : '');
-    h += kv(fill(tr(UI.pmFam), {n: f.people}), fmt(f.pmFam) + ' ' + tr(UI.tg));
-    h += kv(tr(UI.leftNow), fmt(f.left) + ' ' + tr(UI.tg), f.left < 0 ? 'neg' : 'pos');
-    if (f.costs) { h += kv(tr(UI.costsL), fmt(f.costs) + ' ' + tr(UI.tg)); h += kv(tr(UI.leftAll), fmt(f.leftAll) + ' ' + tr(UI.tg), f.leftAll < 0 ? 'neg' : 'pos'); }
-    if (f.total) h += kv(tr(UI.debtAll), fmt(f.total) + ' ' + tr(UI.tg));
-    h += '</div>';
-  }
+  if (f.loans.length || f.famInc) h += budgetHtml(f);
 
   const good = ORDER.filter(k => ['yes','check','law','diag'].includes(R[k].st));
   if (main) {
@@ -1208,8 +1660,6 @@ function renderResult(f){
     const allNo = [1,2,3,4,5,6].every(k => R[k].st === 'no');
     h += '<div class="svc"><div class="nm">' + esc(tr(allNo ? UI.noneAll : UI.noneYet)) + '</div></div>';
   }
-
-  // loans → services and merge
   const tg = loanTargets();
   if (tg.length) {
     h += '<div class="box"><h3>' + esc(tr(UI.loansH)) + '</h3><table class="lt">' +
@@ -1217,14 +1667,10 @@ function renderResult(f){
   }
   const mg = mergeCheck(f, R);
   if (mg) h += '<div class="box"><h3>' + esc(tr(UI.mergeH)) + '</h3>' + ul(mg.lines.concat([xx('mg6')])) + '</div>';
-
-  // self checks
-  const ck = [(S.pkb ? '✅ ' : '⬜ ') + tr(UI.ckPkb), (S.reg ? '✅ ' : '⬜ ') + tr(UI.ckReg)];
+  const ck = [(S.gkb ? '✅ ' : '⬜ ') + tr(UI.ckGkb), (S.reg ? '✅ ' : '⬜ ') + tr(UI.ckReg)];
   if (f.anyOverdue) ck.push((S.egov ? '✅ ' : '⬜ ') + tr(UI.ckEgov));
-  if (S.job === 'official') ck.push('⬜ ' + tr(UI.ckEnpf));
+  if (isOfficial()) ck.push('⬜ ' + tr(UI.ckEnpf));
   h += '<div class="box"><h3>' + esc(tr(UI.checksH)) + '</h3>' + ul(ck) + '</div>';
-
-  // all services
   h += '<h3>' + esc(tr(UI.allH)) + '</h3>';
   [1,2,3,4,5,6].forEach(k => {
     const r = R[k];
@@ -1235,74 +1681,503 @@ function renderResult(f){
   const j = $('#jump');
   j.className = main ? 's-' + R[main].st : 's-unk';
   j.textContent = main ? ICON[R[main].st] + ' ' + tr(SV[main]) : '↓';
+  // service picker for the lawyer text
+  const sel = $('#lawSvc');
+  sel.innerHTML = '<option value="">' + esc(tr(UI.lawAuto)) + (main ? ' (' + esc(tr(SV[main])) + ')' : '') + '</option>' +
+    [1,2,3,4,5,6].map(k => '<option value="' + k + '"' + (String(S.lawSvc) === String(k) ? ' selected' : '') + '>' + ICON[R[k].st] + ' ' + esc(tr(SV[k])) + '</option>').join('');
   window._last = {R, main, f};
 }
 
-// ================= summary for the lawyer =================
-function summary(){
-  const {R, main, f} = window._last;
-  const L1 = [];
-  const yn = v => v === 'yes' ? tr(UI.yes) : v === 'no' ? tr(UI.no) : '—';
-  const radio = k => { const q = STEPS.flatMap(s => s.qs).find(x => x.k === k); const o = q.opts.find(o => o[0] === S[k]); return o ? tr(o[1]) : '—'; };
-  L1.push(tr(UI.mainH) + ': ' + (main ? tr(SV[main]) + ' (' + tr(UI[STL[R[main].st]]) + ')' : '—'));
-  L1.push('');
-  L1.push(tr(UI.sumAns) + ':');
-  L1.push('- ' + tr(['Возраст / город','Жасы / қаласы']) + ': ' + (S.age || '—') + ' / ' + (S.city || '—'));
-  L1.push('- ' + tr(['Работа','Жұмыс']) + ': ' + radio('job') + (num(S.income) ? ', ' + fmt(num(S.income)) + ' тг' : ''));
-  L1.push('- ' + tr(['Дети (до 18)','Балалар (18-ге дейін)']) + ': ' + (S.kids || 0) + ' (' + (S.kids18 || 0) + ')');
-  L1.push('- ' + tr(['Брак','Неке']) + ': ' + yn(S.married) + (S.married === 'yes' ? ', ' + tr(['супруг(а) работает','жұбайы жұмыс істейді']) + ': ' + yn(S.spWork) + (num(S.spInc) ? ', ' + fmt(num(S.spInc)) + ' тг' : '') : ''));
-  L1.push('- ' + tr(['Пособия, доп. доход','Жәрдемақы, қосымша табыс']) + ': ' + fmt(num(S.benefits)) + (S.asp ? ' (АСП 6 мес.)' : '') + '; ' + tr(['иждивенцы','асыраудағылар']) + ': ' + (S.dep || 0) + '; ' + tr(['алименты','алимент']) + ': ' + fmt(f.alimony) + '; ' + tr(['расходы (аренда, лечение, учёба, другое)','шығын (жалдау, ем, оқу, басқа)']) + ': ' + fmt(num(S.rent)) + ' / ' + fmt(num(S.med)) + ' / ' + fmt(num(S.edu)) + ' / ' + fmt(num(S.otherCost)));
-  L1.push('- ' + tr(['Общий долг','Жалпы қарыз']) + ': ' + (f.total ? fmt(f.total) : '—') + '; ' + tr(['платежи в месяц','айлық төлем']) + ': ' + fmt(f.totalPay));
-  S.loans.forEach((l, i) => { if (l.cr) L1.push('  №' + (i + 1) + ' ' + credName(l) + ', ' + lbl(KIND, l.kind) + ', ' + tr(['платёж','төлем']) + ' ' + fmt(num(l.pay)) + ', ' + tr(['просрочка','мерзімі өткен']) + ' ' + num(l.od) + ' ' + tr(['дн.','күн']) + (l.got ? ', ' + tr(['получен','алынған']) + ' ' + l.got : '') + (num(l.debt) ? ', ' + tr(['остаток','қалдық']) + ' ' + fmt(num(l.debt)) : '') + ', ' + tr(['отсрочка','отсрочка']) + ': ' + lbl(DEF, l.def)); });
-  L1.push('- ' + tr(['Причина','Себеп']) + ': ' + radio('reason') + (S.loans.some(isMfo) ? '; ' + tr(['справка','анықтама']) + ': ' + yn(S.proof) : ''));
-  if (f.anyOverdue) L1.push('- ' + tr(['Последний платёж','Соңғы төлем']) + ': ' + (S.lastPay || '—') + (S.egov ? ' (eGov ✓)' : ''));
-  L1.push('- ' + tr(['Реестр','Тізілім']) + ': ' + radio('reg') + (S.reg === 'arrest' ? ', ' + radio('arrType') + ', ' + (S.arrDate || '—') + ', ' + tr(['забрали имущество','мүлік алынды']) + ': ' + yn(S.arrTaken) + (num(S.withhold) ? ', ' + tr(['удержание','ұстау']) + ' ' + num(S.withhold) + '%' : '') : ''));
-  if (docsVisible()) L1.push('- ' + tr(['Документы суда/нотариуса','Сот/нотариус құжаты']) + ': ' + radio('docs') + (S.docDate ? ' (' + S.docDate + ')' : ''));
-  const ps = S.props.filter(p => p.kind).map(p => lbl(PKIND, p.kind) + ' (' + lbl(POWN, p.own) + (p.pledged ? ', ' + tr(['в залоге','кепілде']) : '') + (p.only ? ', ' + tr(['единственное','жалғыз']) : '') + ')');
-  L1.push('- ' + tr(['Имущество','Мүлік']) + ': ' + (ps.join('; ') || tr(UI.no)));
-  L1.push('- ' + tr(['ИП/ТОО','ЖК/ЖШС']) + ': ' + radio('biz') + '; ' + tr(['банкротство за 7 лет','7 жылдағы банкроттық']) + ': ' + yn(S.prior) + '; ' + tr(['сделки за 3 года','3 жылдағы мәміле']) + ': ' + yn(S.deals) + (S.dealsText ? ' (' + S.dealsText + ')' : ''));
-  if (S.married === 'yes') L1.push('- ' + tr(['Согласие супруга(и)','Жұбайының келісімі']) + ': ' + radio('consent'));
-  L1.push('');
-  L1.push(tr(UI.sumSvc) + ':');
-  [1,2,3,4,5,6].forEach(k => {
-    const r = R[k];
-    L1.push(ICON[r.st] + ' ' + tr(SV[k]) + ': ' + tr(UI[STL[r.st]]) + (r.priceSum ? ' | ' + fmt(r.priceSum) + ' тг' : ''));
-    r.why.forEach(x => L1.push('   ' + x));
-    r.lawyer.forEach(x => L1.push('   👨‍⚖️ ' + x));
-  });
-  if (S.notes) { L1.push(''); L1.push(tr(UI.notesL) + ': ' + S.notes); }
-  return L1.join('\n');
+// ================= helpers for texts =================
+function withLang(l, fn){ const o = L; L = l; try { return fn(); } finally { L = o; } }
+function withS(data, fn){ const o = S; S = normalize(clone(data)); try { return fn(); } finally { S = o; } }
+const nz = n => fmtP(n);
+const ynK = v => v === 'yes' ? 'иә' : v === 'no' ? 'жоқ' : '—';
+const radioTxt = (k, lang) => { const q = Q(k); const o = q && q.opts ? q.opts.find(o => o[0] === S[k]) : null; return o ? o[1][lang === 'kk' ? 1 : 0] : '—'; };
+const PKZ = {flat:'үй/пәтер', share:'үйдегі үлес', car:'көлік', land:'жер', stock:'мал', business:'бизнес/жабдық'};
+const JOBK = {official:'Ресми жұмыс', gov:'Мемлекеттік қызмет (ресми)', unofficial:'Бейресми жұмыс', none:'Жұмыс істемейді', pension:'Зейнеткер', maternity:'Декретте'};
+
+// budget expression, written out in full as the owner asked: "400 000 + 380 000 - 500 000 - 256 172 - (1 250 000 + 900 000) : 12 - 70 000 - 153 000"
+function budgetExpr(f, payTxt){
+  const plus = [];
+  if (f.inc) plus.push(nz(f.inc));
+  if (f.spInc) plus.push(nz(f.spInc));
+  f.incRows.forEach(r => plus.push(nz(num(r.sum))));
+  let s = plus.length ? plus.join(' + ') : '0';
+  if (f.alimony) s += ' - ' + nz(f.alimony);
+  if (f.spLoans) s += ' - ' + nz(f.spLoans);
+  if (payTxt) s += ' - ' + payTxt;
+  const yr = f.costRows.filter(r => r.per === 'y'), mo = f.costRows.filter(r => r.per === 'm');
+  if (yr.length) s += ' - ' + (yr.length > 1 ? '(' + yr.map(r => nz(r.sum)).join(' + ') + ')' : nz(yr[0].sum)) + ' : 12';
+  mo.forEach(r => s += ' - ' + nz(r.sum));
+  s += ' - ' + nz(f.pmFam);
+  return s;
+}
+function costsKz(f){
+  if (!f.costRows.length) return 'жоқ';
+  return f.costRows.map(r => (r.text || 'шығын') + ' ' + nz(r.sum) + (r.per === 'y' ? ' (жылына)' : ' (айына)')).join('; ');
+}
+function pmKz(f){
+  return f.pmItems.map(x => (x.who === 'me' ? 'клиент' : x.who === 'sp' ? 'жұбайы' : x.who === 'dep' ? 'асыраудағы' : 'бала' + (x.age === null ? '' : ' ' + x.age + ' жас')) + ' ' + nz(x.v)).join(' + ') + ' = ' + nz(f.pmFam);
 }
 
+// ================= text for the lawyer (Kazakh) =================
+function lawyerText(){
+  const f = facts();
+  const RK = withLang('kk', () => evalServices(f));
+  const main = pickMain(RK);
+  const k = +S.lawSvc || main || 6;
+  const r = RK[k];
+  const c = S._id && findClient(S._id);
+  const out = [];
+  out.push('*' + SVK[k][0] + '*');
+  out.push('*(' + SVK[k][1] + ')*');
+  out.push('*Менеджер ' + MANAGER + '*');
+  out.push('Код: ' + (c ? c.code : makeCode(new Date(), true) + ' (сақталмаған)'));
+  out.push('Облыс: ' + (oblName(S.obl, true) || '—'));
+  out.push('Елді мекен: ' + (S.city || '—'));
+  out.push('Есімі: ' + (S.name || '—'));
+  out.push('Жасы: ' + (S.age || '—'));
+  out.push('Неке: ' + (S.married === 'yes' ? 'бар' : S.married === 'no' ? 'жоқ' : '—'));
+  out.push('18 толмаған бала саны: ' + f.minors.length + (f.minors.length ? ' (' + f.minors.map(a => a === null ? 'жасы белгісіз' : a + ' жаста').join(', ') + ')' : ''));
+  const adults = Math.min(num(S.kids), 15) - f.minors.length;
+  if (adults > 0) out.push('18-ден асқан бала: ' + adults);
+  if (num(S.dep)) out.push('Асыраудағы басқа адамдар: ' + num(S.dep));
+  const ps = propStats().list;
+  out.push('Мүлік саны: ' + (S.hasProp === 'no' ? 'жоқ' : ps.length ? ps.length + ' — ' + ps.map(p => (p.kind === 'otherP' ? (p.txt || 'басқа') : PKZ[p.kind]) + ' (' + lblK(POWN, p.own).toLowerCase() + (p.pledged ? ', кепілде' : '') + (p.only ? ', жалғыз баспана' : '') + ')').join(', ') : '—'));
+  // income
+  if (!S.job) out.push('Жұмыс: —');
+  else if (isOfficial()) out.push('Оф айлығы' + (S.job === 'gov' ? ' (мемлекеттік қызмет)' : '') + ': ' + (f.va ? 'вахта ' + f.va.X + '/' + f.va.Y + (f.va.unit === 'd' ? ' күн' : ' ай') + ': ' + nz(f.va.pay) + ' : ' + (f.va.unit === 'd' ? '(' + f.va.X + ' + ' + f.va.Y + ') × 30' : '(' + f.va.X + ' + ' + f.va.Y + ')') + ' = ' + nz(f.inc) : nz(f.inc)));
+  else out.push('Жұмыс: ' + JOBK[S.job] + (working() ? ', табысы: ' + (f.va ? 'вахта ' + f.va.X + '/' + f.va.Y + ': ' + nz(f.va.pay) + ' : (' + f.va.X + ' + ' + f.va.Y + ')' + (f.va.unit === 'd' ? ' × 30' : '') + ' = ' + nz(f.inc) : nz(f.inc)) : ''));
+  if (S.married === 'yes') out.push('Жұбайының айлығы және ай сайынғы несиесі: ' + (S.spWork === 'yes' ? nz(f.spInc) : 'жұмыс істемейді') + ' (несиеге ' + nz(f.spLoans) + ')');
+  if (f.incRows.length) out.push('Басқа табыс: ' + f.incRows.map(x => nz(num(x.sum)) + (x.text ? ' (' + x.text + ')' : '')).join('; '));
+  if (S.asp) out.push('АӘК 6 ай қатарынан: иә');
+  if (f.alimony) out.push('Алимент: ' + (S.alim === 'pct' ? nz(f.inc) + ' × ' + num(S.alimVal) + '% = ' + nz(f.alimony) : nz(f.alimony)));
+  // loans
+  out.push('Банк атаулары: ' + (Array.from(new Set(f.loans.map(credNameK))).join(', ') || '—'));
+  out.push('Ай сайынғы төлемдері: ' + nz(f.totalPay) + (f.loans.length > 1 ? ' (' + f.loans.map(l => nz(num(l.pay))).join(' + ') + ')' : ''));
+  f.loans.forEach((l, i) => out.push('  ' + (S.loans.indexOf(l) + 1) + ') ' + credNameK(l) + ', ' + lblK(KIND, l.kind).toLowerCase() + ', айына ' + nz(num(l.pay)) + ', мерзімі өткен ' + num(l.od) + ' күн' + (num(l.debt) ? ', қалдық ' + nz(num(l.debt)) : '') + (isMfo(l) && num(l.amt) ? ', займ ' + nz(num(l.amt)) : '') + ', отсрочка: ' + lblK(DEF, l.def).toLowerCase()));
+  out.push('Жалпы несие сомасы (МКБ «Қысқаша кредиттік есеп»): ' + (f.total ? nz(f.total) : '—') + (S.gkb ? '' : ' (есеп әлі жіберілмеген)'));
+  out.push('Шығындары (балабақша, пәтер т.б.): ' + costsKz(f));
+  out.push('Кредит алу себебі: ' + (S.purpose || '—'));
+  out.push('Төлемеу себебі: ' + (S.reason === 'otherR' ? (S.reasonText || 'басқа') : radioTxt('reason', 'kk')));
+  if (S.loans.some(isMfo)) out.push('Анықтама: ' + ynK(S.proof));
+  if (f.anyOverdue) out.push('Соңғы төлем: ' + (S.lastPay ? fmtD(S.lastPay) + (f.lpM !== null && f.lpM >= 0 ? ' (' + f.lpM + ' ай бұрын)' : '') : '—') + (S.egov ? ', eGov-пен тексерілді' : '') + '; ең ұзақ мерзімі өту: ' + f.maxOd + ' күн');
+  out.push('Тізілім: ' + (S.reg === 'clean' ? 'таза' : S.reg === 'arrest' ? 'тыйым бар (' + radioTxt('arrType', 'kk') + ', ' + (S.arrDate ? fmtD(S.arrDate) : '—') + ', мүлік алынды ма: ' + ynK(S.arrTaken) + (S.arrWhat.length ? ', ' + S.arrWhat.map(w => Q('arrWhat').opts.find(o => o[0] === w)[1][1]).join(', ') : '') + (num(S.withhold) ? ', жалақыдан ' + num(S.withhold) + '%' : '') + ')' : 'тексерілмеген'));
+  if (docsVisible() && S.docs) out.push('Сот/нотариус құжаты: ' + radioTxt('docs', 'kk') + (S.docDate ? ' (' + fmtD(S.docDate) + ')' : ''));
+  out.push('ЖК/ЖШС: ' + radioTxt('biz', 'kk').toLowerCase() + '; 7 жылдағы банкроттық: ' + ynK(S.prior) + '; 3 жылдағы мәміле: ' + ynK(S.deals) + (S.dealsText ? ' (' + S.dealsText + ')' : ''));
+  if (S.married === 'yes') out.push('Жұбайының келісімі: ' + radioTxt('consent', 'kk'));
+  // calculation for the chosen service
+  out.push('');
+  out.push('*Есеп:*');
+  let newPayTxt = null, a = r.after;
+  if (k === 6) {
+    out.push('Есептеріңіз (жалпы қарыз 60 айға бөлінеді): ' + nz(f.total) + ' : 60 = ' + nz(f.total / 60));
+    newPayTxt = nz(f.total / 60);
+  } else if (k === 2 && r.groups) {
+    r.groups.forEach(g => out.push(g.name + ': ' + nz(g.pay) + ' : 2 = ' + nz(g.lo) + ' … ' + nz(g.hi) + (g.kaspi ? ' (6 айға дейін жеңілдік: ' + nz(g.pay) + ' : 4 = ' + nz(g.glo) + ' … ' + nz(g.ghi) + ')' : '')));
+    if (r.groups.length && a) out.push('Төлем болады: ' + (r.moved === f.totalPay ? '' : nz(f.totalPay) + ' - ' + nz(r.moved) + ' + ' + rngP(r.lo, r.hi) + ' = ') + rngP(a.lo, a.hi));
+  } else if (k === 3 && r.rowsCalc) {
+    r.rowsCalc.forEach(x => out.push('№' + x.n + ' ' + x.name + ': ' + (x.fpHi ? '(' + nz(x.d) + ' - ' + rngP(x.fpLo, x.fpHi) + ' бастапқы жарна) : 60 = ' + rngP(x.mLo, x.mHi) : nz(x.d) + ' : 60 = ' + nz(x.mLo))));
+    if (a) out.push('Төлем болады: ' + (r.moved === f.totalPay ? '' : nz(f.totalPay) + ' - ' + nz(r.moved) + ' + ' + rngP(r.lo, r.hi) + ' = ') + rngP(a.lo, a.hi));
+  } else if (k === 1 && r.useCalc) {
+    r.useCalc.forEach(x => out.push('№' + x.n + ' ' + x.name + ': ' + (x.debt ? (x.small ? nz(x.debt) + ' : 12 = ' + nz(x.debt / 12) + ' … ' + nz(x.debt) + ' : 3 = ' + nz(x.debt / 3) : nz(x.debt) + ' : 60 = ' + nz(x.debt / 60)) : 'қалдық белгісіз') + ', мерзімі өткен ' + x.od + ' күн'));
+    if (a) out.push('Төлем болады: ' + rngP(a.lo, a.hi));
+  } else if (k === 5) {
+    out.push('Банкроттық: қарыз есептен шығарылса, айлық төлем 0. Шегі: 1600 АЕК = ' + nz(LIMIT) + '; жалпы қарыз ' + (f.total ? nz(f.total) : '—'));
+  } else if (k === 4) {
+    if (num(S.withhold) && f.inc) out.push('Жалақыдан ұстау: ' + nz(f.inc) + ' × ' + num(S.withhold) + '% = ' + nz(f.inc * Math.min(num(S.withhold), 100) / 100));
+    if (f.arrM !== null && S.arrDate) out.push('Тыйым салынғанына: ' + f.arrM + ' ай');
+  }
+  out.push('Күнкөріс деңгейі (' + YEAR + '): ' + pmKz(f));
+  out.push('Қазір: ' + budgetExpr(f, nz(f.totalPay)) + ' = ' + nz(f.before));
+  if (a && (a.lo || a.hi || k === 5)) {
+    if (!newPayTxt) newPayTxt = rngP(a.lo, a.hi);
+    const lo = leftAfter(f, a.hi), hi = leftAfter(f, a.lo);
+    out.push('Қызметтен кейін: ' + budgetExpr(f, newPayTxt) + ' = ' + rngP(lo, hi));
+    if (f.totalPay > a.lo) out.push('Төлем азаяды: ' + nz(f.totalPay) + ' → ' + rngP(a.lo, a.hi) + ' (айына ' + rngP(f.totalPay - a.hi, f.totalPay - a.lo) + ', ' + pct(f.totalPay - a.lo, f.totalPay) + ')');
+    if (lo < 0) out.push('Жетпейтін табыс: ' + rngP(Math.max(0, -hi), -lo) + ' (айына)');
+  }
+  out.push('Қорытынды: ' + UI[STL[r.st]][1]);
+  r.why.forEach(x => out.push('- ' + x));
+  r.lawyer.forEach(x => out.push('- ' + x));
+  if (r.price.length) out.push('Бағасы: ' + r.price.join('; ') + (r.priceSum ? ' | барлығы ' + nz(r.priceSum) : '') + (r.priceUnknown ? ' + басшыдан нақтыла' : ''));
+  if (r.paid.length) out.push('Клиент бізге емес төлейді: ' + r.paid.join('; '));
+  out.push('');
+  out.push('Ескертпелер: ' + (S.notes || '—'));
+  return out.join('\n').replace(/−/g, '-');
+}
+const rngP = (a, b) => Math.round(a) === Math.round(b) ? nz(a) : nz(a) + ' … ' + nz(b);
+
+// ================= detailed text for myself (UI language) =================
+function myText(c){
+  const f = facts();
+  const R = evalServices(f);
+  const main = pickMain(R);
+  const out = [];
+  const yn = v => v === 'yes' ? tr(UI.yes) : v === 'no' ? tr(UI.no) : '—';
+  const radio = k => radioTxt(k, L);
+  out.push((c ? c.code : makeCode(new Date(), true)) + ' | ' + fmtPhone(S.phone) + ' | ' + lbl(STAGES, S.stage || 'contact'));
+  out.push(tr(UI.mainH) + ': ' + (main ? tr(SV[main]) + ' (' + tr(UI[STL[R[main].st]]) + ')' : '—'));
+  out.push('');
+  out.push(tr(UI.sumAns) + ':');
+  out.push('- ' + tr(['Имя / возраст','Есімі / жасы']) + ': ' + (S.name || '—') + ' / ' + (S.age || '—'));
+  out.push('- ' + tr(['Город / область','Қала / облыс']) + ': ' + (S.city || '—') + ' / ' + (oblName(S.obl) || '—'));
+  out.push('- ' + tr(['Работа','Жұмыс']) + ': ' + radio('job') + (f.va ? ', ' + tr(['вахта','вахта']) + ' ' + f.va.X + '/' + f.va.Y + ' (' + (f.va.unit === 'd' ? tr(['дни','күн']) : tr(['месяцы','ай'])) + '), ' + fmt(f.va.pay) + ' ' + tr(['за вахту','вахтаға']) : '') + ', ' + tr(['доход в месяц','айлық табыс']) + ' ' + fmt(f.inc));
+  out.push('- ' + tr(['Брак','Неке']) + ': ' + yn(S.married) + (S.married === 'yes' ? '; ' + tr(['супруг(а)','жұбайы']) + ': ' + (S.spWork === 'yes' ? fmt(f.spInc) : tr(['не работает','жұмыс істемейді'])) + ', ' + tr(['кредиты','несие']) + ' ' + fmt(f.spLoans) + '; ' + tr(['согласие','келісім']) + ': ' + radio('consent') : ''));
+  out.push('- ' + tr(['Дети','Балалар']) + ': ' + (num(S.kids) || 0) + (num(S.kids) ? ' (' + S.kidAges.slice(0, Math.min(num(S.kids), 15)).map(a => a === '' || a === undefined ? '?' : a).join(', ') + ' ' + tr(['лет','жас']) + ')' : '') + '; ' + tr(['иждивенцы','асыраудағылар']) + ': ' + (num(S.dep) || 0) + (S.asp ? '; АСП 6 мес.' : ''));
+  if (f.alimony) out.push('- ' + tr(['Алименты','Алимент']) + ': ' + fmt(f.alimony));
+  if (f.incRows.length) out.push('- ' + tr(['Другие доходы','Басқа табыс']) + ': ' + f.incRows.map(x => fmt(num(x.sum)) + (x.text ? ' (' + x.text + ')' : '')).join('; '));
+  if (f.costRows.length) out.push('- ' + tr(['Расходы','Шығын']) + ': ' + f.costRows.map(x => fmt(x.sum) + ' ' + lbl(PER, x.per) + (x.text ? ' (' + x.text + ')' : '')).join('; ') + ' = ' + fmt(f.costsM) + ' ' + tr(UI.perMonth));
+  out.push('- ' + tr(['Общий долг','Жалпы қарыз']) + ': ' + (f.total ? fmt(f.total) : '—') + (S.gkb ? ' (ГКБ ✓)' : '') + '; ' + tr(['платежи в месяц','айлық төлем']) + ': ' + fmt(f.totalPay));
+  S.loans.forEach((l, i) => { if (l.cr) out.push('  №' + (i + 1) + ' ' + credName(l) + ', ' + lbl(KIND, l.kind) + ', ' + tr(['платёж','төлем']) + ' ' + fmt(num(l.pay)) + ', ' + tr(['просрочка','мерзімі өткен']) + ' ' + num(l.od) + ' ' + tr(['дн.','күн']) + (num(l.debt) ? ', ' + tr(['остаток','қалдық']) + ' ' + fmt(num(l.debt)) : '') + ', ' + tr(['отсрочка','отсрочка']) + ': ' + lbl(DEF, l.def)); });
+  out.push('- ' + tr(['Для чего брали','Не үшін алды']) + ': ' + (S.purpose || '—'));
+  out.push('- ' + tr(['Причина неуплаты','Төлемеу себебі']) + ': ' + (S.reason === 'otherR' ? (S.reasonText || '—') : radio('reason')) + (S.loans.some(isMfo) ? '; ' + tr(['справка','анықтама']) + ': ' + yn(S.proof) : ''));
+  if (f.anyOverdue) out.push('- ' + tr(['Последний платёж','Соңғы төлем']) + ': ' + (S.lastPay ? fmtD(S.lastPay) : '—') + (S.egov ? ' (eGov ✓)' : ''));
+  out.push('- ' + tr(['Реестр','Тізілім']) + ': ' + radio('reg') + (S.reg === 'arrest' ? ', ' + radio('arrType') + ', ' + fmtD(S.arrDate) + ', ' + tr(['забрали имущество','мүлік алынды']) + ': ' + yn(S.arrTaken) + (num(S.withhold) ? ', ' + tr(['удержание','ұстау']) + ' ' + num(S.withhold) + '%' : '') : ''));
+  if (docsVisible()) out.push('- ' + tr(['Документы суда/нотариуса','Сот/нотариус құжаты']) + ': ' + radio('docs') + (S.docDate ? ' (' + fmtD(S.docDate) + ')' : ''));
+  const ps = propStats().list.map(p => (p.kind === 'otherP' ? (p.txt || lbl(PKIND, p.kind)) : lbl(PKIND, p.kind)) + ' (' + lbl(POWN, p.own) + (p.pledged ? ', ' + tr(['в залоге','кепілде']) : '') + (p.only ? ', ' + tr(['единственное','жалғыз']) : '') + ')');
+  out.push('- ' + tr(['Имущество','Мүлік']) + ': ' + (S.hasProp === 'no' ? tr(UI.no) : ps.join('; ') || '—'));
+  out.push('- ' + tr(['ИП/ТОО','ЖК/ЖШС']) + ': ' + radio('biz') + '; ' + tr(['банкротство за 7 лет','7 жылдағы банкроттық']) + ': ' + yn(S.prior) + '; ' + tr(['сделки за 3 года','3 жылдағы мәміле']) + ': ' + yn(S.deals) + (S.dealsText ? ' (' + S.dealsText + ')' : ''));
+  out.push('');
+  out.push(tr(['Бюджет в месяц','Айлық бюджет']) + ': ' + tr(['доход','табыс']) + ' ' + fmt(f.famInc) + ' − ' + tr(['расходы','шығын']) + ' ' + fmt(f.expenses) + ' − ' + tr(['минимум','минимум']) + ' ' + fmt(f.pmFam) + ' − ' + tr(['кредиты','несие']) + ' ' + fmt(f.totalPay) + ' = ' + fmt(f.before));
+  out.push('');
+  out.push(tr(UI.sumSvc) + ':');
+  [1,2,3,4,5,6].forEach(k => {
+    const r = R[k];
+    let line = ICON[r.st] + ' ' + tr(SV[k]) + ': ' + tr(UI[STL[r.st]]);
+    if (r.after) line += ' | ' + tr(['платёж','төлем']) + ' ' + rng(r.after.lo, r.after.hi) + ', ' + tr(['остаток','қалдық']) + ' ' + rng(leftAfter(f, r.after.hi), leftAfter(f, r.after.lo));
+    if (r.priceSum) line += ' | ' + tr(['цена','баға']) + ' ' + fmt(r.priceSum) + (r.priceUnknown ? ' + ?' : '');
+    out.push(line);
+    r.why.forEach(x => out.push('   ' + x));
+    r.price.forEach(x => out.push('   💰 ' + x));
+    r.paid.forEach(x => out.push('   💸 ' + x));
+    r.lawyer.forEach(x => out.push('   👨‍⚖️ ' + x));
+  });
+  const mg = mergeCheck(f, R);
+  if (mg) { out.push(''); out.push(tr(UI.mergeH).replace(/^\S+\s/, '') + ':'); mg.lines.forEach(x => out.push('   ' + x)); }
+  out.push('');
+  out.push(tr(UI.notesL) + ': ' + (S.notes || '—'));
+  if (c) {
+    if (c.notes.length) { out.push(''); out.push(tr(UI.notesH) + ':'); c.notes.slice().reverse().forEach(n => out.push('- ' + fmtDT(n.t) + ': ' + n.text)); }
+    if (c.tasks.length) { out.push(''); out.push(tr(UI.tasksH) + ':'); c.tasks.slice().sort((a, b) => a.at < b.at ? -1 : 1).forEach(t => out.push((t.done ? '✓ ' : '○ ') + fmtDT(t.at) + (t.text ? ': ' + t.text : ''))); }
+  }
+  return out.join('\n');
+}
+
+// ================= CRM storage =================
+function loadDB(){
+  try { const d = JSON.parse(store.get(DBKEY) || 'null'); if (d && Array.isArray(d.clients)) { d.clients.forEach(c => { c.notes = c.notes || []; c.tasks = c.tasks || []; }); return d; } } catch (e) {}
+  return {v: 1, seq: 0, clients: []};
+}
+let DB = loadDB();
+function saveDB(){
+  if (!store.set(DBKEY, JSON.stringify(DB))) toast(tr(['Не удалось сохранить: память браузера заполнена. Сделай резервную копию.','Сақталмады: браузер жады толды. Сақтық көшірме жаса.']), 'rem');
+  updateBadge();
+}
+const findClient = id => DB.clients.find(c => c.id === id);
+function makeCode(d, preview){
+  const nm = (S.name || '').trim().split(/\s+/)[0] || (preview ? tr(['Имя','Есім']) : 'Клиент');
+  const p4 = S.phone && S.phone.length >= 4 ? S.phone.slice(-4) : 'XXXX';
+  return String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + nm + '-' + p4;
+}
+function saveClient(){
+  if (S.phone.length !== 10 || !S.name.trim()) {
+    toast(tr(UI.needPhoneName), 'rem');
+    const el = document.querySelector(S.phone.length !== 10 ? '[data-q=phone]' : '[data-q=name]');
+    if (el) el.scrollIntoView({behavior: 'smooth', block: 'center'});
+    return false;
+  }
+  DB = loadDB();
+  let c = S._id && findClient(S._id);
+  const now = new Date();
+  if (!c) {
+    let code = makeCode(now), n = 2;
+    while (DB.clients.some(x => x.code === code)) code = makeCode(now) + '-' + n++;
+    DB.seq = (DB.seq || 0) + 1;
+    c = {id: uid(), no: DB.seq, code, created: now.toISOString(), notes: [], tasks: []};
+    DB.clients.push(c);
+    S._id = c.id;
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+  }
+  c.updated = now.toISOString(); c.stage = S.stage || 'contact'; c.phone = S.phone; c.name = S.name.trim();
+  let added = null;
+  if (S.nextAt) { added = {id: uid(), at: S.nextAt, text: S.nextText || '', done: false, fired: false}; c.tasks.push(added); S.nextAt = ''; S.nextText = ''; }
+  const d = clone(S); ['_id','nextAt','nextText','quick'].forEach(k => delete d[k]);
+  c.data = d;
+  saveDB(); dirty = false; save(); renderForm();
+  toast(fill(tr(UI.saved), {c: c.code}) + (added ? '\n' + fill(tr(UI.taskAdded), {d: fmtDT(added.at)}) : ''));
+  if (added) askNotify();
+  return true;
+}
+function openClient(c){
+  S = normalize(clone(c.data || {}));
+  S._id = c.id; S.stage = c.stage || 'contact'; S.phone = c.phone || S.phone; S.name = S.name || c.name || '';
+  dirty = false; save(); closeOvl('crmBox'); renderForm(); window.scrollTo(0, 0);
+}
+window.addEventListener('storage', e => { if (e.key === DBKEY) { DB = loadDB(); updateBadge(); if (!$('#crmBox').classList.contains('hidden')) renderCrm(); } });
+
+// ================= toasts, reminders =================
+function toast(msg, kind, acts){
+  const t = document.createElement('div');
+  t.className = 'toast' + (kind === 'rem' ? ' rem' : '');
+  t.innerHTML = '<div>' + esc(msg).replace(/\n/g, '<br>') + '</div>';
+  if (acts) {
+    const box = document.createElement('div'); box.className = 'acts';
+    acts.forEach(([label, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = () => { fn(); t.remove(); }; box.appendChild(b); });
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.onclick = () => t.remove(); box.appendChild(x);
+    t.appendChild(box);
+  } else setTimeout(() => t.remove(), kind === 'rem' ? 6000 : 3500);
+  $('#toasts').appendChild(t);
+  return t;
+}
+function askNotify(){ try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {} }
+function beep(){
+  try {
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    const ctx = beep.ctx || (beep.ctx = new A()); if (ctx.resume) ctx.resume();
+    [0, 0.35, 0.7].forEach(t0 => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; g.gain.value = 0.2; o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + t0); o.stop(ctx.currentTime + t0 + 0.2); });
+  } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) {}
+}
+function sysNotify(title, body, tag){
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const opt = {body, tag, icon: 'icon-192.png'};
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(reg => { if (reg) reg.showNotification(title, opt); else new Notification(title, opt); }).catch(() => {});
+    else new Notification(title, opt);
+  } catch (e) {}
+}
+function taskList(){ const a = []; DB.clients.forEach(c => (c.tasks || []).forEach(t => a.push({c, t}))); return a.sort((x, y) => x.t.at < y.t.at ? -1 : 1); }
+function checkReminders(){
+  DB = loadDB();
+  const now = Date.now(); let ch = false;
+  taskList().forEach(({c, t}) => {
+    if (t.done || t.fired) return;
+    const at = new Date(t.at).getTime();
+    if (isNaN(at) || at > now) return;
+    t.fired = true; ch = true;
+    const title = fill(tr(UI.remT), {c: c.code});
+    beep(); sysNotify(title, (t.text || '') + ' · ' + fmtPhone(c.phone), t.id);
+    toast(title + '\n' + fmtPhone(c.phone) + (t.text ? '\n' + t.text : ''), 'rem', [
+      [tr(UI.remOpen), () => { openCrm('card', c.id); }],
+      [tr(UI.remDone), () => { DB = loadDB(); const x = findClient(c.id); const tk = x && x.tasks.find(y => y.id === t.id); if (tk) { tk.done = true; saveDB(); refreshCrm(); } }],
+      [tr(UI.remSnooze), () => { DB = loadDB(); const x = findClient(c.id); const tk = x && x.tasks.find(y => y.id === t.id); if (tk) { tk.at = isoLocal(new Date(Date.now() + 15 * 60000)); tk.fired = false; saveDB(); refreshCrm(); } }],
+    ]);
+  });
+  if (ch) saveDB(); else updateBadge();
+}
+function updateBadge(){
+  const b = $('#calBadge'); if (!b) return;
+  const end = new Date(); end.setHours(23, 59, 59, 999);
+  const n = taskList().filter(({t}) => !t.done && new Date(t.at) <= end).length;
+  b.textContent = n ? String(n) : '';
+}
+
+// ================= overlays: clients and calendar =================
+const CRM = {tab: 'list', id: '', q: '', stage: '', month: null, day: ''};
+function openOvl(id){ $('#' + id).classList.remove('hidden'); }
+function closeOvl(id){ $('#' + id).classList.add('hidden'); }
+function openCrm(tab, id){ DB = loadDB(); CRM.tab = tab; if (id) CRM.id = id; renderCrm(); openOvl('crmBox'); }
+function refreshCrm(){ if (!$('#crmBox').classList.contains('hidden')) renderCrm(); updateBadge(); }
+const nextTask = c => (c.tasks || []).filter(t => !t.done).sort((a, b) => a.at < b.at ? -1 : 1)[0];
+function taskRow(c, t){
+  const late = !t.done && new Date(t.at) < new Date();
+  return '<div class="task' + (t.done ? ' done' : '') + '"><button type="button" data-tdone="' + c.id + '|' + t.id + '" title="' + esc(tr(UI.remDone)) + '">' + (t.done ? '↺' : '✓') + '</button>' +
+    '<div class="tx"><span class="' + (late ? 'late' : '') + '">' + esc(fmtDT(t.at)) + '</span> · <b>' + esc(c.code) + '</b>' + (t.text ? ' · ' + esc(t.text) : '') + '<small>' + esc(fmtPhone(c.phone)) + ' · ' + esc(lbl(STAGES, c.stage)) + '</small></div>' +
+    '<button type="button" data-topen="' + c.id + '">→</button></div>';
+}
+function renderCrm(){
+  $('#crmTitle').textContent = CRM.tab === 'cal' ? tr(UI.calT) : tr(UI.clientsT);
+  $('#crmTabs').innerHTML = '<button type="button" data-ctab="list" class="' + (CRM.tab !== 'cal' ? 'on' : '') + '">' + esc(tr(UI.clients)) + '</button><button type="button" data-ctab="cal" class="' + (CRM.tab === 'cal' ? 'on' : '') + '">' + esc(tr(UI.cal)) + '</button>';
+  const body = $('#crmBody');
+  if (CRM.tab === 'card') { const c = findClient(CRM.id); if (c) { body.innerHTML = cardHtml(c); return; } CRM.tab = 'list'; }
+  if (CRM.tab === 'cal') { body.innerHTML = calHtml(); return; }
+  body.innerHTML = '<div class="tools"><input type="search" id="crmQ" placeholder="' + esc(tr(UI.search)) + '" value="' + esc(CRM.q) + '">' +
+    '<select id="crmStage"><option value="">' + esc(tr(UI.allStages)) + '</option>' + optsOf(STAGES, CRM.stage) + '</select>' +
+    '<button type="button" id="expBtn">' + esc(tr(UI.exportB)) + '</button><button type="button" id="impBtn">' + esc(tr(UI.importB)) + '</button></div>' +
+    '<div class="hint">' + esc(tr(UI.dataWarn)) + '</div><div id="crmTable"></div>';
+  renderCrmTable();
+}
+function renderCrmTable(){
+  const q = normCity(CRM.q).replace(/\s/g, ''), qd = CRM.q.replace(/\D/g, '');
+  const list = DB.clients.filter(c => (!CRM.stage || c.stage === CRM.stage) &&
+    (!CRM.q || normCity(c.code + c.name).includes(q) || (qd && c.phone.includes(qd)))).sort((a, b) => (b.no || 0) - (a.no || 0));
+  const box = $('#crmTable'); if (!box) return;
+  if (!DB.clients.length) { box.innerHTML = '<p>' + esc(tr(UI.noClients)) + '</p>'; return; }
+  box.innerHTML = '<table class="cl"><tr><th>' + esc(tr(UI.thN)) + '</th><th>' + esc(tr(UI.thCode)) + '</th><th>' + esc(tr(UI.thPhone)) + '</th><th>' + esc(tr(UI.thStage)) + '</th><th>' + esc(tr(UI.thNext)) + '</th></tr>' +
+    list.map(c => { const t = nextTask(c); const late = t && new Date(t.at) < new Date();
+      return '<tr class="rw" data-open="' + c.id + '"><td>' + (c.no || '') + '</td><td class="mono">' + esc(c.code) + '</td><td class="mono">' + esc(fmtPhone(c.phone)) + '</td><td>' + esc(lbl(STAGES, c.stage)) + '</td><td' + (late ? ' class="late"' : '') + '>' + (t ? esc(fmtDT(t.at)) + (t.text ? '<br><span class="hint">' + esc(t.text) + '</span>' : '') : '—') + '</td></tr>'; }).join('') + '</table>';
+}
+function cardHtml(c){
+  const info = withS(c.data || {}, () => { S._id = c.id; S.stage = c.stage; S.phone = c.phone; return myText(c); });
+  const notes = c.notes.length ? c.notes.slice().reverse().map(n => '<div class="note">' + esc(n.text) + '<small>' + esc(fmtDT(n.t)) + '</small></div>').join('') : '<p class="hint">' + esc(tr(UI.noNotes)) + '</p>';
+  const tasks = c.tasks.length ? c.tasks.slice().sort((a, b) => a.at < b.at ? -1 : 1).map(t => taskRow(c, t)).join('') : '<p class="hint">' + esc(tr(UI.noTasks)) + '</p>';
+  const def = isoLocal(new Date(Date.now() + 60 * 60000));
+  return '<div class="cardh"><button type="button" data-ctab="list">' + esc(tr(UI.backH)) + '</button><span class="code">' + esc(c.code) + '</span>' +
+    '<select id="cStage" style="width:auto">' + optsOf(STAGES, c.stage) + '</select></div>' +
+    '<div class="hint">' + esc(fmtPhone(c.phone)) + ' · ' + esc(tr(UI.created)) + ' ' + esc(fmtDT(c.created)) + ' · ' + esc(tr(UI.updated)) + ' ' + esc(fmtDT(c.updated)) + '</div>' +
+    '<div class="tools"><button type="button" class="pri" id="cOpen">' + esc(tr(UI.openForm)) + '</button><button type="button" id="cCopy">' + esc(tr(UI.copyMe)) + '</button><button type="button" id="cDel">' + esc(tr(UI.delC)) + '</button></div>' +
+    '<div class="cols"><div class="panel"><h3>' + esc(tr(UI.notesH)) + '</h3><div class="addrow"><textarea id="cNote" rows="2" placeholder="' + esc(tr(UI.notePh)) + '"></textarea><button type="button" id="cNoteAdd">' + esc(tr(UI.noteAdd)) + '</button></div>' + notes + '</div>' +
+    '<div class="panel"><h3>' + esc(tr(UI.tasksH)) + '</h3><div class="addrow t3"><input type="datetime-local" id="cTaskAt" value="' + def + '"><input type="text" id="cTaskText" placeholder="' + esc(tr(UI.taskPh)) + '"><button type="button" id="cTaskAdd">' + esc(tr(UI.taskAdd)) + '</button></div>' + tasks + '</div></div>' +
+    '<div class="panel" style="margin-top:12px"><h3>' + esc(tr(UI.infoH)) + '</h3><pre class="txt">' + esc(info) + '</pre></div>';
+}
+function calHtml(){
+  const now = new Date();
+  if (!CRM.month) CRM.month = new Date(now.getFullYear(), now.getMonth(), 1);
+  if (!CRM.day) CRM.day = isoDay(now);
+  const all = taskList();
+  const todayIso = isoDay(now);
+  const open = all.filter(x => !x.t.done);
+  const late = open.filter(x => new Date(x.t.at) < now && x.t.at.slice(0, 10) < todayIso);
+  const today = all.filter(x => x.t.at.slice(0, 10) === todayIso);
+  const m = CRM.month, y = m.getFullYear(), mo = m.getMonth();
+  const first = new Date(y, mo, 1), start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
+  const MN = L === 'ru' ? ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'] : ['Қаңтар','Ақпан','Наурыз','Сәуір','Мамыр','Маусым','Шілде','Тамыз','Қыркүйек','Қазан','Қараша','Желтоқсан'];
+  const DW = L === 'ru' ? ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'] : ['Дс','Сс','Ср','Бс','Жм','Сб','Жс'];
+  let g = DW.map(d => '<div class="dw">' + d + '</div>').join('');
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    const di = isoDay(d);
+    const items = open.filter(x => x.t.at.slice(0, 10) === di);
+    const isLate = items.some(x => new Date(x.t.at) < now);
+    g += '<div class="d' + (d.getMonth() !== mo ? ' oth' : '') + (di === todayIso ? ' today' : '') + (di === CRM.day ? ' sel' : '') + '" data-day="' + di + '">' + d.getDate() +
+      (items.length ? '<span class="n' + (isLate ? ' late' : '') + '">' + items.length + '</span>' : '') + '</div>';
+    if (i === 34 && d.getMonth() !== mo) break;
+  }
+  const dayItems = all.filter(x => x.t.at.slice(0, 10) === CRM.day);
+  const list = a => a.length ? a.map(x => taskRow(x.c, x.t)).join('') : '<p class="hint">' + esc(tr(UI.none)) + '</p>';
+  return (late.length ? '<div class="panel" style="margin-bottom:10px"><h3 class="late">' + esc(tr(UI.overdue)) + ' (' + late.length + ')</h3>' + list(late) + '</div>' : '') +
+    '<div class="panel" style="margin-bottom:10px"><h3>' + esc(tr(UI.today)) + ' (' + today.filter(x => !x.t.done).length + ')</h3>' + list(today) + '</div>' +
+    '<div class="calnav"><button type="button" data-mon="-1">←</button><b>' + MN[mo] + ' ' + y + '</b><button type="button" data-mon="1">→</button></div>' +
+    '<div class="cal">' + g + '</div>' +
+    '<div class="panel"><h3>' + esc(fill(tr(UI.dayH), {d: fmtD(CRM.day)})) + '</h3>' + list(dayItems) + '</div>';
+}
+let armDel = null, armOpen = null;
+$('#crmBox').addEventListener('click', e => {
+  const t = e.target;
+  if (t.id === 'crmBox') { closeOvl('crmBox'); return; }
+  const tab = t.closest('[data-ctab]'); if (tab) { CRM.tab = tab.dataset.ctab; renderCrm(); return; }
+  const row = t.closest('[data-open]'); if (row) { CRM.tab = 'card'; CRM.id = row.dataset.open; renderCrm(); return; }
+  const to = t.closest('[data-topen]'); if (to) { CRM.tab = 'card'; CRM.id = to.dataset.topen; renderCrm(); return; }
+  const td = t.closest('[data-tdone]');
+  if (td) { DB = loadDB(); const [cid, tid] = td.dataset.tdone.split('|'); const c = findClient(cid); const tk = c && c.tasks.find(x => x.id === tid); if (tk) { tk.done = !tk.done; if (!tk.done) tk.fired = false; saveDB(); renderCrm(); } return; }
+  const dd = t.closest('[data-day]'); if (dd) { CRM.day = dd.dataset.day; renderCrm(); return; }
+  const mn = t.closest('[data-mon]'); if (mn) { CRM.month = new Date(CRM.month.getFullYear(), CRM.month.getMonth() + +mn.dataset.mon, 1); renderCrm(); return; }
+  if (t.id === 'expBtn') { exportDB(); return; }
+  if (t.id === 'impBtn') { $('#importFile').click(); return; }
+  const c = findClient(CRM.id);
+  if (!c) return;
+  if (t.id === 'cOpen') {
+    if (dirty && S._id !== c.id && !t.classList.contains('armed')) { t.classList.add('armed'); t.textContent = tr(UI.openArm); clearTimeout(armOpen); armOpen = setTimeout(() => { t.classList.remove('armed'); t.textContent = tr(UI.openForm); }, 4000); return; }
+    openClient(c); return;
+  }
+  if (t.id === 'cCopy') { const txt = withS(c.data || {}, () => { S._id = c.id; S.stage = c.stage; S.phone = c.phone; return myText(c); }); copyText(txt, t, tr(UI.copyMe)); return; }
+  if (t.id === 'cDel') {
+    if (!t.classList.contains('armed')) { t.classList.add('armed'); t.textContent = tr(UI.delArm); clearTimeout(armDel); armDel = setTimeout(() => { t.classList.remove('armed'); t.textContent = tr(UI.delC); }, 4000); return; }
+    DB = loadDB(); DB.clients = DB.clients.filter(x => x.id !== c.id); saveDB();
+    if (S._id === c.id) { S._id = ''; dirty = true; save(); renderForm(); }
+    CRM.tab = 'list'; renderCrm(); toast(tr(UI.deleted)); return;
+  }
+  if (t.id === 'cNoteAdd') { const v = $('#cNote').value.trim(); if (!v) return; DB = loadDB(); const x = findClient(c.id); x.notes.push({t: new Date().toISOString(), text: v}); x.updated = new Date().toISOString(); saveDB(); renderCrm(); return; }
+  if (t.id === 'cTaskAdd') { const at = $('#cTaskAt').value; if (!at) return; DB = loadDB(); const x = findClient(c.id); x.tasks.push({id: uid(), at, text: $('#cTaskText').value.trim(), done: false, fired: false}); saveDB(); renderCrm(); toast(fill(tr(UI.taskAdded), {d: fmtDT(at)})); askNotify(); return; }
+});
+$('#crmBox').addEventListener('input', e => {
+  if (e.target.id === 'crmQ') { CRM.q = e.target.value; renderCrmTable(); }
+});
+$('#crmBox').addEventListener('change', e => {
+  if (e.target.id === 'crmStage') { CRM.stage = e.target.value; renderCrmTable(); }
+  if (e.target.id === 'cStage') {
+    DB = loadDB(); const c = findClient(CRM.id); if (!c) return;
+    c.stage = e.target.value; c.updated = new Date().toISOString(); saveDB();
+    if (S._id === c.id) { S.stage = c.stage; save(); const s = $('select[data-k=stage]'); if (s) s.value = c.stage; }
+    renderCrm();
+  }
+});
+
+// ================= backup =================
+function exportDB(){
+  DB = loadDB();
+  const blob = new Blob([JSON.stringify({app: 'adal-crm', v: 1, exported: new Date().toISOString(), seq: DB.seq, clients: DB.clients}, null, 1)], {type: 'application/json'});
+  const a = document.createElement('a');
+  const d = new Date();
+  a.href = URL.createObjectURL(blob);
+  a.download = 'adal-klienty-' + String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+$('#importFile').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0]; if (!file) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if (!d || !Array.isArray(d.clients)) throw new Error('bad');
+      DB = loadDB(); let a = 0, b = 0;
+      d.clients.forEach(c => {
+        if (!c || !c.id || !c.code) return;
+        const cur = findClient(c.id);
+        if (!cur) { DB.clients.push(c); a++; }
+        else if ((c.updated || '') > (cur.updated || '')) { Object.assign(cur, c); b++; }
+      });
+      DB.seq = Math.max(DB.seq || 0, d.seq || 0, ...DB.clients.map(c => c.no || 0));
+      saveDB(); renderCrm(); toast(fill(tr(UI.imported), {a, b}));
+    } catch (err) { toast(tr(UI.importErr), 'rem'); }
+    e.target.value = '';
+  };
+  rd.readAsText(file);
+});
+
 // ================= buttons =================
-$('#lang-ru').onclick = () => { L = 'ru'; store.set(LKEY, L); renderForm(); };
-$('#lang-kk').onclick = () => { L = 'kk'; store.set(LKEY, L); renderForm(); };
+async function copyText(txt, btn, label){
+  const ta = $('#summary');
+  ta.value = txt; ta.classList.remove('hidden');
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
+  if (!ok) { ta.select(); try { document.execCommand('copy'); } catch (e2) {} }
+  if (btn) { btn.textContent = tr(UI.copied); setTimeout(() => { btn.textContent = label; }, 1500); }
+}
+$('#lang-ru').onclick = () => { L = 'ru'; SET.lang = L; saveSet(); renderForm(); refreshCrm(); };
+$('#lang-kk').onclick = () => { L = 'kk'; SET.lang = L; saveSet(); renderForm(); refreshCrm(); };
+$('#themeBtn').onclick = () => { SET.theme = SET.theme === 'dark' ? 'light' : 'dark'; saveSet(); renderHeader(); };
+$('#yearBtn').onclick = () => { applyYear(YEAR === 2026 ? 2027 : 2026); SET.year = YEAR; saveSet(); renderForm(); };
+$('#saveBtn').onclick = () => saveClient();
+$('#clientsBtn').onclick = () => openCrm('list');
+$('#calBtn').onclick = () => openCrm('cal');
+$('#progress').onclick = () => { const k = $('#progress').dataset.first; const el = k && document.querySelector('[data-q="' + k + '"]'); if (el) el.scrollIntoView({behavior: 'smooth', block: 'center'}); };
 let armT = null;
 $('#reset').onclick = () => {
   const b = $('#reset');
-  if (!b.classList.contains('armed')) {
+  if (dirty && !b.classList.contains('armed')) {
     b.classList.add('armed'); b.textContent = tr(UI.resetArm);
     armT = setTimeout(() => { b.classList.remove('armed'); b.textContent = tr(UI.reset); }, 4000);
     return;
   }
   clearTimeout(armT); b.classList.remove('armed');
-  S = EMPTY(); save(); $('#summary').classList.add('hidden');
+  S = EMPTY(); dirty = false; save(); $('#summary').classList.add('hidden');
   renderForm(); window.scrollTo(0, 0);
 };
-$('#copy').onclick = async () => {
-  const txt = summary(), ta = $('#summary');
-  ta.value = txt; ta.classList.remove('hidden');
-  try { await navigator.clipboard.writeText(txt); } catch (e) { ta.select(); try { document.execCommand('copy'); } catch (e2) {} }
-  const b = $('#copy'); b.textContent = tr(UI.copied);
-  setTimeout(() => { b.textContent = tr(UI.copy); }, 1500);
-};
+$('#copy').onclick = () => copyText(lawyerText(), $('#copy'), tr(UI.copy));
+$('#copyMe').onclick = () => copyText(myText(S._id && findClient(S._id)), $('#copyMe'), tr(UI.copyMe));
+$('#lawSvc').onchange = e => { S.lawSvc = e.target.value; save(); };
 $('#jump').onclick = () => $('aside').scrollIntoView({behavior: 'smooth'});
-$('#scriptBtn').onclick = () => $('#scriptBox').classList.remove('hidden');
-$('#scriptClose').onclick = () => $('#scriptBox').classList.add('hidden');
-$('#scriptBox').onclick = e => { if (e.target.id === 'scriptBox') $('#scriptBox').classList.add('hidden'); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#scriptBox').classList.add('hidden'); });
+$('#scriptBtn').onclick = () => openOvl('scriptBox');
+$$('[data-close]').forEach(b => b.onclick = () => closeOvl(b.dataset.close));
+$('#scriptBox').onclick = e => { if (e.target.id === 'scriptBox') closeOvl('scriptBox'); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeOvl('scriptBox'); closeOvl('crmBox'); } });
+document.addEventListener('click', e => {
+  if (e.target.id !== 'quickAdd') return;
+  const inp = $('#quickNote'), v = inp.value.trim();
+  if (!v || !S._id) return;
+  DB = loadDB(); const c = findClient(S._id); if (!c) return;
+  c.notes.push({t: new Date().toISOString(), text: v}); c.updated = new Date().toISOString(); saveDB();
+  inp.value = ''; toast(tr(['Заметка добавлена в карточку','Жазба картаға қосылды']));
+});
 
 renderForm();
+checkReminders();
+setInterval(checkReminders, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
 // offline cache when served as a website (ignored inside sandboxed viewers)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}

@@ -1,5 +1,5 @@
 // Offline cache for the cheat sheet. Bump VERSION after every change of index.html.
-const VERSION = 'adal-v4';
+const VERSION = 'adal-v5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
