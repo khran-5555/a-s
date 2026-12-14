@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<title>ADAL QYZMET: шпаргалка звонка</title>
+<title>ADAL QYZMET</title>
 <meta name="claude:search" content="Шпаргалка менеджера и мини-CRM: вопросы звонка по порядку, подсказки, подбор услуги с ценой и расчётом до и после, список клиентов с этапами и заметками, календарь перезвонов с напоминаниями, текст для юриста на казахском. Светлая и тёмная тема, 2026 и 2027 год.">
 <style>
 :root{--bg:#f4f2ee;--card:#fff;--ink:#17202a;--mute:#5d6875;--line:#d8d3ca;--accent:#0f5f5c;--ok:#1d6b34;--okbg:#e3f3e6;--warn:#8a5a00;--warnbg:#fff2d1;--no:#a3231b;--nobg:#fde5e2;--wait:#37475a;--waitbg:#e6ebf2;--diag:#5b2a86;--diagbg:#efe5f8;--req:#d0342c;--fil:#2e8b47;--optc:#d9a400;color-scheme:light}
@@ -163,25 +163,68 @@ pre.txt{white-space:pre-wrap;font:13px/1.45 ui-monospace,Consolas,monospace;marg
 .actions select{width:100%;min-width:0;max-width:100%;flex:1 1 200px}
 #cStage{max-width:100%}
 .hidden{display:none!important}
+/* 3D buttons */
+.b3d{box-shadow:0 3px 0 var(--line),0 4px 8px #0002;background:linear-gradient(180deg,var(--card),var(--bg));font-weight:600;transition:transform .05s,box-shadow .05s}
+.b3d:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+button.pri.b3d{background:var(--accent);box-shadow:0 3px 0 #0a3d3b,0 4px 8px #0003}
+:root[data-theme=dark] button.pri.b3d{box-shadow:0 3px 0 #2f7d78,0 4px 8px #0006}
+.ico{padding:7px 10px;font-size:17px;min-width:40px;justify-content:center}
+.seg{display:inline-flex;border:1px solid var(--accent);border-radius:999px;overflow:hidden;box-shadow:0 3px 0 var(--line)}
+.seg button{border:0;border-radius:0;padding:7px 13px;font-weight:700;background:var(--card);color:var(--accent)}
+.seg button.on{background:var(--accent);color:var(--card)}
+header{position:sticky}
+.pop{position:absolute;top:100%;left:8px;right:8px;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #0004;padding:8px;z-index:30;max-height:75vh;overflow:auto}
+#tocPop a{display:block;padding:9px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600}
+#tocPop a:hover,#tocPop a:active{background:var(--waitbg)}
+#infoPop div{padding:5px 6px;font-size:14.5px}
+section,aside{scroll-margin-top:120px}
+/* own dropdowns: second tap closes */
+.dd{position:relative;width:100%}
+.dd-btn{width:100%;justify-content:space-between;background:var(--bg);font-weight:400;text-align:left;padding:8px 10px}
+.dd-btn::after{content:"▾";margin-left:8px;color:var(--mute)}
+.dd.open .dd-btn::after{content:"▴"}
+.dd-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-list{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:25;background:var(--card);border:1px solid var(--accent);border-radius:10px;box-shadow:0 8px 24px #0004;max-height:300px;overflow:auto;min-width:180px}
+.dd-list div{padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--line)}
+.dd-list div:last-child{border-bottom:0}
+.dd-list div.sel{background:var(--waitbg);font-weight:700}
+.dd-list div:hover{background:var(--waitbg)}
+select.ddx{display:none!important}
+/* phone, vahta row, next call */
+.vrow{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.vrow label{font-size:13.5px;color:var(--mute);display:block}
+.vrow .vn{width:110px}
+.vrow .seg{box-shadow:none}
+.vrow .calc{font-weight:700;color:var(--accent);padding:8px 4px}
+.dt{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.dt input[type=date]{width:auto;min-width:0;flex:1 1 130px}
+.dt .dd{width:72px;flex:none}
+.dt.dflt input,.dt.dflt .dd-btn{opacity:.45}
+.dt .x{padding:6px 10px}
+.acNote{font-size:12px;color:var(--mute)}
+
 </style>
 </head>
 <body>
 <header>
-  <h1 id="title"></h1>
+  <h1 id="title">ADAL QYZMET</h1>
   <div class="grp">
-    <a id="regBtn" class="btn" href="https://aisoip.adilet.gov.kz/debtors" target="_blank" rel="noopener"></a>
-    <button id="lang-ru" type="button">RU</button>
-    <button id="lang-kk" type="button">KZ</button>
-    <button id="themeBtn" type="button"></button>
-    <button id="yearBtn" type="button"></button>
+    <button id="tocBtn" type="button" class="ico b3d" title="">☰</button>
+    <button id="infoBtn" type="button" class="ico b3d" title="">ℹ️</button>
+    <a id="regBtn" class="btn b3d" href="https://aisoip.adilet.gov.kz/debtors" target="_blank" rel="noopener"></a>
+    <span class="seg" id="langSeg"><button id="lang-ru" type="button">RU</button><button id="lang-kk" type="button">KZ</button></span>
+    <button id="themeBtn" type="button" class="ico b3d"></button>
+    <button id="yearBtn" type="button" class="b3d"></button>
   </div>
   <div class="grp">
-    <button id="saveBtn" type="button" class="pri"></button>
-    <button id="clientsBtn" type="button"></button>
-    <button id="calBtn" type="button"></button>
-    <button id="reset" type="button"></button>
+    <button id="saveBtn" type="button" class="pri b3d"></button>
+    <button id="clientsBtn" type="button" class="b3d"></button>
+    <button id="calBtn" type="button" class="b3d"></button>
+    <button id="reset" type="button" class="b3d"></button>
     <span id="progress"></span>
   </div>
+  <div id="tocPop" class="pop hidden"></div>
+  <div id="infoPop" class="pop hidden"></div>
 </header>
 <main>
   <div id="form"></div>
@@ -208,7 +251,7 @@ pre.txt{white-space:pre-wrap;font:13px/1.45 ui-monospace,Consolas,monospace;marg
   <div class="body" id="crmBody"></div>
 </div></div>
 <div id="toasts"></div>
-<input type="file" id="importFile" accept="application/json,.json" class="hidden">
+<input type="file" id="importFile" accept=".html,.htm,.json,text/html,application/json" class="hidden">
 
 <script>
 'use strict';
@@ -247,6 +290,7 @@ const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (_, k) => v && v[k] !== u
 const num = v => parseInt(String(v || '').replace(/\D/g, ''), 10) || 0;
 const fmt = n => (n < 0 ? '−' : '') + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const fmtP = n => fmt(n).replace('−', '-');   // plain minus for copied texts
+const fmtDot = n => (n < 0 ? '-' : '') + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');   // 403.370 (lawyer text)
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rng = (a, b) => Math.round(a) === Math.round(b) ? fmt(a) : fmt(a) + (a < 0 || b < 0 ? ' … ' : '–') + fmt(b);
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -294,18 +338,18 @@ const fmtD = iso => { if (!iso) return ''; const p = String(iso).slice(0, 10).sp
 
 // ================= dictionaries =================
 const UI = {
-  title:['ADAL QYZMET: шпаргалка и клиенты','ADAL QYZMET: парақша және клиенттер'],
+  title:['ADAL QYZMET','ADAL QYZMET'],
   reset:['Новый клиент','Жаңа клиент'], resetArm:['Не сохранено! Нажми ещё раз','Сақталмаған! Тағы басыңыз'],
-  save:['💾 Сохранить','💾 Сақтау'], clients:['👥 Клиенты','👥 Клиенттер'], cal:['📅 Календарь','📅 Күнтізбе'], reg:['🔍 Реестр','🔍 Тізілім'],
-  themeD:['🌙 Тёмная','🌙 Қараңғы'], themeL:['☀️ Светлая','☀️ Жарық'],
-  copy:['📋 Для юриста (KZ)','📋 Заңгерге (KZ)'], copyMe:['📋 Для меня','📋 Өзіме'], copied:['Скопировано ✓','Көшірілді ✓'],
+  save:['💾 Сохранить','💾 Сақтау'], clients:['👥 Клиенты','👥 Клиенттер'], cal:['📅 Календарь','📅 Күнтізбе'], reg:['АРЕСТ','АРЕСТ'], regT:['Реестр должников: проверка ареста по ИИН','Борышкерлер тізілімі: ЖСН бойынша тыйымды тексеру'],
+  themeD:['Тёмная тема','Қараңғы тема'], themeL:['Светлая тема','Жарық тема'], tocT:['Оглавление','Мазмұны'], infoT:['Условные обозначения','Шартты белгілер'], resH:['📋 Результат: услуги и расчёт','📋 Нәтиже: қызмет және есеп'],
+  copy:['📋 Для юриста','📋 Заңгерге'], copyMe:['📋 Для меня','📋 Өзіме'], copied:['Скопировано ✓','Көшірілді ✓'],
   lawAuto:['Услуга для юриста: главная','Заңгерге қызмет: негізгі'],
   script:['📜 Скрипт','📜 Скрипт'], scriptT:['Скрипт звонка (данные не пропадут)','Қоңырау скрипті (деректер өшпейді)'],
   yes:['Да','Иә'], no:['Нет','Жоқ'],
   addLoan:['+ добавить кредит','+ несие қосу'], addProp:['+ добавить имущество','+ мүлік қосу'], del:['убрать','алып тастау'],
   addInc:['+ добавить доход','+ табыс қосу'], addCost:['+ добавить расход','+ шығын қосу'],
   loanN:['Кредит №{n}','№{n} несие'], propN:['Имущество №{n}','№{n} мүлік'],
-  legend:['🗣 читать клиенту · 📘 правило компании · ⚖️ закон · рамка: 🟥 обязательно, не заполнено · 🟩 заполнено · 🟨 по желанию','🗣 клиентке оқу · 📘 компания ережесі · ⚖️ заң · жиек: 🟥 міндетті, толмаған · 🟩 толды · 🟨 қалауынша'],
+  legend:[['🗣 читать клиенту','📘 правило компании','⚖️ закон','🟥 рамка: обязательно, не заполнено','🟩 рамка: заполнено','🟨 рамка: по желанию','Повторное нажатие на выбранный ответ снимает выбор'],['🗣 клиентке оқу','📘 компания ережесі','⚖️ заң','🟥 жиек: міндетті, толмаған','🟩 жиек: толды','🟨 жиек: қалауынша','Таңдалған жауапты қайта бассаң, таңдау алынады']],
   progress:['Обязательные: {a}/{b}','Міндетті: {a}/{b}'],
   loadH:['📊 Бюджет семьи сейчас (в месяц)','📊 Отбасы бюджеті қазір (айына)'],
   incC:['Доход клиента','Клиент табысы'], incSp:['Доход супруга(и)','Жұбайының табысы'], incO:['Другие доходы','Басқа табыс'],
@@ -347,10 +391,10 @@ const UI = {
   taskAdded:['Напоминание добавлено: {d}','Еске салу қосылды: {d}'],
   codeNew:['Код появится после сохранения: {c}','Код сақтағаннан кейін шығады: {c}'], codeL:['Код клиента','Клиент коды'],
   clientsT:['Клиенты','Клиенттер'], calT:['Календарь звонков','Қоңырау күнтізбесі'],
-  search:['Поиск: код, имя, телефон','Іздеу: код, есім, телефон'], allStages:['Все этапы','Барлық кезең'],
+  search:['Поиск: имя, телефон, 4 цифры, город, банк, заметки…','Іздеу: есім, телефон, 4 сан, қала, банк, жазба…'], allStages:['Все этапы','Барлық кезең'],
   thN:['№','№'], thCode:['Код','Код'], thPhone:['Телефон','Телефон'], thStage:['Этап','Кезең'], thNext:['Следующий звонок','Келесі қоңырау'],
   noClients:['Клиентов пока нет. Заполни форму и нажми «Сохранить».','Клиент әзірге жоқ. Форманы толтырып, «Сақтау» бас.'],
-  exportB:['⬇️ Резервная копия','⬇️ Сақтық көшірме'], importB:['⬆️ Загрузить копию','⬆️ Көшірмені жүктеу'],
+  exportB:['⬇️ Резервная копия','⬇️ Сақтық көшірме'], importB:['⬆️ Восстановить из копии','⬆️ Көшірмеден қалпына келтіру'],
   imported:['Загружено: новых {a}, обновлено {b}','Жүктелді: жаңа {a}, жаңартылды {b}'], importErr:['Файл не подошёл','Файл келмеді'],
   backH:['← Список','← Тізім'], openForm:['Открыть в форме','Формада ашу'], openArm:['Форма не сохранена! Нажми ещё раз','Форма сақталмаған! Тағы басыңыз'],
   delC:['Удалить клиента','Клиентті жою'], delArm:['Точно удалить? Нажми ещё раз','Шынымен жоясыз ба? Тағы басыңыз'], deleted:['Клиент удалён','Клиент жойылды'],
@@ -362,7 +406,10 @@ const UI = {
   overdue:['Просрочено','Мерзімі өтті'], today:['Сегодня','Бүгін'], dayH:['Звонки на {d}','{d} қоңыраулары'], none:['Пусто','Бос'],
   remT:['⏰ Пора звонить: {c}','⏰ Қоңырау уақыты: {c}'], remOpen:['Открыть','Ашу'], remDone:['Готово','Дайын'], remSnooze:['+15 мин','+15 мин'],
   quickNote:['Заметка по этому звонку (сразу в карточку клиента)','Осы қоңырау жазбасы (бірден клиент картасына)'],
-  dataWarn:['Данные клиентов хранятся только на этом устройстве. Раз в неделю делай резервную копию.','Клиент деректері тек осы құрылғыда сақталады. Аптасына бір рет сақтық көшірме жаса.'],
+  dataWarn:['Данные клиентов хранятся только на этом устройстве. Делай резервную копию раз в неделю: в файле всегда ВСЕ клиенты, старые копии можно удалять (оставь 1–2 последние).','Клиент деректері тек осы құрылғыда сақталады. Аптасына бір рет сақтық көшірме жаса: файлда әрқашан БАРЛЫҚ клиент бар, ескі көшірмелерді өшіруге болады (соңғы 1–2-ні қалдыр).'],
+  noNext:['✕ без звонка','✕ қоңыраусыз'], nextDef:['Завтра (по умолчанию). Нажми, чтобы изменить','Ертең (әдепкі). Өзгерту үшін бас'], nextOffT:['Напоминание не будет создано','Еске салу жасалмайды'],
+  stageOther:['✏️ Свой вариант…','✏️ Өз нұсқаң…'], stageTextL:['Свой этап (появится в списке и в фильтре)','Өз кезеңің (тізімде және сүзгіде шығады)'], ok:['OK','OK'],
+  hourL:['час','сағ'], minL:['мин','мин'],
 };
 
 const SV = {
@@ -384,7 +431,7 @@ const SVK = {
 };
 
 const STAGES = [
-  ['contact','Нужно связаться','Хабарласу керек'], ['callback','Перезвонить','Қайта қоңырау шалу'], ['think','Думает','Ойланып жатыр'],
+  ['contact','Нужно связаться','Хабарласу керек'], ['self','Сам(а) свяжется','Өзі хабарласады'], ['callback','Перезвонить','Қайта қоңырау шалу'], ['think','Думает','Ойланып жатыр'],
   ['contract','Договор заключён','Шарт жасалды'], ['waitPay','Ожидаю оплату','Төлемді күтудемін'], ['extra','Нужна доплата','Қосымша төлем керек'],
   ['paid','Оплачено','Төленді'], ['lawyer','Передан юристу','Заңгерге берілді'], ['refused','Отказ','Бас тартты'],
 ];
@@ -470,10 +517,10 @@ const NEW_LOAN = () => ({cr:'', nm:'', kind:'cons', debt:'', amt:'', pay:'', od:
 const NEW_PROP = () => ({kind:'', txt:'', own:'me', pledged:false, only:false});
 const NEW_INC = () => ({sum:'', text:''});
 const NEW_COST = () => ({sum:'', per:'m', text:''});
-const EMPTY = () => ({_id:'', phone:'', stage:'contact', nextAt:'', nextText:'', quick:'',
+const EMPTY = () => ({_id:'', phone:'', stage:'contact', nextAt:'', nextText:'', nextOff:false, quick:'',
   intro:'lead', name:'', age:'', city:'', obl:'', oblAuto:false,
-  job:'', vahta:false, vPay:'', vWork:'', vRest:'', vUnit:'m', income:'',
-  married:'', spWork:'', spInc:'', spLoans:'', kids:'', kidAges:[], dep:'', asp:false, alim:'', alimVal:'',
+  job:'', vahta:false, vPay:'', vWork:'', vRest:'', vUnit:'m', income:'', incNote:'',
+  married:'', spWork:'', spInc:'', spLoans:'', spBanks:'', kids:'', kidAges:[], dep:'', asp:false, alim:'', alimVal:'',
   incomes:[], costs:[],
   gkb:false, reg:'', arrType:'', arrDate:'', arrTaken:'', arrWhat:[], withhold:'',
   types:[], total:'', loans:[NEW_LOAN()], purpose:'', reason:'', reasonText:'', proof:'', lastPay:'', egov:false, docs:'', docDate:'',
@@ -548,8 +595,9 @@ const STEPS = [
   {k:'phone', type:'phone', req:true, l:['Телефон клиента','Клиент телефоны']},
   {k:'code', type:'code'},
   {k:'stage', type:'stage', l:['Этап','Кезең']},
-  {k:'nextAt', type:'datetime', l:['Следующий звонок (напоминание появится в приложении)','Келесі қоңырау (еске салу қосымшада шығады)']},
-  {k:'nextText', type:'text', show:() => !!S.nextAt, l:['Что сделать при звонке','Қоңырауда не істеу керек']},
+  {k:'stageText', type:'stagetext', ac:true, show:() => String(S.stage || '').startsWith('x:'), l:UI.stageTextL},
+  {k:'nextAt', type:'next', l:['Следующий звонок (напоминание появится в приложении)','Келесі қоңырау (еске салу қосымшада шығады)']},
+  {k:'nextText', type:'text', ac:true, show:() => !S.nextOff, l:['Что сделать при звонке','Қоңырауда не істеу керек']},
   {k:'quick', type:'quick', show:() => !!S._id},
  ]},
  {t:['1. Знакомство','1. Танысу'], intro:true,
@@ -565,14 +613,15 @@ const STEPS = [
    opts:[['official',['Официально, отчисления идут','Ресми, аударым бар']],['gov',['Госслужба (официально)','Мемлекеттік қызмет (ресми)']],['unofficial',['Неофициально','Бейресми']],['none',['Не работает','Жұмыс істемейді']],['pension',['Пенсионер','Зейнеткер']],['maternity',['В декрете','Декретте']]]},
   {k:'vahta', type:'check', show:() => working() && S.job !== 'pension' && S.job !== 'maternity', l:['Работает вахтой','Вахтамен істейді']},
   {k:'vPay', type:'num', req:true, show:() => S.vahta && working(), l:['Сколько получает за одну вахту целиком','Бір вахтаға толық қанша алады']},
-  {k:'vWork', type:'num', req:true, show:() => S.vahta && working(), l:['Работает (сколько)','Істейді (қанша)'], half:true},
-  {k:'vRest', type:'num', req:true, show:() => S.vahta && working(), l:['Отдыхает (сколько)','Демалады (қанша)'], half:true},
-  {k:'vUnit', type:'radio', req:true, show:() => S.vahta && working(), l:['В чём считаем график','Кесте немен есептеледі'], opts:[['m',['Месяцы','Ай']],['d',['Дни','Күн']]]},
+  {k:'vWork', type:'vrow', req:true, show:() => S.vahta && working(), l:['График вахты: работает / отдыхает','Вахта кестесі: істейді / демалады']},
   {k:'income', type:'num', req:true, show:() => working() && !S.vahta, say:['Какой у вас доход в месяц на руки?','Айына қолға қанша табасыз?']},
+  {k:'incNote', type:'text', ac:true, show:() => working(), l:['Комментарий к доходу (попадёт в текст юристу после суммы)','Табысқа түсініктеме (заңгер мәтінінде сомадан кейін тұрады)'],
+   hint:['Например: + сыйақы ай сайын. Орташа айына 600-700 мың.','Мысалы: + сыйақы ай сайын. Орташа айына 600-700 мың.']},
   {k:'married', type:'radio', req:true, say:['Вы в браке?','Некеде тұрасыз ба?'], opts:YN},
   {k:'spWork', type:'radio', req:true, show:() => S.married === 'yes', say:['Супруг или супруга работает?','Жұбайыңыз жұмыс істей ме?'], opts:YN},
   {k:'spInc', type:'num', req:true, show:() => S.married === 'yes' && S.spWork === 'yes', say:['Сколько он(а) получает в месяц?','Ол айына қанша алады?']},
   {k:'spLoans', type:'num', show:() => S.married === 'yes', say:['У супруга(и) есть свои кредиты? Сколько платит в месяц?','Жұбайыңыздың өз несиесі бар ма? Айына қанша төлейді?'], l:['Платежи супруга(и) по кредитам в месяц (0, если нет)','Жұбайының айлық несие төлемі (жоқ болса 0)']},
+  {k:'spBanks', type:'text', ac:true, show:() => S.married === 'yes' && num(S.spLoans) > 0, l:['В каких банках кредиты супруга(и)','Жұбайының несиелері қай банкте']},
   {k:'kids', type:'kids', req:true, say:['Сколько у вас детей? Сколько им лет?','Қанша балаңыз бар? Жастары нешеде?'], l:['Сколько детей (всех)','Барлық бала саны']},
   {k:'dep', type:'num', say:['Ещё кто-то на вашем иждивении? Например, родители.','Асырауыңызда тағы біреу бар ма? Мысалы, ата-анаңыз.'], l:['Сколько человек (кроме детей и супруга)','Неше адам (балалар мен жұбайдан басқа)']},
   {k:'asp', type:'check', l:['Получает АСП 6 месяцев подряд','6 ай қатарынан АӘК алады']},
@@ -609,10 +658,10 @@ const STEPS = [
    l:['Общая сумма всех долгов','Барлық қарыздың жалпы сомасы'],
    hint:['Где взять: eGov → Сервисы (Қызметтер) → ГКБ (по-казахски МКБ) → «Краткий кредитный отчёт». Клиент присылает этот файл.','Қайдан алу: eGov → Қызметтер → МКБ → «Қысқаша кредиттік есеп». Клиент осы файлды жібереді.']},
   {k:'loans', type:'loans', req:true, say:['Сколько всего кредитов? Назовите банки, сколько платите в месяц по каждому. Есть ли просрочка, сколько дней? Брали ли отсрочку?','Қанша кредитіңіз бар? Банктердің атауын, әрқайсысына айына қанша төлейтініңізді айтыңыз. Просрочка бар ма, қанша күн? Отсрочка алдыңыз ба?']},
-  {k:'purpose', type:'text', req:true, say:['На что брали кредиты?','Несиелерді не үшін алдыңыз?'], l:['Для чего брали кредиты','Несие алу себебі']},
+  {k:'purpose', type:'text', req:true, ac:true, say:['На что брали кредиты?','Несиелерді не үшін алдыңыз?'], l:['Для чего брали кредиты','Несие алу себебі']},
   {k:'reason', type:'radio', req:true, say:['По какой причине сейчас не получается платить?','Не себептен төлей алмай қалдыңыз?'],
    opts:[['cut',['Сократили, потерял работу','Жұмыстан қысқартылды']],['drop',['Упал доход','Табыс азайды']],['delay',['Задерживают зарплату','Жалақы кешігеді']],['ill',['Болезнь','Ауру']],['mat',['Декрет','Декрет']],['bet',['Ставки, проигрыш','Ставка, ұтылыс']],['nowant',['Просто не хочет платить','Жай төлегісі келмейді']],['otherR',['Другое','Басқа']]]},
-  {k:'reasonText', type:'text', req:true, show:() => S.reason === 'otherR', l:['Какая причина','Қандай себеп']},
+  {k:'reasonText', type:'text', req:true, ac:true, show:() => S.reason === 'otherR', l:['Какая причина','Қандай себеп']},
   {k:'proof', type:'radio', req:true, show:() => S.loans.some(isMfo),
    say:['Есть хоть одна справка: с Enbek, выписка ЕНПФ, больничный, справка с работы или свидетельство о рождении ребёнка?','Ең болмаса бір анықтама бар ма: Enbek, БЖЗҚ үзіндісі, ауру парағы, жұмыстан анықтама не баланың туу куәлігі?'], opts:YN},
   {k:'lastPay', type:'date', req:true, show:() => S.loans.some(l => num(l.od) > 0),
@@ -629,12 +678,12 @@ const STEPS = [
   {k:'props', type:'props', req:true, show:() => S.hasProp === 'yes'},
   {k:'biz', type:'radio', req:true, say:['На вас открыто ИП или ТОО?','Атыңызда ЖК не ЖШС бар ма?'], opts:[['no',['Нет','Жоқ']],['ip',['ИП','ЖК']],['too',['ТОО','ЖШС']]]},
   {k:'prior', type:'radio', req:true, say:['Вы проходили банкротство за последние 7 лет?','Соңғы 7 жылда банкроттықтан өттіңіз бе?'], opts:YN},
-  {k:'deals', type:'radio', req:true, say:['За последние 3 года вы что-нибудь продавали, дарили или переоформляли на родственников или знакомых: квартиру, машину, землю, долю?','Соңғы 3 жылда туыстарға не таныстарға бірдеңе саттыңыз ба, сыйладыңыз ба, қайта рәсімдедіңіз бе: пәтер, көлік, жер, үлес?'], opts:YN},
-  {k:'dealsText', type:'text', req:true, show:() => S.deals === 'yes', l:['Что за сделка (что, кому, когда)','Қандай мәміле (не, кімге, қашан)']},
+  {k:'deals', type:'radio', say:['За последние 3 года вы что-нибудь продавали, дарили или переоформляли на родственников или знакомых: квартиру, машину, землю, долю?','Соңғы 3 жылда туыстарға не таныстарға бірдеңе саттыңыз ба, сыйладыңыз ба, қайта рәсімдедіңіз бе: пәтер, көлік, жер, үлес?'], opts:YN},
+  {k:'dealsText', type:'text', req:true, ac:true, show:() => S.deals === 'yes', l:['Что за сделка (что, кому, когда)','Қандай мәміле (не, кімге, қашан)']},
   {k:'consent', type:'radio', req:true, show:() => S.married === 'yes', say:['Супруг(а) готов(а) дать письменное согласие, если пойдём через суд?','Сот арқылы барсақ, жұбайыңыз жазбаша келісім бере ме?'],
    opts:[['yes',['Да','Иә']],['unknown',['Пока не знает','Әлі білмейді']],['against',['Против','Қарсы']]]},
  ]},
- {t:['6. Ескертпелер (заметки)','6. Ескертпелер'], qs:[{k:'notes', type:'area', l:['Всё важное для юриста и для себя','Заңгерге және өзіме маңызды бәрі']}]},
+ {t:['6. Ескертпелер (заметки)','6. Ескертпелер'], qs:[{k:'notes', type:'area', ac:true, l:['Всё важное для юриста и для себя','Заңгерге және өзіме маңызды бәрі']}]},
 ];
 const QS = STEPS.flatMap(s => s.qs);
 const Q = k => QS.find(x => x.k === k);
@@ -645,6 +694,7 @@ function filled(q){
   const v = S[q.k];
   switch (q.type) {
     case 'phone': return String(v || '').length === 10;
+    case 'vrow': return num(S.vWork) > 0 && S.vRest !== '' && !!S.vUnit;
     case 'obl': return !!S.obl;
     case 'kids': {
       if (v === '' || v === undefined) return false;
@@ -800,10 +850,10 @@ function tipsFor(f){
   if (S.job && !isOfficial()) add('job','warn', tt('jobNo'));
   if (S.job === 'pension') add('job','info', tt('jobPen'));
   if (S.vahta && working()) {
-    if (f.va) add('vUnit','ok', tt('vahta', {p: fmt(f.va.pay), c: f.va.unit === 'd' ? '(' + f.va.X + ' + ' + f.va.Y + ') ' + tr(['дн.','күн']) + ' = ' + (Math.round(f.va.months * 100) / 100).toString().replace('.', ',') + ' ' + tr(UI.month) : '(' + f.va.X + ' + ' + f.va.Y + ')', a: fmt(f.va.avg)}));
-    else add('vUnit','warn', tt('vahtaNo'));
+    if (f.va) add('vWork','ok', tt('vahta', {p: fmt(f.va.pay), c: f.va.unit === 'd' ? '(' + f.va.X + ' + ' + f.va.Y + ') ' + tr(['дн.','күн']) + ' = ' + (Math.round(f.va.months * 100) / 100).toString().replace('.', ',') + ' ' + tr(UI.month) : '(' + f.va.X + ' + ' + f.va.Y + ')', a: fmt(f.va.avg)}));
+    else add('vWork','warn', tt('vahtaNo'));
   }
-  if (f.inc && f.totalPay > f.inc) add(S.vahta ? 'vUnit' : 'income','warn', tt('payOver', {p: fmt(f.totalPay), i: fmt(f.inc)}));
+  if (f.inc && f.totalPay > f.inc) add(S.vahta ? 'vWork' : 'income','warn', tt('payOver', {p: fmt(f.totalPay), i: fmt(f.inc)}));
   if (num(S.kids)) add('kids','info', tt('kids'));
   if (num(S.kids) && !filled(Q('kids'))) add('kids','warn', tt('kidsAges'));
   if (S.married === 'yes') add('married','info', tt('married'));
@@ -1328,7 +1378,7 @@ function mergeCheck(f, R){
     else if (sum < CS_MIN || sum > LIMIT) res.lines.push(xx('mgSum', {s: fmt(sum)}));
     else {
       res.ok = true;
-      const svc = inG.some(x => x.od >= 90 || x.l.cr === 'coll') ? tr(SV[3]) : tr(SV[2]);
+      const svc = inG.some(x => x.od >= 90 || x.l.cr === 'coll') ? svName(3) : svName(2);
       res.lines.push(xx('mgYes', {n: inG.map(x => x.n).join(', '), s: fmt(sum), svc}));
     }
   }
@@ -1369,7 +1419,7 @@ const F = {
   choose:['— выбери —','— таңда —'], sum:['Сумма','Сома'], what:['Что это','Не екені'], kidN:['Ребёнок {n}: лет','{n}-бала: жасы'],
 };
 const numInp = (arr, i, f, v, ph) => '<input type="text" inputmode="numeric" autocomplete="off" data-arr="' + arr + '" data-i="' + i + '" data-f="' + f + '" value="' + esc(v ? fmt(num(v)) : '') + '" placeholder="' + esc(ph || '0') + '">';
-const txtInp = (arr, i, f, v, ph) => '<input type="text" autocomplete="off" data-arr="' + arr + '" data-i="' + i + '" data-f="' + f + '" value="' + esc(v || '') + '" placeholder="' + esc(ph || '') + '">';
+const txtInp = (arr, i, f, v, ph) => '<input type="text" autocomplete="off"' + (f === 'text' || f === 'txt' ? ' data-ac="1"' : '') + ' data-arr="' + arr + '" data-i="' + i + '" data-f="' + f + '" value="' + esc(v || '') + '" placeholder="' + esc(ph || '') + '">';
 const delBtn = (arr, i) => '<button type="button" data-del="' + arr + '" data-i="' + i + '" title="' + esc(tr(UI.del)) + '">✕</button>';
 
 function fieldHtml(q){
@@ -1385,10 +1435,19 @@ function fieldHtml(q){
     case 'num': return '<input type="text" inputmode="numeric" autocomplete="off" data-k="' + q.k + '" value="' + esc(v !== '' && v !== undefined ? fmt(num(v)) : '') + '" placeholder="0">';
     case 'date': return '<input type="date" data-k="' + q.k + '" value="' + esc(v) + '">';
     case 'datetime': return '<input type="datetime-local" data-k="' + q.k + '" value="' + esc(v) + '">';
+    case 'next': return S.nextOff
+      ? '<div class="dt"><span class="hint">' + esc(tr(UI.nextOffT)) + '</span><button type="button" class="x" data-nexton="1">↺</button></div>'
+      : dtHtml('nextDt', S.nextAt || defNext(), !S.nextAt) + '<div class="dt" style="margin-top:6px">' + (!S.nextAt ? '<span class="hint" style="flex:1">' + esc(tr(UI.nextDef)) + '</span>' : '<span style="flex:1"></span>') +
+        '<button type="button" class="x" data-nextoff="1">' + esc(tr(UI.noNext)) + '</button></div>';
+    case 'vrow': return '<div class="vrow"><div><label>' + esc(tr(['Работает','Істейді'])) + '</label><input type="text" class="vn" inputmode="numeric" autocomplete="off" data-k="vWork" value="' + esc(S.vWork) + '" placeholder="0"></div>' +
+      '<div><label>' + esc(tr(['Отдыхает','Демалады'])) + '</label><input type="text" class="vn" inputmode="numeric" autocomplete="off" data-k="vRest" value="' + esc(S.vRest) + '" placeholder="0"></div>' +
+      '<span class="seg"><button type="button" data-vunit="m" class="' + (S.vUnit !== 'd' ? 'on' : '') + '">' + esc(tr(['Мес.','Ай'])) + '</button><button type="button" data-vunit="d" class="' + (S.vUnit === 'd' ? 'on' : '') + '">' + esc(tr(['Дни','Күн'])) + '</button></span>' +
+      '<span class="calc" id="vCalc"></span></div>';
+    case 'stagetext': return '<input type="text" autocomplete="off" data-ac="1" data-k="stageText" value="' + esc(String(S.stage || '').startsWith('x:') ? S.stage.slice(2) : '') + '">';
     case 'check': return '<label class="opt"><input type="checkbox" data-k="' + q.k + '"' + (v ? ' checked' : '') + '><span>' + esc(tr(q.l)) + '</span></label>';
-    case 'area': return '<textarea data-k="' + q.k + '" rows="3">' + esc(v) + '</textarea>';
-    case 'phone': return '<input type="tel" class="ph" inputmode="numeric" autocomplete="off" data-k="phone" value="' + esc(fmtPhone(v)) + '" placeholder="+7 (7XX) XXX XX XX">';
-    case 'stage': return '<select data-k="stage">' + optsOf(STAGES, v || 'contact') + '</select>';
+    case 'area': return '<textarea data-k="' + q.k + '" rows="3"' + (q.ac ? ' data-ac="1"' : '') + '>' + esc(v) + '</textarea>';
+    case 'phone': return '<input type="tel" class="ph" inputmode="numeric" autocomplete="off" data-k="phone" value="' + esc(phoneVal(v)) + '">';
+    case 'stage': return '<select data-k="stage">' + stageOpts(v || 'contact', true) + '</select>';
     case 'obl': return '<select data-k="obl">' + '<option value="">' + esc(tr(F.choose)) + '</option>' + OBL.map(o => '<option value="' + o[0] + '"' + (o[0] === S.obl ? ' selected' : '') + '>' + esc(L === 'ru' ? o[1] : o[2]) + '</option>').join('') + '</select>';
     case 'code': return '<div id="codeBox"></div>';
     case 'quick': return '<span class="lbl">' + esc(tr(UI.quickNote)) + '</span><div class="addrow"><input type="text" id="quickNote" autocomplete="off" placeholder="' + esc(tr(UI.notePh)) + '"><button type="button" id="quickAdd">' + esc(tr(UI.noteAdd)) + '</button></div>';
@@ -1401,8 +1460,104 @@ function fieldHtml(q){
       '<select data-arr="costs" data-i="' + i + '" data-f="per">' + optsOf(PER, r.per || 'm') + '</select>' + txtInp('costs', i, 'text', r.text, tr(F.what)) + delBtn('costs', i) + '</div>').join('') +
       '<button type="button" class="add" data-add="costs">' + esc(tr(UI.addCost)) + '</button>';
   }
-  return '<input type="text" autocomplete="off" data-k="' + q.k + '" value="' + esc(v) + '">';
+  return '<input type="text" autocomplete="off"' + (q.ac ? ' data-ac="1"' : '') + ' data-k="' + q.k + '" value="' + esc(v) + '">';
 }
+
+// ================= stages (own variants appear in lists and filters) =================
+const FINAL_STAGES = ['refused','paid','lawyer'];
+const stageLabel = v => String(v || '').startsWith('x:') ? (String(v).slice(2).trim() || '—') : lbl(STAGES, v || 'contact');
+function customStages(extra){
+  const set = new Set();
+  DB.clients.forEach(c => { if (c.stage && c.stage.startsWith('x:') && c.stage.slice(2).trim()) set.add(c.stage); });
+  (extra || []).forEach(v => { if (v && v.startsWith('x:') && v.slice(2).trim()) set.add(v); });
+  return Array.from(set).sort((a, b) => a.localeCompare(b));
+}
+function stageOpts(cur, withOther){
+  const cs = customStages([cur]);
+  return optsOf(STAGES, cur) + cs.map(v => '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(v.slice(2)) + '</option>').join('') +
+    (withOther ? '<option value="x:"' + (cur === 'x:' || (String(cur).startsWith('x:') && !cs.includes(cur)) ? ' selected' : '') + '>' + esc(tr(UI.stageOther)) + '</option>' : '');
+}
+
+// ================= date + time with 5-minute steps =================
+const HOURS = Array.from({length: 24}, (_, i) => pad(i));
+const MINS = Array.from({length: 12}, (_, i) => pad(i * 5));
+function defNext(){ const d = new Date(Date.now() + 86400000); d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5, 0, 0); return isoLocal(d); }
+function dtHtml(id, val, dflt){
+  const [d, t] = String(val || '').split('T'); const [h, m] = String(t || '').split(':');
+  const mins = MINS.includes(m) || !m ? MINS : MINS.concat([m]).sort();
+  return '<div class="dt' + (dflt ? ' dflt' : '') + '" id="' + id + '"><input type="date" data-dt="d" value="' + esc(d || '') + '">' +
+    '<select data-dt="h">' + HOURS.map(x => '<option' + (x === h ? ' selected' : '') + '>' + x + '</option>').join('') + '</select><b>:</b>' +
+    '<select data-dt="m">' + mins.map(x => '<option' + (x === m ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div>';
+}
+function dtValue(box){
+  const d = box.querySelector('[data-dt=d]').value, h = box.querySelector('[data-dt=h]').value, m = box.querySelector('[data-dt=m]').value;
+  return d ? d + 'T' + h + ':' + m : '';
+}
+
+// ================= own dropdown: tap opens, second tap closes =================
+function syncDD(sel){
+  const w = sel.parentNode; if (!w || !w.classList || !w.classList.contains('dd')) return;
+  const o = sel.options[sel.selectedIndex];
+  w.querySelector('.dd-btn span').textContent = o ? o.text : '';
+}
+function enhance(root){
+  (root || document).querySelectorAll('select').forEach(sel => {
+    if (sel.classList.contains('ddx')) { syncDD(sel); return; }
+    sel.classList.add('ddx');
+    const w = document.createElement('div'); w.className = 'dd';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'dd-btn'; b.innerHTML = '<span></span>';
+    sel.parentNode.insertBefore(w, sel); w.appendChild(b); w.appendChild(sel);
+    syncDD(sel);
+  });
+}
+function closeDD(except){ $$('.dd.open').forEach(w => { if (w !== except) { w.classList.remove('open'); const l = w.querySelector('.dd-list'); if (l) l.remove(); } }); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('.dd-btn'), it = e.target.closest('.dd-list div');
+  if (it) {
+    const w = it.closest('.dd'), sel = w.querySelector('select');
+    sel.value = it.dataset.v; syncDD(sel); closeDD();
+    sel.dispatchEvent(new Event('change', {bubbles: true}));
+    return;
+  }
+  if (b) {
+    const w = b.parentNode;
+    if (w.classList.contains('open')) { closeDD(); return; }
+    closeDD(w);
+    const sel = w.querySelector('select'), l = document.createElement('div'); l.className = 'dd-list';
+    Array.from(sel.options).forEach(o => { const d = document.createElement('div'); d.dataset.v = o.value; d.textContent = o.text; if (o.value === sel.value) d.className = 'sel'; l.appendChild(d); });
+    w.appendChild(l); w.classList.add('open');
+    const s = l.querySelector('.sel'); if (s) l.scrollTop = s.offsetTop - 60;
+    return;
+  }
+  if (!e.target.closest('.dd')) closeDD();
+}, true);
+
+// ================= phone: "+7 " is fixed, typing starts after it =================
+const phoneVal = d => d ? fmtPhone(d) : '+7 ';
+function phoneCaret(val, n){
+  if (!n) return val.startsWith('+7 (') ? 4 : Math.min(3, val.length);
+  let first = true, c = 0;
+  for (let i = 0; i < val.length; i++) if (/\d/.test(val[i])) { if (first) { first = false; continue; } if (++c === n) return i + 1; }
+  return val.length;
+}
+function phoneInput(el, e){
+  const raw = el.value, pos = el.selectionStart == null ? raw.length : el.selectionStart;
+  const i7 = raw.indexOf('+7');
+  const body = i7 >= 0 ? raw.slice(0, i7) + raw.slice(i7 + 2) : raw;
+  let d = phoneDigits('+7' + body);
+  let before = (raw.slice(0, pos).match(/\d/g) || []).length - (i7 >= 0 && i7 < pos ? 1 : 0);
+  if (e.inputType && e.inputType.indexOf('delete') === 0 && d === S.phone && before > 0 && e.inputType === 'deleteContentBackward') {
+    d = d.slice(0, before - 1) + d.slice(before); before--;   // a space or bracket was erased: erase the digit before it
+  }
+  before = Math.max(0, Math.min(before, d.length));
+  S.phone = d;
+  const v = phoneVal(d);
+  if (el.value !== v) el.value = v;
+  if (document.activeElement === el) { const c = phoneCaret(v, before); try { el.setSelectionRange(c, c); } catch (x) {} }
+}
+document.addEventListener('focusin', e => {
+  const el = e.target; if (el.dataset && el.dataset.k === 'phone') setTimeout(() => { if (el.selectionStart < 3) { const n = el.value.length; try { el.setSelectionRange(n, n); } catch (x) {} } }, 0);
+});
 
 function loansHtml(){
   return S.loans.map((l, i) => {
@@ -1445,10 +1600,14 @@ function kidAgesHtml(){
 function renderHeader(){
   document.documentElement.lang = L === 'ru' ? 'ru' : 'kk';
   document.documentElement.dataset.theme = SET.theme === 'dark' ? 'dark' : 'light';
-  document.title = tr(UI.title);
-  $('#title').textContent = tr(UI.title);
-  $('#regBtn').textContent = tr(UI.reg);
-  $('#themeBtn').textContent = SET.theme === 'dark' ? tr(UI.themeL) : tr(UI.themeD);
+  document.title = 'ADAL QYZMET';
+  $('#title').textContent = 'ADAL QYZMET';
+  $('#regBtn').textContent = tr(UI.reg); $('#regBtn').title = tr(UI.regT);
+  $('#themeBtn').textContent = SET.theme === 'dark' ? '☀️' : '🌙';
+  $('#themeBtn').title = SET.theme === 'dark' ? tr(UI.themeL) : tr(UI.themeD);
+  $('#tocBtn').title = tr(UI.tocT); $('#infoBtn').title = tr(UI.infoT);
+  $('#infoPop').innerHTML = '<b>' + esc(tr(UI.infoT)) + '</b>' + tr(UI.legend).map(x => '<div>' + esc(x) + '</div>').join('');
+  $('#tocPop').innerHTML = STEPS.map((st, i) => '<a href="#" data-toc="' + i + '">' + esc(tr(st.t)) + '</a>').join('') + '<a href="#" data-toc="res">' + esc(tr(UI.resH)) + '</a>';
   $('#yearBtn').textContent = '📆 ' + YEAR;
   $('#saveBtn').textContent = tr(UI.save);
   $('#clientsBtn').textContent = tr(UI.clients);
@@ -1463,11 +1622,12 @@ function renderHeader(){
   $('#lang-kk').classList.toggle('on', L === 'kk');
   markDirty(); updateBadge();
 }
+const svName = k => k + '. ' + tr(SV[k]);
 function markDirty(){ const b = $('#saveBtn'); if (b) b.classList.toggle('dirty', dirty); }
 
 function renderForm(){
   renderHeader();
-  let h = '<div class="hint" style="margin:0 0 10px">' + esc(tr(UI.legend)) + '</div>';
+  let h = '';
   STEPS.forEach((st, si) => {
     h += '<section data-step="' + si + '"><h2><span>' + esc(tr(st.t)) + '</span>';
     if (st.intro) h += '<span class="tg"><button type="button" data-intro="lead" class="' + (S.intro !== 'base' ? 'on' : '') + '">ЛИД</button><button type="button" data-intro="base" class="' + (S.intro === 'base' ? 'on' : '') + '">БАЗА</button></span>';
@@ -1488,12 +1648,24 @@ function renderForm(){
   });
   $('#form').innerHTML = h;
   refresh();
+
 }
 
 // ================= events: form =================
 function onInput(e){
   const el = e.target;
   if (el.closest('#crmBox') || el.id === 'quickNote' || el.id === 'importFile') return;
+  if (el._acSynthetic && e.type === 'input') { /* value set by autocorrect: just store it */ }
+  const dtb = el.closest('.dt');
+  if (dtb && dtb.id === 'nextDt') {
+    if (e.type !== 'change' && el.tagName === 'SELECT') return;
+    S.nextAt = dtValue(dtb); S.nextOff = false; dtb.classList.remove('dflt');
+    const hn = dtb.nextElementSibling && dtb.nextElementSibling.querySelector('.hint'); if (hn) hn.textContent = '';
+    touch(); return;
+  }
+  if (el.dataset.k === 'vWork' || el.dataset.k === 'vRest') { S[el.dataset.k] = el.value.replace(/\D/g, '').slice(0, 3); if (el.value !== S[el.dataset.k]) el.value = S[el.dataset.k]; touch(); refresh(); return; }
+  if (el.dataset.k === 'stageText') { S.stage = 'x:' + el.value; touch(); refresh(); return; }
+  if (el.dataset.k === 'phone') { if (e.type === 'input') phoneInput(el, e); touch(); refresh(); return; }
   if (el.dataset.arr) {
     const arr = S[el.dataset.arr], i = +el.dataset.i, fk = el.dataset.f;
     if (el.dataset.arr === 'kidAges') { S.kidAges[i] = el.value.replace(/\D/g, '').slice(0, 2); if (e.type === 'change') el.value = S.kidAges[i]; touch(); refresh(); return; }
@@ -1512,6 +1684,7 @@ function onInput(e){
   else if (q.type === 'kids') { S.kids = el.value.replace(/\D/g, '').slice(0, 2); }
   else if (q.type === 'phone') { S.phone = phoneDigits(el.value); el.value = fmtPhone(S.phone); }
   else if (q.type === 'obl') { S.obl = el.value; S.oblAuto = false; }
+  else if (q.type === 'stage') { S.stage = el.value; touch(); renderForm(); if (el.value === 'x:') { const t = $('[data-k=stageText]'); if (t) t.focus(); } return; }
   else S[k] = el.value;
   if (k === 'city') { const o = cityToObl(S.city); if (o) { S.obl = o; S.oblAuto = true; } else if (S.oblAuto) { S.obl = ''; S.oblAuto = false; } }
   touch(); refresh();
@@ -1525,6 +1698,21 @@ document.addEventListener('click', e => {
   if (a && NEWROW[a.dataset.add]) { S[a.dataset.add].push(NEWROW[a.dataset.add]()); touch(); renderForm(); }
   if (d && S[d.dataset.del]) { S[d.dataset.del].splice(+d.dataset.i, 1); if (!S.loans.length) S.loans = [NEW_LOAN()]; touch(); renderForm(); }
   if (it) { S.intro = it.dataset.intro; save(); renderForm(); }
+  const vu = e.target.closest('[data-vunit]');
+  if (vu) { S.vUnit = vu.dataset.vunit; $$('[data-vunit]').forEach(b => b.classList.toggle('on', b === vu)); touch(); refresh(); }
+  if (e.target.closest('[data-nextoff]')) { S.nextOff = true; S.nextAt = ''; touch(); renderForm(); }
+  if (e.target.closest('[data-nexton]')) { S.nextOff = false; touch(); renderForm(); }
+});
+// a second tap on the chosen answer removes the choice
+document.addEventListener('pointerdown', e => {
+  const lab = e.target.closest && e.target.closest('label.opt'); if (!lab) return;
+  const r = lab.querySelector('input[type=radio]'); if (r) r._was = r.checked;
+}, true);
+document.addEventListener('click', e => {
+  const r = e.target;
+  if (!r.matches || !r.matches('input[type=radio]') || !r._was) return;
+  r._was = false; r.checked = false;
+  const k = r.dataset.k; if (k && Q(k)) { S[k] = ''; touch(); refresh(); }
 });
 
 // ================= required fields =================
@@ -1564,6 +1752,7 @@ function refresh(){
   const ka = $('#kidAges');
   if (ka && ka.children.length !== Math.min(num(S.kids), 15)) ka.innerHTML = kidAgesHtml();
   const os = $('select[data-k=obl]'); if (os && os.value !== S.obl) os.value = S.obl;
+  const vc = $('#vCalc'); if (vc) vc.textContent = f.va ? '= ' + fmt(f.va.avg) + ' ' + tr(UI.perMonth) : '';
   const cb = $('#codeBox');
   if (cb) {
     const c = S._id && findClient(S._id);
@@ -1580,6 +1769,7 @@ function refresh(){
   pg.classList.toggle('done', rs.a === rs.b);
   pg.dataset.first = rs.first || '';
   renderResult(f);
+  enhance(document);
 }
 
 function afterHtml(f, r){
@@ -1607,7 +1797,7 @@ function afterHtml(f, r){
 function svcHtml(f, k, r, isMain){
   let h = '<div class="svc' + (isMain ? ' main' : '') + '">';
   if (isMain) h += '<div class="hint" style="margin:0">' + esc(tr(UI.mainH)) + '</div>';
-  h += '<div class="nm">' + ICON[r.st] + ' ' + esc(tr(SV[k])) + ' <span class="st s-' + r.st + '">' + esc(tr(UI[STL[r.st]])) + '</span></div>';
+  h += '<div class="nm">' + ICON[r.st] + ' ' + esc(svName(k)) + ' <span class="st s-' + r.st + '">' + esc(tr(UI[STL[r.st]])) + '</span></div>';
   h += ul(r.why);
   if (r.miss.length) h += '<h3>' + esc(tr(UI.missH)) + '</h3>' + ul(r.miss);
   h += afterHtml(f, r);
@@ -1674,17 +1864,17 @@ function renderResult(f){
   h += '<h3>' + esc(tr(UI.allH)) + '</h3>';
   [1,2,3,4,5,6].forEach(k => {
     const r = R[k];
-    h += '<details class="card"><summary>' + ICON[r.st] + ' ' + esc(tr(SV[k])) + '<span class="st s-' + r.st + '">' + esc(tr(UI[STL[r.st]])) + '</span></summary><div class="body">' +
+    h += '<details class="card"><summary>' + ICON[r.st] + ' ' + esc(svName(k)) + '<span class="st s-' + r.st + '">' + esc(tr(UI[STL[r.st]])) + '</span></summary><div class="body">' +
       ul(r.why) + (r.miss.length ? '<b>' + esc(tr(UI.missH)) + ':</b>' + ul(r.miss) : '') + (r.st !== 'no' ? ul(r.lines) : '') + '</div></details>';
   });
   $('#result').innerHTML = h;
   const j = $('#jump');
   j.className = main ? 's-' + R[main].st : 's-unk';
-  j.textContent = main ? ICON[R[main].st] + ' ' + tr(SV[main]) : '↓';
+  j.textContent = main ? ICON[R[main].st] + ' ' + svName(main) : '↓';
   // service picker for the lawyer text
   const sel = $('#lawSvc');
-  sel.innerHTML = '<option value="">' + esc(tr(UI.lawAuto)) + (main ? ' (' + esc(tr(SV[main])) + ')' : '') + '</option>' +
-    [1,2,3,4,5,6].map(k => '<option value="' + k + '"' + (String(S.lawSvc) === String(k) ? ' selected' : '') + '>' + ICON[R[k].st] + ' ' + esc(tr(SV[k])) + '</option>').join('');
+  sel.innerHTML = '<option value="">' + esc(tr(UI.lawAuto)) + (main ? ' (' + esc(svName(main)) + ')' : '') + '</option>' +
+    [1,2,3,4,5,6].map(k => '<option value="' + k + '"' + (String(S.lawSvc) === String(k) ? ' selected' : '') + '>' + ICON[R[k].st] + ' ' + esc(svName(k)) + '</option>').join('');
   window._last = {R, main, f};
 }
 
@@ -1721,59 +1911,69 @@ function pmKz(f){
   return f.pmItems.map(x => (x.who === 'me' ? 'клиент' : x.who === 'sp' ? 'жұбайы' : x.who === 'dep' ? 'асыраудағы' : 'бала' + (x.age === null ? '' : ' ' + x.age + ' жас')) + ' ' + nz(x.v)).join(' + ') + ' = ' + nz(f.pmFam);
 }
 
-// ================= text for the lawyer (Kazakh) =================
+// ================= text for the lawyer: exactly the owner's sample (14.12.2026), letter for letter =================
+// Labels are copied from the sample as they are (with its spelling); numbers with dots: 403.370
+const SVR = {1:'РЕСТРУКТУРИЗАЦИЯ ЗАДОЛЖЕННОСТИ МФО', 2:'ОПТИМИЗАЦИЯ КРЕДИТНОЙ НАГРУЗКИ', 3:'НОВЫЙ ГРАФИК', 4:'СНЯТИЕ АРЕСТОВ', 5:'БАНКРОТСТВО', 6:'ВОССТОНОВЛЕНИЕ ПЛАТЕЖОСПОСОБНОСТИ'};
+const CREDK = {kaspi:'Каспи', halyk:'Халық', home:'Хоум Кредит', forte:'Форте', jusan:'Жусан', bcc:'ЦентрКредит', freedom:'Фридом', bereke:'Береке', otherBank:'банк', islamic:'Ислам банкі', mfoBig:'МҚҰ', mfoSmall:'МҚҰ', coll:'коллектор', pawn:'ломбард'};
+const JOBR = {official:'официально', gov:'официально (госслужба)', unofficial:'неофициально', pension:'пенсия', maternity:'декрет'};
+const dotRng = (a, b) => Math.round(a) === Math.round(b) ? fmtDot(a) : fmtDot(a) + '-' + fmtDot(b);
+function lawSvcKey(){ const f = facts(); const R = evalServices(f); return {f, R, k: +S.lawSvc || pickMain(R) || 6}; }
 function lawyerText(){
+  const {f, R, k} = lawSvcKey();
+  const r = R[k];
+  const out = [];
+  out.push('*' + SVR[k] + '*');
+  out.push('');
+  out.push('*Менеджер ' + MANAGER + '*');
+  const cityLevel = ['ast','alc','shy'].includes(S.obl);
+  const city = (S.city || '').trim();
+  out.push('Город: ' + (cityLevel ? (city || oblName(S.obl, true)) : [S.obl ? oblName(S.obl, true) + ' облысы' : '', city].filter(Boolean).join(', ')).replace(/ облысы облысы/, ' облысы'));
+  out.push('Есімі: ' + (S.name || '').trim());
+  out.push('Жасы: ' + (S.age || ''));
+  out.push('Неке: ' + (S.married === 'yes' ? 'бар' : S.married === 'no' ? 'жоқ' : ''));
+  out.push('18 толмаган бала саны: ' + f.minors.length + (f.minors.length ? ' (' + f.minors.map(a => (a === null ? '?' : a) + ' жас').join(', ') + ')' : ''));
+  const ps = propStats().list;
+  out.push('Мүлік саны: ' + (S.hasProp !== 'yes' || !ps.length ? 'жоқ' : ps.length + ' (' + ps.map(p => p.kind === 'otherP' ? (p.txt || 'басқа').trim() : PKZ[p.kind]).join(', ') + ')'));
+  let inc;
+  if (!S.job) inc = '';
+  else if (!working()) inc = 'жұмыс істемейді';
+  else inc = (JOBR[S.job] ? JOBR[S.job] + ' ' : '') + (f.va ? 'вахта, орташа айына ' : '') + fmtDot(f.inc);
+  f.incRows.forEach(x => inc += (inc ? ' + ' : '') + fmtDot(num(x.sum)) + (x.text ? ' (' + x.text.trim() + ')' : ''));
+  if ((S.incNote || '').trim() && working()) inc += (inc ? ' ' : '') + S.incNote.trim();
+  out.push('Оф айлығы: ' + inc);
+  out.push('Жұбайының айлыгы және ай сайынғы несиесі (неке болған жағдайда): ' + (S.married !== 'yes' ? 'жоқ'
+    : fmtDot(S.spWork === 'yes' ? f.spInc : 0) + (f.spLoans ? ' (кредитке ' + fmtDot(f.spLoans) + ((S.spBanks || '').trim() ? '. ' + S.spBanks.trim() : '') + ')' : '')));
+  out.push('Банк атаулары: ' + Array.from(new Set(f.loans.map(l => (l.nm && l.nm.trim()) || CREDK[l.cr] || ''))).filter(Boolean).join(', '));
+  out.push('Ай сайынғы төлемдері: ' + fmtDot(f.totalPay));
+  out.push('Общий кредит суммасы (пкб жіберу керек): ' + (f.total ? fmtDot(f.total) : ''));
+  const cost = f.costRows.map(x => (x.text || '').trim() + ' (' + fmtDot(x.sum) + (x.per === 'y' ? ' жылына' : '') + ')');
+  if (f.alimony) cost.push('алимент (' + fmtDot(f.alimony) + ')');
+  out.push('Шығындары (садик, кв и тд): ' + (cost.length ? cost.join(', ') : 'жоқ'));
+  let calc = '';
+  if (k === 6) calc = f.total ? fmtDot(Math.ceil(f.total / 60)) : '';
+  else if (k === 5) calc = '0';
+  else if (k === 4) calc = '-';
+  else if (r.after) calc = dotRng(r.after.lo, r.after.hi);
+  out.push('Есептеріңіз (60қа бөлінген айлығынан алынған и тд): ' + calc);
+  out.push('Кредит алу причинасы: ' + (S.purpose || '').trim());
+  return out.join('\n');
+}
+
+// ================= detailed calculation in Kazakh (goes to the text for me and to the backup) =================
+function calcKz(){
   const f = facts();
   const RK = withLang('kk', () => evalServices(f));
   const main = pickMain(RK);
   const k = +S.lawSvc || main || 6;
   const r = RK[k];
-  const c = S._id && findClient(S._id);
   const out = [];
-  out.push('*' + SVK[k][0] + '*');
-  out.push('*(' + SVK[k][1] + ')*');
-  out.push('*Менеджер ' + MANAGER + '*');
-  out.push('Код: ' + (c ? c.code : makeCode(new Date(), true) + ' (сақталмаған)'));
-  out.push('Облыс: ' + (oblName(S.obl, true) || '—'));
-  out.push('Елді мекен: ' + (S.city || '—'));
-  out.push('Есімі: ' + (S.name || '—'));
-  out.push('Жасы: ' + (S.age || '—'));
-  out.push('Неке: ' + (S.married === 'yes' ? 'бар' : S.married === 'no' ? 'жоқ' : '—'));
-  out.push('18 толмаған бала саны: ' + f.minors.length + (f.minors.length ? ' (' + f.minors.map(a => a === null ? 'жасы белгісіз' : a + ' жаста').join(', ') + ')' : ''));
-  const adults = Math.min(num(S.kids), 15) - f.minors.length;
-  if (adults > 0) out.push('18-ден асқан бала: ' + adults);
-  if (num(S.dep)) out.push('Асыраудағы басқа адамдар: ' + num(S.dep));
-  const ps = propStats().list;
-  out.push('Мүлік саны: ' + (S.hasProp === 'no' ? 'жоқ' : ps.length ? ps.length + ' — ' + ps.map(p => (p.kind === 'otherP' ? (p.txt || 'басқа') : PKZ[p.kind]) + ' (' + lblK(POWN, p.own).toLowerCase() + (p.pledged ? ', кепілде' : '') + (p.only ? ', жалғыз баспана' : '') + ')').join(', ') : '—'));
-  // income
-  if (!S.job) out.push('Жұмыс: —');
-  else if (isOfficial()) out.push('Оф айлығы' + (S.job === 'gov' ? ' (мемлекеттік қызмет)' : '') + ': ' + (f.va ? 'вахта ' + f.va.X + '/' + f.va.Y + (f.va.unit === 'd' ? ' күн' : ' ай') + ': ' + nz(f.va.pay) + ' : ' + (f.va.unit === 'd' ? '(' + f.va.X + ' + ' + f.va.Y + ') × 30' : '(' + f.va.X + ' + ' + f.va.Y + ')') + ' = ' + nz(f.inc) : nz(f.inc)));
-  else out.push('Жұмыс: ' + JOBK[S.job] + (working() ? ', табысы: ' + (f.va ? 'вахта ' + f.va.X + '/' + f.va.Y + ': ' + nz(f.va.pay) + ' : (' + f.va.X + ' + ' + f.va.Y + ')' + (f.va.unit === 'd' ? ' × 30' : '') + ' = ' + nz(f.inc) : nz(f.inc)) : ''));
-  if (S.married === 'yes') out.push('Жұбайының айлығы және ай сайынғы несиесі: ' + (S.spWork === 'yes' ? nz(f.spInc) : 'жұмыс істемейді') + ' (несиеге ' + nz(f.spLoans) + ')');
-  if (f.incRows.length) out.push('Басқа табыс: ' + f.incRows.map(x => nz(num(x.sum)) + (x.text ? ' (' + x.text + ')' : '')).join('; '));
-  if (S.asp) out.push('АӘК 6 ай қатарынан: иә');
-  if (f.alimony) out.push('Алимент: ' + (S.alim === 'pct' ? nz(f.inc) + ' × ' + num(S.alimVal) + '% = ' + nz(f.alimony) : nz(f.alimony)));
-  // loans
-  out.push('Банк атаулары: ' + (Array.from(new Set(f.loans.map(credNameK))).join(', ') || '—'));
-  out.push('Ай сайынғы төлемдері: ' + nz(f.totalPay) + (f.loans.length > 1 ? ' (' + f.loans.map(l => nz(num(l.pay))).join(' + ') + ')' : ''));
-  f.loans.forEach((l, i) => out.push('  ' + (S.loans.indexOf(l) + 1) + ') ' + credNameK(l) + ', ' + lblK(KIND, l.kind).toLowerCase() + ', айына ' + nz(num(l.pay)) + ', мерзімі өткен ' + num(l.od) + ' күн' + (num(l.debt) ? ', қалдық ' + nz(num(l.debt)) : '') + (isMfo(l) && num(l.amt) ? ', займ ' + nz(num(l.amt)) : '') + ', отсрочка: ' + lblK(DEF, l.def).toLowerCase()));
-  out.push('Жалпы несие сомасы (МКБ «Қысқаша кредиттік есеп»): ' + (f.total ? nz(f.total) : '—') + (S.gkb ? '' : ' (есеп әлі жіберілмеген)'));
-  out.push('Шығындары (балабақша, пәтер т.б.): ' + costsKz(f));
-  out.push('Кредит алу себебі: ' + (S.purpose || '—'));
-  out.push('Төлемеу себебі: ' + (S.reason === 'otherR' ? (S.reasonText || 'басқа') : radioTxt('reason', 'kk')));
-  if (S.loans.some(isMfo)) out.push('Анықтама: ' + ynK(S.proof));
-  if (f.anyOverdue) out.push('Соңғы төлем: ' + (S.lastPay ? fmtD(S.lastPay) + (f.lpM !== null && f.lpM >= 0 ? ' (' + f.lpM + ' ай бұрын)' : '') : '—') + (S.egov ? ', eGov-пен тексерілді' : '') + '; ең ұзақ мерзімі өту: ' + f.maxOd + ' күн');
-  out.push('Тізілім: ' + (S.reg === 'clean' ? 'таза' : S.reg === 'arrest' ? 'тыйым бар (' + radioTxt('arrType', 'kk') + ', ' + (S.arrDate ? fmtD(S.arrDate) : '—') + ', мүлік алынды ма: ' + ynK(S.arrTaken) + (S.arrWhat.length ? ', ' + S.arrWhat.map(w => Q('arrWhat').opts.find(o => o[0] === w)[1][1]).join(', ') : '') + (num(S.withhold) ? ', жалақыдан ' + num(S.withhold) + '%' : '') + ')' : 'тексерілмеген'));
-  if (docsVisible() && S.docs) out.push('Сот/нотариус құжаты: ' + radioTxt('docs', 'kk') + (S.docDate ? ' (' + fmtD(S.docDate) + ')' : ''));
-  out.push('ЖК/ЖШС: ' + radioTxt('biz', 'kk').toLowerCase() + '; 7 жылдағы банкроттық: ' + ynK(S.prior) + '; 3 жылдағы мәміле: ' + ynK(S.deals) + (S.dealsText ? ' (' + S.dealsText + ')' : ''));
-  if (S.married === 'yes') out.push('Жұбайының келісімі: ' + radioTxt('consent', 'kk'));
+  out.push('*' + SVK[k][0] + '* (' + k + '. ' + SVK[k][1] + ')');
   // calculation for the chosen service
-  out.push('');
-  out.push('*Есеп:*');
+  out.push('Есеп:');
   let newPayTxt = null, a = r.after;
   if (k === 6) {
-    out.push('Есептеріңіз (жалпы қарыз 60 айға бөлінеді): ' + nz(f.total) + ' : 60 = ' + nz(f.total / 60));
-    newPayTxt = nz(f.total / 60);
+    out.push('Есептеріңіз (жалпы қарыз 60 айға бөлінеді): ' + nz(f.total) + ' : 60 = ' + nz(Math.ceil(f.total / 60)) + ' (жоғары қарай дөңгелектелді)');
+    newPayTxt = nz(Math.ceil(f.total / 60));
   } else if (k === 2 && r.groups) {
     r.groups.forEach(g => out.push(g.name + ': ' + nz(g.pay) + ' : 2 = ' + nz(g.lo) + ' … ' + nz(g.hi) + (g.kaspi ? ' (6 айға дейін жеңілдік: ' + nz(g.pay) + ' : 4 = ' + nz(g.glo) + ' … ' + nz(g.ghi) + ')' : '')));
     if (r.groups.length && a) out.push('Төлем болады: ' + (r.moved === f.totalPay ? '' : nz(f.totalPay) + ' - ' + nz(r.moved) + ' + ' + rngP(r.lo, r.hi) + ' = ') + rngP(a.lo, a.hi));
@@ -1803,8 +2003,6 @@ function lawyerText(){
   r.lawyer.forEach(x => out.push('- ' + x));
   if (r.price.length) out.push('Бағасы: ' + r.price.join('; ') + (r.priceSum ? ' | барлығы ' + nz(r.priceSum) : '') + (r.priceUnknown ? ' + басшыдан нақтыла' : ''));
   if (r.paid.length) out.push('Клиент бізге емес төлейді: ' + r.paid.join('; '));
-  out.push('');
-  out.push('Ескертпелер: ' + (S.notes || '—'));
   return out.join('\n').replace(/−/g, '-');
 }
 const rngP = (a, b) => Math.round(a) === Math.round(b) ? nz(a) : nz(a) + ' … ' + nz(b);
@@ -1817,14 +2015,14 @@ function myText(c){
   const out = [];
   const yn = v => v === 'yes' ? tr(UI.yes) : v === 'no' ? tr(UI.no) : '—';
   const radio = k => radioTxt(k, L);
-  out.push((c ? c.code : makeCode(new Date(), true)) + ' | ' + fmtPhone(S.phone) + ' | ' + lbl(STAGES, S.stage || 'contact'));
-  out.push(tr(UI.mainH) + ': ' + (main ? tr(SV[main]) + ' (' + tr(UI[STL[R[main].st]]) + ')' : '—'));
+  out.push((c ? c.code : makeCode(new Date(), true)) + ' | ' + fmtPhone(S.phone) + ' | ' + stageLabel(S.stage));
+  out.push(tr(UI.mainH) + ': ' + (main ? svName(main) + ' (' + tr(UI[STL[R[main].st]]) + ')' : '—'));
   out.push('');
   out.push(tr(UI.sumAns) + ':');
   out.push('- ' + tr(['Имя / возраст','Есімі / жасы']) + ': ' + (S.name || '—') + ' / ' + (S.age || '—'));
   out.push('- ' + tr(['Город / область','Қала / облыс']) + ': ' + (S.city || '—') + ' / ' + (oblName(S.obl) || '—'));
-  out.push('- ' + tr(['Работа','Жұмыс']) + ': ' + radio('job') + (f.va ? ', ' + tr(['вахта','вахта']) + ' ' + f.va.X + '/' + f.va.Y + ' (' + (f.va.unit === 'd' ? tr(['дни','күн']) : tr(['месяцы','ай'])) + '), ' + fmt(f.va.pay) + ' ' + tr(['за вахту','вахтаға']) : '') + ', ' + tr(['доход в месяц','айлық табыс']) + ' ' + fmt(f.inc));
-  out.push('- ' + tr(['Брак','Неке']) + ': ' + yn(S.married) + (S.married === 'yes' ? '; ' + tr(['супруг(а)','жұбайы']) + ': ' + (S.spWork === 'yes' ? fmt(f.spInc) : tr(['не работает','жұмыс істемейді'])) + ', ' + tr(['кредиты','несие']) + ' ' + fmt(f.spLoans) + '; ' + tr(['согласие','келісім']) + ': ' + radio('consent') : ''));
+  out.push('- ' + tr(['Работа','Жұмыс']) + ': ' + radio('job') + (f.va ? ', ' + tr(['вахта','вахта']) + ' ' + f.va.X + '/' + f.va.Y + ' (' + (f.va.unit === 'd' ? tr(['дни','күн']) : tr(['месяцы','ай'])) + '), ' + fmt(f.va.pay) + ' ' + tr(['за вахту','вахтаға']) : '') + ', ' + tr(['доход в месяц','айлық табыс']) + ' ' + fmt(f.inc) + ((S.incNote || '').trim() ? ' (' + S.incNote.trim() + ')' : ''));
+  out.push('- ' + tr(['Брак','Неке']) + ': ' + yn(S.married) + (S.married === 'yes' ? '; ' + tr(['супруг(а)','жұбайы']) + ': ' + (S.spWork === 'yes' ? fmt(f.spInc) : tr(['не работает','жұмыс істемейді'])) + ', ' + tr(['кредиты','несие']) + ' ' + fmt(f.spLoans) + ((S.spBanks || '').trim() ? ' (' + S.spBanks.trim() + ')' : '') + '; ' + tr(['согласие','келісім']) + ': ' + radio('consent') : ''));
   out.push('- ' + tr(['Дети','Балалар']) + ': ' + (num(S.kids) || 0) + (num(S.kids) ? ' (' + S.kidAges.slice(0, Math.min(num(S.kids), 15)).map(a => a === '' || a === undefined ? '?' : a).join(', ') + ' ' + tr(['лет','жас']) + ')' : '') + '; ' + tr(['иждивенцы','асыраудағылар']) + ': ' + (num(S.dep) || 0) + (S.asp ? '; АСП 6 мес.' : ''));
   if (f.alimony) out.push('- ' + tr(['Алименты','Алимент']) + ': ' + fmt(f.alimony));
   if (f.incRows.length) out.push('- ' + tr(['Другие доходы','Басқа табыс']) + ': ' + f.incRows.map(x => fmt(num(x.sum)) + (x.text ? ' (' + x.text + ')' : '')).join('; '));
@@ -1845,7 +2043,7 @@ function myText(c){
   out.push(tr(UI.sumSvc) + ':');
   [1,2,3,4,5,6].forEach(k => {
     const r = R[k];
-    let line = ICON[r.st] + ' ' + tr(SV[k]) + ': ' + tr(UI[STL[r.st]]);
+    let line = ICON[r.st] + ' ' + svName(k) + ': ' + tr(UI[STL[r.st]]);
     if (r.after) line += ' | ' + tr(['платёж','төлем']) + ' ' + rng(r.after.lo, r.after.hi) + ', ' + tr(['остаток','қалдық']) + ' ' + rng(leftAfter(f, r.after.hi), leftAfter(f, r.after.lo));
     if (r.priceSum) line += ' | ' + tr(['цена','баға']) + ' ' + fmt(r.priceSum) + (r.priceUnknown ? ' + ?' : '');
     out.push(line);
@@ -1856,6 +2054,9 @@ function myText(c){
   });
   const mg = mergeCheck(f, R);
   if (mg) { out.push(''); out.push(tr(UI.mergeH).replace(/^\S+\s/, '') + ':'); mg.lines.forEach(x => out.push('   ' + x)); }
+  out.push('');
+  out.push(tr(['Подробный расчёт (KZ)','Толық есеп (KZ)']) + ':');
+  out.push(calcKz());
   out.push('');
   out.push(tr(UI.notesL) + ': ' + (S.notes || '—'));
   if (c) {
@@ -1900,10 +2101,18 @@ function saveClient(){
     S._id = c.id;
     try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
   }
+  if (String(S.stage).startsWith('x:')) S.stage = S.stage.slice(2).trim() ? 'x:' + S.stage.slice(2).trim() : 'contact';
   c.updated = now.toISOString(); c.stage = S.stage || 'contact'; c.phone = S.phone; c.name = S.name.trim();
+  // one "next call" per client: saving again moves it, never makes a copy
   let added = null;
-  if (S.nextAt) { added = {id: uid(), at: S.nextAt, text: S.nextText || '', done: false, fired: false}; c.tasks.push(added); S.nextAt = ''; S.nextText = ''; }
-  const d = clone(S); ['_id','nextAt','nextText','quick'].forEach(k => delete d[k]);
+  const at = S.nextOff ? '' : (S.nextAt || (FINAL_STAGES.includes(c.stage) ? '' : defNext()));
+  const nt = c.tasks.find(t => t.next && !t.done);
+  if (at) {
+    if (nt) { if (nt.at !== at || nt.text !== (S.nextText || '')) { nt.at = at; nt.text = S.nextText || ''; nt.fired = false; added = nt; } }
+    else if (!c.tasks.some(t => t.next && t.at === at)) { added = {id: uid(), at, text: S.nextText || '', done: false, fired: false, next: true}; c.tasks.push(added); }
+    S.nextAt = at;
+  } else if (nt && S.nextOff) c.tasks = c.tasks.filter(t => t !== nt);
+  const d = clone(S); ['_id','nextAt','nextText','nextOff','quick'].forEach(k => delete d[k]);
   c.data = d;
   saveDB(); dirty = false; save(); renderForm();
   toast(fill(tr(UI.saved), {c: c.code}) + (added ? '\n' + fill(tr(UI.taskAdded), {d: fmtDT(added.at)}) : ''));
@@ -1913,6 +2122,8 @@ function saveClient(){
 function openClient(c){
   S = normalize(clone(c.data || {}));
   S._id = c.id; S.stage = c.stage || 'contact'; S.phone = c.phone || S.phone; S.name = S.name || c.name || '';
+  const nt = (c.tasks || []).find(t => t.next && !t.done);
+  S.nextAt = nt ? nt.at : ''; S.nextText = nt ? nt.text : ''; S.nextOff = false;
   dirty = false; save(); closeOvl('crmBox'); renderForm(); window.scrollTo(0, 0);
 }
 window.addEventListener('storage', e => { if (e.key === DBKEY) { DB = loadDB(); updateBadge(); if (!$('#crmBox').classList.contains('hidden')) renderCrm(); } });
@@ -1984,42 +2195,57 @@ const nextTask = c => (c.tasks || []).filter(t => !t.done).sort((a, b) => a.at <
 function taskRow(c, t){
   const late = !t.done && new Date(t.at) < new Date();
   return '<div class="task' + (t.done ? ' done' : '') + '"><button type="button" data-tdone="' + c.id + '|' + t.id + '" title="' + esc(tr(UI.remDone)) + '">' + (t.done ? '↺' : '✓') + '</button>' +
-    '<div class="tx"><span class="' + (late ? 'late' : '') + '">' + esc(fmtDT(t.at)) + '</span> · <b>' + esc(c.code) + '</b>' + (t.text ? ' · ' + esc(t.text) : '') + '<small>' + esc(fmtPhone(c.phone)) + ' · ' + esc(lbl(STAGES, c.stage)) + '</small></div>' +
+    '<div class="tx"><span class="' + (late ? 'late' : '') + '">' + esc(fmtDT(t.at)) + '</span> · <b>' + esc(c.code) + '</b>' + (t.text ? ' · ' + esc(t.text) : '') + '<small>' + esc(fmtPhone(c.phone)) + ' · ' + esc(stageLabel(c.stage)) + '</small></div>' +
     '<button type="button" data-topen="' + c.id + '">→</button></div>';
 }
-function renderCrm(){
+function renderCrm(){ renderCrm0(); enhance($('#crmBox')); }
+function renderCrm0(){
   $('#crmTitle').textContent = CRM.tab === 'cal' ? tr(UI.calT) : tr(UI.clientsT);
   $('#crmTabs').innerHTML = '<button type="button" data-ctab="list" class="' + (CRM.tab !== 'cal' ? 'on' : '') + '">' + esc(tr(UI.clients)) + '</button><button type="button" data-ctab="cal" class="' + (CRM.tab === 'cal' ? 'on' : '') + '">' + esc(tr(UI.cal)) + '</button>';
   const body = $('#crmBody');
   if (CRM.tab === 'card') { const c = findClient(CRM.id); if (c) { body.innerHTML = cardHtml(c); return; } CRM.tab = 'list'; }
   if (CRM.tab === 'cal') { body.innerHTML = calHtml(); return; }
   body.innerHTML = '<div class="tools"><input type="search" id="crmQ" placeholder="' + esc(tr(UI.search)) + '" value="' + esc(CRM.q) + '">' +
-    '<select id="crmStage"><option value="">' + esc(tr(UI.allStages)) + '</option>' + optsOf(STAGES, CRM.stage) + '</select>' +
+    '<select id="crmStage"><option value="">' + esc(tr(UI.allStages)) + '</option>' + stageOpts(CRM.stage, false) + '</select>' +
     '<button type="button" id="expBtn">' + esc(tr(UI.exportB)) + '</button><button type="button" id="impBtn">' + esc(tr(UI.importB)) + '</button></div>' +
     '<div class="hint">' + esc(tr(UI.dataWarn)) + '</div><div id="crmTable"></div>';
   renderCrmTable();
 }
+// everything we know about a client, as one searchable line (KZ letters folded: Қайрат = Кайрат)
+const fold = s => String(s || '').toLowerCase().replace(/[әа]/g, 'а').replace(/ғ/g, 'г').replace(/қ/g, 'к').replace(/ң/g, 'н').replace(/ө/g, 'о').replace(/[ұү]/g, 'у').replace(/һ/g, 'х').replace(/і/g, 'и').replace(/ё/g, 'е');
+function hay(c){
+  const parts = [c.no, c.code, c.name, c.phone, fmtPhone(c.phone), '8' + c.phone, stageLabel(c.stage)];
+  const walk = v => { if (v == null) return; if (Array.isArray(v)) v.forEach(walk); else if (typeof v === 'object') Object.values(v).forEach(walk); else parts.push(v); };
+  walk(c.data);
+  const d = c.data || {};
+  (d.loans || []).forEach(l => parts.push(lbl(CRED, l.cr), CREDK[l.cr] || ''));
+  if (d.obl) parts.push(oblName(d.obl), oblName(d.obl, true));
+  (c.notes || []).forEach(n => parts.push(n.text));
+  (c.tasks || []).forEach(t => parts.push(t.text, fmtDT(t.at)));
+  return fold(parts.join(' | '));
+}
 function renderCrmTable(){
-  const q = normCity(CRM.q).replace(/\s/g, ''), qd = CRM.q.replace(/\D/g, '');
+  const words = fold(CRM.q).split(/\s+/).filter(Boolean);
   const list = DB.clients.filter(c => (!CRM.stage || c.stage === CRM.stage) &&
-    (!CRM.q || normCity(c.code + c.name).includes(q) || (qd && c.phone.includes(qd)))).sort((a, b) => (b.no || 0) - (a.no || 0));
+    (!words.length || (h => words.every(w => h.includes(w)))(hay(c)))).sort((a, b) => (b.no || 0) - (a.no || 0));
   const box = $('#crmTable'); if (!box) return;
   if (!DB.clients.length) { box.innerHTML = '<p>' + esc(tr(UI.noClients)) + '</p>'; return; }
   box.innerHTML = '<table class="cl"><tr><th>' + esc(tr(UI.thN)) + '</th><th>' + esc(tr(UI.thCode)) + '</th><th>' + esc(tr(UI.thPhone)) + '</th><th>' + esc(tr(UI.thStage)) + '</th><th>' + esc(tr(UI.thNext)) + '</th></tr>' +
     list.map(c => { const t = nextTask(c); const late = t && new Date(t.at) < new Date();
-      return '<tr class="rw" data-open="' + c.id + '"><td>' + (c.no || '') + '</td><td class="mono">' + esc(c.code) + '</td><td class="mono">' + esc(fmtPhone(c.phone)) + '</td><td>' + esc(lbl(STAGES, c.stage)) + '</td><td' + (late ? ' class="late"' : '') + '>' + (t ? esc(fmtDT(t.at)) + (t.text ? '<br><span class="hint">' + esc(t.text) + '</span>' : '') : '—') + '</td></tr>'; }).join('') + '</table>';
+      return '<tr class="rw" data-open="' + c.id + '"><td>' + (c.no || '') + '</td><td class="mono">' + esc(c.code) + '</td><td class="mono">' + esc(fmtPhone(c.phone)) + '</td><td>' + esc(stageLabel(c.stage)) + '</td><td' + (late ? ' class="late"' : '') + '>' + (t ? esc(fmtDT(t.at)) + (t.text ? '<br><span class="hint">' + esc(t.text) + '</span>' : '') : '—') + '</td></tr>'; }).join('') + '</table>';
 }
 function cardHtml(c){
   const info = withS(c.data || {}, () => { S._id = c.id; S.stage = c.stage; S.phone = c.phone; return myText(c); });
   const notes = c.notes.length ? c.notes.slice().reverse().map(n => '<div class="note">' + esc(n.text) + '<small>' + esc(fmtDT(n.t)) + '</small></div>').join('') : '<p class="hint">' + esc(tr(UI.noNotes)) + '</p>';
   const tasks = c.tasks.length ? c.tasks.slice().sort((a, b) => a.at < b.at ? -1 : 1).map(t => taskRow(c, t)).join('') : '<p class="hint">' + esc(tr(UI.noTasks)) + '</p>';
-  const def = isoLocal(new Date(Date.now() + 60 * 60000));
+  const def = defNext();
   return '<div class="cardh"><button type="button" data-ctab="list">' + esc(tr(UI.backH)) + '</button><span class="code">' + esc(c.code) + '</span>' +
-    '<select id="cStage" style="width:auto">' + optsOf(STAGES, c.stage) + '</select></div>' +
+    '<select id="cStage">' + stageOpts(c.stage, true) + '</select></div>' +
+    '<div class="addrow hidden" id="cStageBox"><input type="text" id="cStageText" data-ac="1" placeholder="' + esc(tr(UI.stageTextL)) + '"><button type="button" id="cStageOk">' + esc(tr(UI.ok)) + '</button></div>' +
     '<div class="hint">' + esc(fmtPhone(c.phone)) + ' · ' + esc(tr(UI.created)) + ' ' + esc(fmtDT(c.created)) + ' · ' + esc(tr(UI.updated)) + ' ' + esc(fmtDT(c.updated)) + '</div>' +
     '<div class="tools"><button type="button" class="pri" id="cOpen">' + esc(tr(UI.openForm)) + '</button><button type="button" id="cCopy">' + esc(tr(UI.copyMe)) + '</button><button type="button" id="cDel">' + esc(tr(UI.delC)) + '</button></div>' +
-    '<div class="cols"><div class="panel"><h3>' + esc(tr(UI.notesH)) + '</h3><div class="addrow"><textarea id="cNote" rows="2" placeholder="' + esc(tr(UI.notePh)) + '"></textarea><button type="button" id="cNoteAdd">' + esc(tr(UI.noteAdd)) + '</button></div>' + notes + '</div>' +
-    '<div class="panel"><h3>' + esc(tr(UI.tasksH)) + '</h3><div class="addrow t3"><input type="datetime-local" id="cTaskAt" value="' + def + '"><input type="text" id="cTaskText" placeholder="' + esc(tr(UI.taskPh)) + '"><button type="button" id="cTaskAdd">' + esc(tr(UI.taskAdd)) + '</button></div>' + tasks + '</div></div>' +
+    '<div class="cols"><div class="panel"><h3>' + esc(tr(UI.notesH)) + '</h3><div class="addrow"><textarea id="cNote" data-ac="1" rows="2" placeholder="' + esc(tr(UI.notePh)) + '"></textarea><button type="button" id="cNoteAdd">' + esc(tr(UI.noteAdd)) + '</button></div>' + notes + '</div>' +
+    '<div class="panel"><h3>' + esc(tr(UI.tasksH)) + '</h3><div class="addrow t3">' + dtHtml('cTaskDt', def, false) + '<input type="text" id="cTaskText" data-ac="1" placeholder="' + esc(tr(UI.taskPh)) + '"><button type="button" id="cTaskAdd">' + esc(tr(UI.taskAdd)) + '</button></div>' + tasks + '</div></div>' +
     '<div class="panel" style="margin-top:12px"><h3>' + esc(tr(UI.infoH)) + '</h3><pre class="txt">' + esc(info) + '</pre></div>';
 }
 function calHtml(){
@@ -2080,7 +2306,13 @@ $('#crmBox').addEventListener('click', e => {
     CRM.tab = 'list'; renderCrm(); toast(tr(UI.deleted)); return;
   }
   if (t.id === 'cNoteAdd') { const v = $('#cNote').value.trim(); if (!v) return; DB = loadDB(); const x = findClient(c.id); x.notes.push({t: new Date().toISOString(), text: v}); x.updated = new Date().toISOString(); saveDB(); renderCrm(); return; }
-  if (t.id === 'cTaskAdd') { const at = $('#cTaskAt').value; if (!at) return; DB = loadDB(); const x = findClient(c.id); x.tasks.push({id: uid(), at, text: $('#cTaskText').value.trim(), done: false, fired: false}); saveDB(); renderCrm(); toast(fill(tr(UI.taskAdded), {d: fmtDT(at)})); askNotify(); return; }
+  if (t.id === 'cStageOk') {
+    const v = $('#cStageText').value.trim(); if (!v) return;
+    DB = loadDB(); const x = findClient(c.id); x.stage = 'x:' + v; x.updated = new Date().toISOString(); saveDB();
+    if (S._id === c.id) { S.stage = x.stage; save(); renderForm(); }
+    renderCrm(); return;
+  }
+  if (t.id === 'cTaskAdd') { const at = dtValue($('#cTaskDt')); if (!at) return; DB = loadDB(); const x = findClient(c.id); x.tasks.push({id: uid(), at, text: $('#cTaskText').value.trim(), done: false, fired: false}); saveDB(); renderCrm(); toast(fill(tr(UI.taskAdded), {d: fmtDT(at)})); askNotify(); return; }
 });
 $('#crmBox').addEventListener('input', e => {
   if (e.target.id === 'crmQ') { CRM.q = e.target.value; renderCrmTable(); }
@@ -2088,44 +2320,155 @@ $('#crmBox').addEventListener('input', e => {
 $('#crmBox').addEventListener('change', e => {
   if (e.target.id === 'crmStage') { CRM.stage = e.target.value; renderCrmTable(); }
   if (e.target.id === 'cStage') {
+    if (e.target.value === 'x:') { $('#cStageBox').classList.remove('hidden'); $('#cStageText').focus(); return; }
     DB = loadDB(); const c = findClient(CRM.id); if (!c) return;
     c.stage = e.target.value; c.updated = new Date().toISOString(); saveDB();
-    if (S._id === c.id) { S.stage = c.stage; save(); const s = $('select[data-k=stage]'); if (s) s.value = c.stage; }
+    if (S._id === c.id) { S.stage = c.stage; save(); renderForm(); }
     renderCrm();
   }
 });
 
-// ================= backup =================
-function exportDB(){
+// ================= backup: one HTML file, readable in any browser, restorable in the app =================
+const BK_START = '<script type="application/json" id="adal-backup">', BK_END = '</' + 'script>';
+function backupHtml(){
   DB = loadDB();
-  const blob = new Blob([JSON.stringify({app: 'adal-crm', v: 1, exported: new Date().toISOString(), seq: DB.seq, clients: DB.clients}, null, 1)], {type: 'application/json'});
-  const a = document.createElement('a');
   const d = new Date();
-  a.href = URL.createObjectURL(blob);
-  a.download = 'adal-klienty-' + String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()) + '.json';
+  const data = {app: 'adal-crm', v: 1, exported: d.toISOString(), seq: DB.seq, clients: DB.clients};
+  const list = DB.clients.slice().sort((a, b) => (a.no || 0) - (b.no || 0));
+  const e = esc;
+  const rows = list.map(c => { const t = nextTask(c); const dd = c.data || {};
+    return '<tr><td>' + (c.no || '') + '</td><td><a href="#c' + e(c.id) + '" onclick="document.getElementById(\'c' + e(c.id) + '\').open=true">' + e(c.code) + '</a></td><td>' + e(c.name || '') + '</td><td>' + e(fmtPhone(c.phone)) + '</td><td>' + e(stageLabel(c.stage)) + '</td><td>' + e(dd.city || '') + '</td><td style="text-align:right">' + (num(dd.total) ? fmt(num(dd.total)) : '') + '</td><td>' + (t ? e(fmtDT(t.at)) : '') + '</td></tr>'; }).join('');
+  const cards = list.map(c => {
+    const txt = withS(c.data || {}, () => { S._id = c.id; S.stage = c.stage; S.phone = c.phone; return myText(c); });
+    const law = withS(c.data || {}, () => lawyerText());
+    return '<details id="c' + e(c.id) + '"><summary><b>' + (c.no || '') + '. ' + e(c.code) + '</b> · ' + e(fmtPhone(c.phone)) + ' · ' + e(stageLabel(c.stage)) + '</summary>' +
+      '<h4>' + e(tr(['Данные и расчёт','Деректер және есеп'])) + '</h4><pre>' + e(txt) + '</pre><h4>' + e(tr(['Текст юристу','Заңгерге мәтін'])) + '</h4><pre>' + e(law) + '</pre></details>';
+  }).join('');
+  const json = JSON.stringify(data).replace(/</g, '\\u003c');
+  return '<!DOCTYPE html><html lang="' + (L === 'ru' ? 'ru' : 'kk') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<title>ADAL QYZMET — ' + e(tr(['клиенты','клиенттер'])) + ' ' + fmtD(isoDay(d)) + '</title><style>body{font:15px/1.45 system-ui,sans-serif;margin:0;padding:14px;background:#f4f2ee;color:#17202a}h1{font-size:19px;margin:0 0 4px;color:#0f5f5c}' +
+    '.n{background:#fff2d1;border-radius:8px;padding:8px 10px;margin:10px 0}table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}td,th{border-bottom:1px solid #d8d3ca;padding:6px;text-align:left;vertical-align:top}th{font-size:12.5px;color:#5d6875}' +
+    'details{background:#fff;border:1px solid #d8d3ca;border-radius:10px;margin:8px 0;padding:8px 10px}summary{cursor:pointer}pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,Consolas,monospace;margin:4px 0}h4{margin:10px 0 4px;color:#0f5f5c}a{color:#0f5f5c}' +
+    '.wrap{overflow:auto}</style></head><body><h1>ADAL QYZMET — ' + e(tr(['резервная копия клиентов','клиенттердің сақтық көшірмесі'])) + '</h1>' +
+    '<div>' + e(fmtDT(d.toISOString())) + ' · ' + e(tr(['клиентов','клиент'])) + ': <b>' + list.length + '</b></div>' +
+    '<div class="n">' + e(tr(['Как восстановить: открой приложение → 👥 Клиенты → «⬆️ Восстановить из копии» → выбери этот файл. Все клиенты, заметки и напоминания вернутся. В этом файле ВСЕ клиенты на момент копии: старые копии можно удалить.',
+      'Қалай қалпына келтіру: қосымшаны аш → 👥 Клиенттер → «⬆️ Көшірмеден қалпына келтіру» → осы файлды таңда. Барлық клиент, жазба және еске салу қайтады. Бұл файлда көшірме кезіндегі БАРЛЫҚ клиент бар: ескі көшірмелерді өшіруге болады.'])) + '</div>' +
+    '<div class="wrap"><table><tr><th>№</th><th>' + e(tr(UI.thCode)) + '</th><th>' + e(tr(['Имя','Есімі'])) + '</th><th>' + e(tr(UI.thPhone)) + '</th><th>' + e(tr(UI.thStage)) + '</th><th>' + e(tr(['Город','Қала'])) + '</th><th>' + e(tr(['Общий долг','Жалпы қарыз'])) + '</th><th>' + e(tr(UI.thNext)) + '</th></tr>' + rows + '</table></div>' +
+    cards + BK_START + json + BK_END + '</body></html>';
+}
+function exportDB(){
+  const html = backupHtml();
+  const d = new Date();
+  const name = 'ADAL-klienty-' + isoDay(d) + '_' + pad(d.getHours()) + '-' + pad(d.getMinutes()) + '.html';
+  const blob = new Blob([html], {type: 'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  SET.lastBackup = d.toISOString(); saveSet();
+  toast(tr(['Копия сохранена в «Загрузки»: ','Көшірме «Жүктеулер» қалтасына сақталды: ']) + name);
+}
+function parseBackup(text){
+  const i = text.indexOf(BK_START);
+  if (i >= 0) { const j = text.indexOf(BK_END, i); return JSON.parse(text.slice(i + BK_START.length, j)); }
+  return JSON.parse(text);   // older .json copies
+}
+function importBackup(text){
+  const d = parseBackup(text);
+  if (!d || !Array.isArray(d.clients)) throw new Error('bad');
+  DB = loadDB(); let a = 0, b = 0;
+  d.clients.forEach(c => {
+    if (!c || !c.id || !c.code) return;
+    c.notes = c.notes || []; c.tasks = c.tasks || [];
+    const cur = findClient(c.id);
+    if (!cur) { DB.clients.push(c); a++; }
+    else if ((c.updated || '') > (cur.updated || '')) { Object.assign(cur, c); b++; }
+  });
+  DB.seq = Math.max(DB.seq || 0, d.seq || 0, ...DB.clients.map(c => c.no || 0));
+  saveDB();
+  return {a, b};
 }
 $('#importFile').addEventListener('change', e => {
   const file = e.target.files && e.target.files[0]; if (!file) return;
   const rd = new FileReader();
   rd.onload = () => {
-    try {
-      const d = JSON.parse(rd.result);
-      if (!d || !Array.isArray(d.clients)) throw new Error('bad');
-      DB = loadDB(); let a = 0, b = 0;
-      d.clients.forEach(c => {
-        if (!c || !c.id || !c.code) return;
-        const cur = findClient(c.id);
-        if (!cur) { DB.clients.push(c); a++; }
-        else if ((c.updated || '') > (cur.updated || '')) { Object.assign(cur, c); b++; }
-      });
-      DB.seq = Math.max(DB.seq || 0, d.seq || 0, ...DB.clients.map(c => c.no || 0));
-      saveDB(); renderCrm(); toast(fill(tr(UI.imported), {a, b}));
-    } catch (err) { toast(tr(UI.importErr), 'rem'); }
+    try { const r = importBackup(String(rd.result)); renderCrm(); toast(fill(tr(UI.imported), r)); }
+    catch (err) { toast(tr(UI.importErr), 'rem'); }
     e.target.value = '';
   };
   rd.readAsText(file);
+});
+
+// ================= autocorrect: Kazakh words typed with Russian letters, Russian typos =================
+// Dictionaries live next to the app on the site (folder ac/) and are cached for offline use.
+// Rules (owner 14.12.2026): after a correction, erasing in that field turns autocorrect off for it;
+// once the field is emptied completely and left, autocorrect works there again.
+const AC_BASE = /github\.io$/.test(location.hostname) ? new URL('ac/', location.href).href : 'https://khran-5555.github.io/a-s/ac/';
+const AC_STATE = {};
+let acW = null, acSeq = 0;
+const acWait = new Map();
+const isAC = el => !!(el && el.dataset && el.dataset.ac === '1');
+const acKey = el => el.dataset.k || (el.dataset.arr ? el.dataset.arr + '|' + el.dataset.i + '|' + el.dataset.f : el.id || 'x');
+const acState = el => AC_STATE[acKey(el)] || (AC_STATE[acKey(el)] = {off: false, fixed: false});
+function acStart(w){
+  acW = w;
+  w.onmessage = e => { const m = e.data; if (m.type === 'fix') { const cb = acWait.get(m.id); acWait.delete(m.id); if (cb) cb(m.out); } else if (m.type === 'fail') acW = false; };
+  w.onerror = () => { acW = false; };
+  w.postMessage({type: 'init', base: AC_BASE});
+}
+function acWorker(){
+  if (acW !== null) return;
+  acW = 'loading';
+  try {
+    if (new URL(AC_BASE).origin === location.origin) acStart(new Worker(AC_BASE + 'ac-worker.js'));
+    else fetch(AC_BASE + 'ac-worker.js').then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(t => acStart(new Worker(URL.createObjectURL(new Blob([t], {type: 'text/javascript'}))))).catch(() => { acW = false; });
+  } catch (e) { acW = false; }
+}
+const AC_LETTER = /[а-яёА-ЯЁәғқңөұүһіӘҒҚҢӨҰҮҺІiI]/;
+function acCheck(el, end){
+  if (!acW || acW === 'loading') return;
+  const v = el.value;
+  let start = end;
+  while (start > 0 && AC_LETTER.test(v[start - 1])) start--;
+  const word = v.slice(start, end);
+  if (word.length < 2 || /[a-hj-zA-HJ-Z0-9]/.test(v.slice(Math.max(0, start - 1), end + 1))) return;
+  const id = ++acSeq;
+  acWait.set(id, out => {
+    if (!out || out === word) return;
+    const apply = () => {
+      if (el.value.slice(start, end) !== word) return;
+      const st = acState(el); if (st.off) return;
+      const caret = el.selectionStart, delta = out.length - word.length;
+      el._acBusy = true;
+      el.value = el.value.slice(0, start) + out + el.value.slice(end);
+      if (document.activeElement === el && caret != null) { const c = caret >= end ? caret + delta : caret; try { el.setSelectionRange(c, c); } catch (x) {} }
+      st.fixed = true;
+      el.dispatchEvent(new Event('input', {bubbles: true}));
+      el._acBusy = false;
+    };
+    if (el._composing) el._acPending = apply; else apply();
+  });
+  acW.postMessage({type: 'fix', id, word, text: v});
+}
+document.addEventListener('focusin', e => { if (isAC(e.target)) acWorker(); });
+document.addEventListener('compositionstart', e => { if (isAC(e.target)) e.target._composing = true; });
+document.addEventListener('compositionend', e => { const el = e.target; if (!isAC(el)) return; el._composing = false; if (el._acPending) { const f = el._acPending; el._acPending = null; f(); } });
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (!isAC(el) || el._acBusy) return;
+  const st = acState(el), it = e.inputType || '';
+  if (it.indexOf('delete') === 0) { if (st.fixed) st.off = true; return; }
+  if (st.off || e.isComposing) return;
+  const pos = el.selectionStart;
+  if (pos == null || pos < 1) return;
+  if (/[\s.,;:!?()"«»\/+]/.test(el.value[pos - 1])) acCheck(el, pos - 1);
+}, true);
+document.addEventListener('focusout', e => {
+  const el = e.target; if (!isAC(el)) return;
+  const st = acState(el);
+  if (!el.value.trim()) { st.off = false; st.fixed = false; return; }
+  if (!st.off) acCheck(el, el.value.length);
 });
 
 // ================= buttons =================
@@ -2138,6 +2481,16 @@ async function copyText(txt, btn, label){
   if (btn) { btn.textContent = tr(UI.copied); setTimeout(() => { btn.textContent = label; }, 1500); }
 }
 $('#lang-ru').onclick = () => { L = 'ru'; SET.lang = L; saveSet(); renderForm(); refreshCrm(); };
+function togglePop(id){ const p = $('#' + id), open = p.classList.contains('hidden'); $$('.pop').forEach(x => x.classList.add('hidden')); if (open) p.classList.remove('hidden'); }
+$('#tocBtn').onclick = e => { e.stopPropagation(); togglePop('tocPop'); };
+$('#infoBtn').onclick = e => { e.stopPropagation(); togglePop('infoPop'); };
+$('#tocPop').onclick = e => {
+  const a = e.target.closest('[data-toc]'); if (!a) return;
+  e.preventDefault(); $('#tocPop').classList.add('hidden');
+  const el = a.dataset.toc === 'res' ? $('aside') : document.querySelector('section[data-step="' + a.dataset.toc + '"]');
+  if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+};
+document.addEventListener('click', e => { if (!e.target.closest('.pop') && !e.target.closest('#tocBtn,#infoBtn')) $$('.pop').forEach(x => x.classList.add('hidden')); });
 $('#lang-kk').onclick = () => { L = 'kk'; SET.lang = L; saveSet(); renderForm(); refreshCrm(); };
 $('#themeBtn').onclick = () => { SET.theme = SET.theme === 'dark' ? 'light' : 'dark'; saveSet(); renderHeader(); };
 $('#yearBtn').onclick = () => { applyYear(YEAR === 2026 ? 2027 : 2026); SET.year = YEAR; saveSet(); renderForm(); };
@@ -2175,6 +2528,7 @@ document.addEventListener('click', e => {
 });
 
 renderForm();
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 checkReminders();
 setInterval(checkReminders, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
