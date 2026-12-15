@@ -1,7 +1,7 @@
 // Offline cache for the cheat sheet. Bump VERSION after every change of index.html.
 // Autocorrect dictionaries (ac/) live in their own cache AC: bump AC only when ac/ files change.
-const VERSION = 'adal-v6';
-const AC = 'adal-ac-1';
+const VERSION = 'adal-v7';
+const AC = 'adal-ac-2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
