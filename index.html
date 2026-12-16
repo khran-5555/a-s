@@ -160,7 +160,12 @@ pre.txt{white-space:pre-wrap;font:13px/1.45 ui-monospace,Consolas,monospace;marg
 .toast.rem{border-color:var(--no)}
 .toast .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .toast .acts button{padding:5px 10px;font-size:13.5px}
-#summary{min-height:200px;font:13px/1.4 ui-monospace,Consolas,monospace;margin-top:8px}
+#calcBar{position:fixed;z-index:70;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:5px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#calcBar.hidden{display:none}
+#calcBar button{min-width:44px;min-height:40px;padding:4px 8px;font-size:20px;font-weight:700;justify-content:center;box-shadow:0 2px 0 var(--line)}
+#calcRes{font-weight:700;font-size:16px;padding:0 6px;color:var(--ok)}
+#calcBar.bad #calcRes{color:var(--no)}
+#summary{min-height:200px;overflow:hidden;resize:none;font:13px/1.4 ui-monospace,Consolas,monospace;margin-top:8px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .actions select{width:100%;min-width:0;max-width:100%;flex:1 1 200px}
 #cStage{max-width:100%}
@@ -383,6 +388,10 @@ const UI = {
   afterH:['📉 До и после услуги (в месяц)','📉 Қызметке дейін және кейін (айына)'],
   nowC:['Сейчас','Қазір'], afterC:['После','Кейін'],
   rPay:['Платежи по кредитам','Несие төлемдері'], rLeft:['Остаётся семье','Отбасына қалады'], rDrop:['Платёж меньше на','Төлем азаяды'],
+  rIncOwn:['Доход клиента','Клиент табысы'], rLeftOwn:['Остаётся клиенту','Клиентке қалады'], pmOwnL:['Прожиточный минимум (клиент, дети, иждивенцы)','Күнкөріс деңгейі (клиент, балалар, асыраудағылар)'],
+  thLoan:['Кредит','Несие'], th6:['До 6 мес.','6 айға дейін'], totBanks:['Вместе по этим кредитам','Осы несиелер бойынша барлығы'],
+  otherLoans:['Другие кредиты (не меняются)','Басқа несиелер (өзгермейді)'], allPays:['Все платежи','Барлық төлем'],
+  payH:['📉 Платежи до и после (в месяц)','📉 Төлем дейін және кейін (айына)'],
   rInc:['Доход семьи','Отбасы табысы'], rExp:['Расходы','Шығындар'], rPm:['Прожиточный минимум','Күнкөріс деңгейі'],
   needInc:['Не хватает дохода: {x} тг/мес. Чтобы подойти, доход семьи должен быть больше на эту сумму.','Табыс жетпейді: айына {x} тг. Келу үшін отбасы табысы осы сомаға көп болуы керек.'],
   graceL:['Первые до 6 мес. (льгота Kaspi)','Алғашқы 6 айға дейін (Kaspi жеңілдігі)'],
@@ -410,6 +419,10 @@ const UI = {
   codeNew:['Код появится после сохранения: {c}','Код сақтағаннан кейін шығады: {c}'], codeL:['Код клиента','Клиент коды'],
   clientsT:['Клиенты','Клиенттер'], calT:['Календарь звонков','Қоңырау күнтізбесі'],
   search:['Поиск: имя, телефон, 4 цифры, город, банк, заметки…','Іздеу: есім, телефон, 4 сан, қала, банк, жазба…'], allStages:['Все этапы','Барлық кезең'],
+  sortL:['Порядок','Реттеу'],
+  sortNew:['Новые сверху','Жаңалары жоғарыда'], sortOld:['Старые сверху','Ескілері жоғарыда'], sortUpd:['Недавно изменённые','Жақында өзгертілген'],
+  sortNext:['Ближайший звонок','Жақын қоңырау'], sortName:['По имени А–Я','Есімі бойынша А–Я'], sortStage:['По этапу','Кезең бойынша'],
+  offerQ:['Какую услугу предлагаю (если уже знаю)','Қай қызметті ұсынамын (білсем)'],
   thN:['№','№'], thCode:['Код','Код'], thPhone:['Телефон','Телефон'], thStage:['Этап','Кезең'], thNext:['Следующий звонок','Келесі қоңырау'],
   noClients:['Клиентов пока нет. Заполни форму и нажми «Сохранить».','Клиент әзірге жоқ. Форманы толтырып, «Сақтау» бас.'],
   exportB:['⬇️ Резервная копия','⬇️ Сақтық көшірме'], importB:['⬆️ Восстановить из копии','⬆️ Көшірмеден қалпына келтіру'],
@@ -617,6 +630,7 @@ const STEPS = [
   {k:'phone', type:'phone', req:true, l:['Телефон клиента','Клиент телефоны']},
   {k:'code', type:'code'},
   {k:'stage', type:'stage', l:['Этап','Кезең']},
+  {k:'offer', type:'offer', l:UI.offerQ},
   {k:'stageText', type:'stagetext', ac:true, show:() => String(S.stage || '').startsWith('x:'), l:UI.stageTextL},
   {k:'nextAt', type:'next', l:['Следующий звонок (напоминание появится в приложении)','Келесі қоңырау (еске салу қосымшада шығады)']},
   {k:'nextText', type:'text', ac:true, show:() => !S.nextOff, l:['Что сделать при звонке','Қоңырауда не істеу керек']},
@@ -780,11 +794,19 @@ function facts(){
   const anyOverdue = loans.some(l => num(l.od) > 0);
   const debtTypes = loans.some(l => isBank(l) || isMfo(l) || l.cr === 'coll') || has('types','bank') || has('types','mfo') || has('types','coll');
   const base = famInc - expenses - pmFam;     // what is left for loans
+  // owner 16.12.2026 (restoration): first the client alone (own income, alimony, family costs, minimum for client, kids, dependants),
+  // the spouse's income, loans and minimum are added only if that is not enough
+  const pmSp = married ? PM : 0, pmOwn = pmFam - pmSp;
+  const ownInc = inc + otherInc, ownExp = alimony + costsM;
+  const baseOwn = ownInc - ownExp - pmOwn;
   return {loans, totalPay, sumRows, total, va, inc, spInc, spLoans, incRows, otherInc, famInc, alimony, costRows, costsM, expenses,
     pmItems, pmFam, people: pmItems.length, minors, maxOd, lpM, arrM, anyOverdue, debtTypes, base,
-    arrest: S.reg === 'arrest', before: base - totalPay};
+    arrest: S.reg === 'arrest', before: base - totalPay, married, pmSp, pmOwn, ownInc, ownExp, baseOwn};
 }
 const leftAfter = (f, pay) => f.base - pay;
+// budget a service is counted on: restoration may use the client alone; optimization and new schedule use no budget at all
+const svcBase = (f, r) => r && r.scope === 'own' ? f.baseOwn : f.base;
+function svcLeft(f, r){ if (!r || !r.after || r.noBudget) return null; const b = svcBase(f, r); return {lo: b - r.after.hi, hi: b - r.after.lo}; }
 
 // ================= texts: tips =================
 const T = {
@@ -1003,12 +1025,15 @@ const X = {
   p1Row:['Займ №{n} ({a} тг): {p}','№{n} займ ({a} тг): {p}'],
   p1Cnt:['{c} займов: по {p} за каждый','{c} займ: әрқайсысы {p}'],
   // 2 optimization
-  s2None:['Нет потребительских кредитов в банке без просрочки 90+.','Банкте 90+ өтпеген тұтынушылық несие жоқ.'],
+  s2None:['Нет потребительских кредитов в банках второго уровня без просрочки 90+.','Екінші деңгейлі банктерде 90+ өтпеген тұтынушылық несие жоқ.'],
+  s2Only:['📘 Только потребительские кредиты в банках второго уровня. Не входят авто, ипотека, залог, ИП, исламский банк и МФО.','📘 Тек екінші деңгейлі банктердегі тұтынушылық несие. Авто, ипотека, кепіл, ЖК, ислам банкі және МҚҰ кірмейді.'],
+  s2Tot:['Вместе по этим банкам: сейчас {p} → будет {r} тг/мес.','Осы банктер бойынша барлығы: қазір {p} → болады {r} тг/ай'],
+  s2TotG:['Вместе по этим банкам: сейчас {p} → первые 6 мес. {g} → потом {r} тг/мес.','Осы банктер бойынша барлығы: қазір {p} → алғашқы 6 ай {g} → кейін {r} тг/ай'],
   s2Excl:['📘 Не входят: №{n} (авто, ипотека, залог, ИП или исламский банк).','📘 Кірмейді: №{n} (авто, ипотека, кепіл, ЖК не ислам банкі).'],
   s2To3:['№{n}: просрочка 90+, идёт в Новый график.','№{n}: 90+ өткен, Жаңа графикке кетеді.'],
   s2Near:['№{n}: до 90 дней осталось {d} дн. Можно подождать и делать Новый график.','№{n}: 90 күнге {d} күн қалды. Күтіп, Жаңа график жасауға болады.'],
-  s2Bank:['{b}: платёж {p} → {r} тг/мес.','{b}: төлем {p} → {r} тг/ай'],
-  s2Kaspi:['{b}: до 6 мес. льготный {g} тг/мес., потом {r} тг/мес.','{b}: 6 айға дейін жеңілдік {g} тг/ай, кейін {r} тг/ай'],
+  s2Bank:['{b}: сейчас {p} → будет {r} тг/мес.','{b}: қазір {p} → болады {r} тг/ай'],
+  s2Kaspi:['{b}: сейчас {p} → до 6 мес. {g} тг/мес. → потом {r} тг/мес.','{b}: қазір {p} → 6 айға дейін {g} тг/ай → кейін {r} тг/ай'],
   s2Term:['Срок по каждому банку станет длиннее до 1 года (бывает 2 мес., бывает 10).','Әр банк бойынша мерзім 1 жылға дейін ұзарады (2 ай да, 10 ай да болуы мүмкін).'],
   s2Sep:['📘 Каждый банк: отдельный график и отдельное заявление.','📘 Әр банк: жеке график және жеке өтініш.'],
   s2Over:['Даже после снижения платежей семье не хватает (доход минус расходы и прожиточный минимум): смотри Восстановление и сколько дохода не хватает.','Төлем азайғаннан кейін де отбасына жетпейді (табыс минус шығын мен күнкөріс деңгейі): Қалпына келтіруді және қанша табыс жетпейтінін қара.'],
@@ -1061,8 +1086,11 @@ const X = {
   // 6 restoration
   s6Job:['📘 Нужна официальная работа с пенсионными отчислениями.','📘 Зейнетақы аударымы бар ресми жұмыс керек.'],
   s6Biz:['📘 Есть ИП или ТОО.','📘 ЖК не ЖШС бар.'],
-  s6Calc:['Долг {d} : 60 = {p} тг/мес. Семье останется: {l} тг.','Қарыз {d} : 60 = {p} тг/ай. Отбасына қалады: {l} тг.'],
-  s6Ok:['По расчёту хватает.','Есеп бойынша жетеді.'],
+  s6Calc:['Долг {d} : 60 = {p} тг/мес.','Қарыз {d} : 60 = {p} тг/ай.'],
+  s6Own:['Сам клиент: доход {i} − расходы {e} − прожиточный минимум {pm} − платёж {p} = {l} тг.','Клиенттің өзі: табыс {i} − шығын {e} − күнкөріс деңгейі {pm} − төлем {p} = {l} тг.'],
+  s6OkOwn:['Своего дохода клиента хватает: супруг(а) не нужен(а).','Клиенттің өз табысы жетеді: жұбайы керек емес.'],
+  s6Sp:['Своего не хватает, подключаем супруга(у): {l0} + доход {si} − его/её кредиты {sl} − минимум {pm} = {l} тг.','Өзінікі жетпейді, жұбайын қосамыз: {l0} + табысы {si} − несиесі {sl} − күнкөріс {pm} = {l} тг.'],
+  s6OkSp:['С доходом супруга(и) хватает.','Жұбайының табысымен жетеді.'],
   s6Short:['Не хватает {x} тг в месяц. Чтобы подойти, доход семьи должен быть больше на {x} тг (официальная подработка, доход супруга(и), другие доходы). Спроси клиента.','Айына {x} тг жетпейді. Келу үшін отбасы табысы {x} тг көп болуы керек (ресми қосымша жұмыс, жұбайының табысы, басқа табыс). Клиенттен сұра.'],
   s6PayLow:['📘 В заметках: услуга для тех, у кого платёж больше зарплаты. Здесь платёж меньше: уточни у юриста.','📘 Жазбаларда: қызмет төлемі жалақыдан асқандарға. Мұнда төлем аз: заңгерден нақтыла.'],
   s6Props:['📘 Имущества больше, чем 1 квартира и 1 машина: на анализ юристу.','📘 1 пәтер мен 1 көліктен көп мүлік: заңгерге талдауға.'],
@@ -1125,7 +1153,7 @@ function evalServices(f){
       if (noInc && S.job) stops.push(xx('s1NoInc'));
       const ok = [], chk = [];
       mf.forEach(x => {
-        if (isMfoOpt(x.l)) { ok.push(x); r.why.push(xx('s1ToOpt', {n: x.n})); }
+        if (isMfoOpt(x.l)) ok.push(x);
         else if (x.od > 180) r.why.push(xx('s1Old', {n: x.n}));
         else if (x.od > 90) { chk.push(x); r.why.push(xx('s1Mid', {n: x.n})); }
         else if (x.od === 0) { chk.push(x); r.why.push(xx('s1Zero', {n: x.n})); }
@@ -1172,7 +1200,9 @@ function evalServices(f){
   // ---------- 2. Optimization ----------
   { const r = mk(); R[2] = r;
     const bankRows = rows.filter(x => isBank(x.l));
-    const elig = bankRows.filter(x => x.l.cr !== 'islamic' && isCons(x.l)).concat(rows.filter(x => isMfoOpt(x.l)));
+    // owner 16.12.2026: only consumer loans in banks of the second level (no auto, mortgage, pledge, MFO); no living costs, only payments before and after
+    const elig = bankRows.filter(x => x.l.cr !== 'islamic' && isCons(x.l));
+    r.noBudget = true;
     const excl = bankRows.filter(x => !elig.includes(x));
     const now = elig.filter(x => x.od < 90), to3 = elig.filter(x => x.od >= 90);
     if (!rows.length) r.miss.push(xx('mLoans'));
@@ -1182,13 +1212,14 @@ function evalServices(f){
     } else {
       r.st = 'yes';
       if (excl.length) r.lines.push(xx('s2Excl', {n: excl.map(x => x.n).join(', ')}));
+      if (rows.some(x => isMfo(x.l))) r.lines.push(xx('s2Only'));
       to3.forEach(x => r.lines.push(xx('s2To3', {n: x.n})));
       const near = now.filter(x => x.od >= 60);
       near.forEach(x => { r.why.push(xx('s2Near', {n: x.n, d: 90 - x.od})); });
       if (near.length && near.length === now.length) r.st = 'check';
       // group by bank (otherBank rows stay separate)
       const groups = {};
-      now.forEach(x => { const key = x.l.cr === 'otherBank' || isMfo(x.l) ? 'ob' + x.n : x.l.cr; (groups[key] = groups[key] || {cr: x.l.cr, rows: [], pay: 0}).rows.push(x); groups[key].pay += x.pay; });
+      now.forEach(x => { const key = x.l.cr === 'otherBank' ? 'ob' + x.n : x.l.cr; (groups[key] = groups[key] || {cr: x.l.cr, rows: [], pay: 0}).rows.push(x); groups[key].pay += x.pay; });
       let lo = 0, hi = 0, loG = 0, hiG = 0, moved = 0;
       r.groups = [];
       Object.values(groups).forEach(g => {
@@ -1202,17 +1233,17 @@ function evalServices(f){
           const ga = g.pay / 4, gb = g.pay / 4 + 10000;
           gr.kaspi = true; gr.glo = ga; gr.ghi = gb;
           loG += ga; hiG += gb;
-          r.why.push(xx('s2Kaspi', {b: name, g: rng(ga, gb), r: rng(a, b)}));
+          r.why.push(xx('s2Kaspi', {b: name, p: fmt(g.pay), g: rng(ga, gb), r: rng(a, b)}));
         } else { loG += a; hiG += b; r.why.push(xx('s2Bank', {b: name, p: fmt(g.pay), r: rng(a, b)})); }
         const p = priceOpt(g.pay);
         r.priceSum += p;
         r.price.push(xx('p2Bank', {b: name, p: fmt(g.pay), x: fmt(p)}));
       });
-      r.moved = moved; r.lo = lo; r.hi = hi;
+      r.moved = moved; r.lo = lo; r.hi = hi; r.loG = loG; r.hiG = hiG;
       if (moved) {
         r.after = {lo: f.totalPay - moved + lo, hi: f.totalPay - moved + hi};
         if (loG !== lo || hiG !== hi) r.afterGrace = {lo: f.totalPay - moved + loG, hi: f.totalPay - moved + hiG};
-        if (f.famInc && r.after.lo > f.base) { r.st = 'check'; r.why.push(xx('s2Over')); }
+        r.why.push(loG !== lo || hiG !== hi ? xx('s2TotG', {p: fmt(moved), g: rng(loG, hiG), r: rng(lo, hi)}) : xx('s2Tot', {p: fmt(moved), r: rng(lo, hi)}));
       }
       r.lines.push(xx('s2Term'), xx('s2Sep'), xx('s2Time'));
       r.term = '+2–12';
@@ -1231,6 +1262,7 @@ function evalServices(f){
       rows.filter(x => isBank(x.l) && x.od >= 60 && x.od < 90).forEach(x => r.why.push(xx('s2Near', {n: x.n, d: 90 - x.od})));
     } else {
       r.why.push(xx('s3Rows', {n: elig.length}));
+      r.noBudget = true;   // owner 16.12.2026: only payments before and after
       r.st = S.reg === '' ? 'check' : 'yes';
       if (S.reg === '') r.why.push(xx('s3Reg'));
       let lo = 0, hi = 0, moved = 0, allDebt = true;
@@ -1245,7 +1277,7 @@ function evalServices(f){
         if (!isCons(x.l)) { fpLo = fpHi = d * 0.5; r.paid.push(xx('pSec', {n: x.n, r: fmt(fpLo)})); }
         const mLo = (d - fpHi) / 60, mHi = (d - fpLo) / 60;
         lo += mLo; hi += mHi; moved += x.pay;
-        r.rowsCalc.push({n: x.n, name: credNameK(x.l), d, fpLo, fpHi, mLo, mHi});
+        r.rowsCalc.push({n: x.n, name: credNameK(x.l), cname: credName(x.l), pay: x.pay, d, fpLo, fpHi, mLo, mHi});
         r.lines.push(xx('s3Row', {n: x.n, b: name, d: fmt(d), x: xx('s3RowPay', {fp: fpHi ? rng(fpLo, fpHi) : '0', m: rng(mLo, mHi)})}));
       });
       r.moved = moved; r.lo = lo; r.hi = hi;
@@ -1344,11 +1376,21 @@ function evalServices(f){
       if (r.miss.length) r.st = 'unk';
       else {
         // owner 12.12.2026: no "-50 000" rule any more; if the family is in minus after the service, show how much income is missing
+        // owner 16.12.2026: the client's own income and costs first; if that is in minus, the spouse's income and costs are added
         const plan = f.total / 60;
-        const left = leftAfter(f, plan);
+        const leftOwn = f.baseOwn - plan;
         r.plan = plan;
-        r.why.push(xx('s6Calc', {d: fmt(f.total), p: fmt(plan), l: fmt(left)}));
-        if (left >= 0) { r.st = 'yes'; r.why.push(xx('s6Ok')); }
+        r.why.push(xx('s6Calc', {d: fmt(f.total), p: fmt(plan)}));
+        r.why.push(xx('s6Own', {i: fmt(f.ownInc), e: fmt(f.ownExp), pm: fmt(f.pmOwn), p: fmt(plan), l: fmt(leftOwn)}));
+        let left = leftOwn; r.scope = 'own';
+        if (leftOwn >= 0) r.why.push(xx('s6OkOwn'));
+        else if (f.married) {
+          left = f.base - plan; r.scope = 'fam';
+          r.why.push(xx('s6Sp', {l0: fmt(leftOwn), si: fmt(f.spInc), sl: fmt(f.spLoans), pm: fmt(f.pmSp), l: fmt(left)}));
+          if (left >= 0) r.why.push(xx('s6OkSp'));
+        }
+        r.left = left;
+        if (left >= 0) r.st = 'yes';
         else { r.st = 'check'; r.need = -left; r.why.push(xx('s6Short', {x: fmt(-left)})); }
         {
           if (f.totalPay && f.inc && f.totalPay <= f.inc) { r.payLow = true; if (r.st === 'yes') r.st = 'check'; r.why.push(xx('s6PayLow')); }
@@ -1419,7 +1461,7 @@ function loanTargets(){
   return S.loans.map((l, i) => ({l, n: i + 1, od: num(l.od)})).filter(r => r.l.cr).map(x => {
     let t;
     if (x.l.cr === 'pawn') t = xx('tgPawn');
-    else if (isMfo(x.l)) t = isMfoOpt(x.l) ? xx('tgMfo') + ' / ' + xx('tgOpt') : xx('tgMfo');
+    else if (isMfo(x.l)) t = xx('tgMfo');
     else if (x.l.cr === 'coll') t = xx('tgNew');
     else if (x.od >= 90) t = xx('tgNew');
     else if (x.l.cr !== 'islamic' && isCons(x.l)) t = xx('tgOpt');
@@ -1428,12 +1470,16 @@ function loanTargets(){
   });
 }
 
-const ORDER = [6, 3, 2, 1, 5, 4];   // owner 15.12.2026: restoration first, then new schedule and optimization
+// owner 16.12.2026: the list is shown in the company's order 1..6; restoration is only preferred (⭐) when it fits
+const SHOW = [1, 2, 3, 4, 5, 6];
+const ORDER = [6, 3, 2, 1, 5, 4];   // priority for the recommended service (owner 15.12.2026)
 function pickMain(R){
   // notes: restoration is for payments above salary; if they are lower and Optimization fits, Optimization leads
   // owner 15.12.2026: if restoration fits it is offered first (the older "Optimization first when payments are below salary" rule is dropped)
   // MFO restructuring leads only when MFO loans are at least half of the monthly payments
   const st = k => (+k === 1 && R[1].st === 'yes' && (R[1].cover || 0) < 0.5) ? 'check' : R[k].st;
+  // owner 16.12.2026: restoration is preferred whenever the money is enough, even with a note for the lawyer (payment below salary, property)
+  if (['yes', 'check', 'law', 'diag'].includes(R[6].st) && !R[6].need && R[6].plan) return 6;
   for (const want of ['yes', 'diag', 'check', 'law'])
     for (const k of ORDER) if (st(k) === want) return +k;
   return null;
@@ -1479,6 +1525,7 @@ function fieldHtml(q){
     case 'stage': return '<select data-k="stage">' + stageOpts(v || 'contact', true) + '</select>';
     case 'obl': return '<select data-k="obl">' + '<option value="">' + esc(tr(F.choose)) + '</option>' + OBL.map(o => '<option value="' + o[0] + '"' + (o[0] === S.obl ? ' selected' : '') + '>' + esc(L === 'ru' ? o[1] : o[2]) + '</option>').join('') + '</select>';
     case 'code': return '<div id="codeBox"></div>';
+    case 'offer': return '<div class="opts">' + SHOW.map(n => '<label class="opt"><input type="checkbox" data-k="offer" value="' + n + '"' + ((S.offer || []).map(Number).includes(n) ? ' checked' : '') + '><span>' + n + '. ' + esc(tr(SV[n])) + '</span></label>').join('') + '</div>';
     case 'quick': return '<span class="lbl">' + esc(tr(UI.quickNote)) + '</span><div class="addrow"><input type="text" id="quickNote" autocomplete="off" placeholder="' + esc(tr(UI.notePh)) + '"><button type="button" id="quickAdd">' + esc(tr(UI.noteAdd)) + '</button></div>';
     case 'kids': return '<input type="text" inputmode="numeric" autocomplete="off" data-k="kids" value="' + esc(v !== '' && v !== undefined ? String(num(v)) : '') + '" placeholder="0"><div class="mini" id="kidAges"></div>';
     case 'loans': return loansHtml();
@@ -1681,9 +1728,94 @@ function renderForm(){
 }
 
 // ================= events: form =================
+// ================= calculator in money fields (owner 16.12.2026) =================
+// 150 000 + 80 000 → 230 000. The tablet's number keyboard has no + − × ÷, so a small button row appears under the field.
+const MONEY_K = ['income', 'vPay', 'spInc', 'spLoans', 'alimVal', 'total'];
+const isMoney = el => !!el && el.tagName === 'INPUT' && !el.closest('#crmBox') && (MONEY_K.includes(el.dataset.k) || (!!el.dataset.arr && ['sum', 'amt', 'debt', 'pay'].includes(el.dataset.f)));
+const hasOp = v => /[-+*/×÷xхX:−–()]/.test(String(v).replace(/^[\s ]*[-−–]/, ''));
+function calcEval(src){
+  let s = String(src).replace(/[\s ]/g, '').replace(/[×xхX*]/g, '*').replace(/[÷:\/]/g, '/').replace(/[−–—]/g, '-').replace(/,/g, '.');
+  s = s.replace(/[-+*/(]+$/, '');
+  if (!s || /[^0-9.+\-*/()]/.test(s)) return null;
+  let i = 0;
+  const pk = () => s[i];
+  const fac = () => {
+    if (pk() === '-') { i++; return -fac(); }
+    if (pk() === '+') { i++; return fac(); }
+    if (pk() === '(') { i++; const v = expr(); if (pk() === ')') i++; return v; }
+    const m = /^\d+(\.\d+)?/.exec(s.slice(i)); if (!m) throw 0;
+    i += m[0].length; return parseFloat(m[0]);
+  };
+  const term = () => { let v = fac(); while (pk() === '*' || pk() === '/') { const o = s[i++]; const t = fac(); v = o === '*' ? v * t : v / t; } return v; };
+  function expr(){ let v = term(); while (pk() === '+' || pk() === '-') { const o = s[i++]; const t = term(); v = o === '+' ? v + t : v - t; } return v; }
+  try { const v = expr(); return i === s.length && isFinite(v) ? v : null; } catch (e) { return null; }
+}
+function setMoney(el, val){
+  if (el.dataset.arr) { const r = S[el.dataset.arr] && S[el.dataset.arr][+el.dataset.i]; if (r) r[el.dataset.f] = val; }
+  else S[el.dataset.k] = val;
+}
+let CALC_EL = null;
+function calcBar(){
+  let b = $('#calcBar');
+  if (!b) {
+    b = document.createElement('div'); b.id = 'calcBar'; b.className = 'hidden';
+    b.innerHTML = ['+', '−', '×', '÷', '(', ')'].map(o => '<button type="button" data-op="' + o + '">' + o + '</button>').join('') + '<span id="calcRes"></span>';
+    document.body.appendChild(b);
+    b.addEventListener('pointerdown', e => e.preventDefault());   // keep the focus (and the keyboard) in the field
+    b.addEventListener('mousedown', e => e.preventDefault());
+    b.addEventListener('click', e => {
+      const o = e.target.closest('[data-op]'); const el = CALC_EL; if (!o || !el) return;
+      const op = {'−': '-', '×': '×', '÷': '÷'}[o.dataset.op] || o.dataset.op;
+      const a = el.selectionStart == null ? el.value.length : el.selectionStart, z = el.selectionEnd == null ? a : el.selectionEnd;
+      el.setRangeText(op, a, z, 'end'); el.focus();
+      el.dispatchEvent(new Event('input', {bubbles: true}));
+    });
+  }
+  return b;
+}
+function calcPlace(){
+  const b = $('#calcBar'), el = CALC_EL; if (!b || !el || b.classList.contains('hidden')) return;
+  const r = el.getBoundingClientRect(), vv = window.visualViewport;
+  const vh = vv ? vv.height + vv.offsetTop : window.innerHeight;
+  let top = r.bottom + 4;
+  if (top + b.offsetHeight > vh - 4) top = Math.max(4, r.top - b.offsetHeight - 4);
+  b.style.top = top + 'px';
+  b.style.left = Math.max(4, Math.min(r.left, window.innerWidth - b.offsetWidth - 4)) + 'px';
+}
+function calcShow(el, res){
+  const b = calcBar(); const out = $('#calcRes');
+  out.textContent = res === null || res === undefined ? '' : '= ' + fmt(Math.max(0, res));
+  b.classList.toggle('bad', res !== null && res !== undefined && res < 0);
+  calcPlace();
+}
+document.addEventListener('focusin', e => {
+  if (!isMoney(e.target)) return;
+  CALC_EL = e.target; const b = calcBar(); b.classList.remove('hidden');
+  calcShow(e.target, hasOp(e.target.value) ? calcEval(e.target.value) : null);
+});
+document.addEventListener('focusout', e => {
+  if (e.target !== CALC_EL) return;
+  setTimeout(() => { if (document.activeElement !== CALC_EL) { const b = $('#calcBar'); if (b) b.classList.add('hidden'); CALC_EL = null; } }, 150);
+});
+window.addEventListener('scroll', calcPlace, true);
+window.addEventListener('resize', calcPlace);
+if (window.visualViewport) { visualViewport.addEventListener('resize', calcPlace); visualViewport.addEventListener('scroll', calcPlace); }
+function moneyInput(el, e){
+  if (!isMoney(el) || !hasOp(el.value)) { if (isMoney(el) && el === CALC_EL) calcShow(el, null); return false; }
+  const res = calcEval(el.value);
+  const val = res === null ? null : String(Math.max(0, Math.round(res)));
+  if (val !== null) setMoney(el, val === '0' ? '' : val);
+  if (e.type === 'change') {
+    if (val !== null) el.value = num(val) ? fmt(num(val)) : '';
+    calcShow(el, null);
+  } else calcShow(el, res);
+  touch(); refresh(); return true;
+}
+
 function onInput(e){
   const el = e.target;
   if (el.closest('#crmBox') || el.id === 'quickNote' || el.id === 'importFile') return;
+  if (moneyInput(el, e)) return;
   if (el._acSynthetic && e.type === 'input') { /* value set by autocorrect: just store it */ }
   const dtb = el.closest('.dt');
   if (dtb && dtb.id === 'nextDt') {
@@ -1706,7 +1838,14 @@ function onInput(e){
   }
   const k = el.dataset.k; if (!k) return;
   const q = Q(k); if (!q) return;
-  if (q.type === 'multi') { const set = new Set(S[k]); el.checked ? set.add(el.value) : set.delete(el.value); S[k] = Array.from(set); }
+  if (q.type === 'offer') {
+    // owner 16.12.2026: when the service is known in advance, it is chosen here and counted first (its card opens at the top)
+    if (e.type !== 'change') return;
+    const n = +el.value; let cur = (S.offer || []).map(Number).filter(x => x !== n);
+    if (el.checked) { cur.push(n); SVC_OPEN.add(n); }
+    S.offer = cur;
+  }
+  else if (q.type === 'multi') { const set = new Set(S[k]); el.checked ? set.add(el.value) : set.delete(el.value); S[k] = Array.from(set); }
   else if (q.type === 'radio') S[k] = el.value;
   else if (q.type === 'check') S[k] = el.checked;
   else if (q.type === 'num') { S[k] = el.value.replace(/\D/g, ''); if (e.type === 'change') el.value = S[k] !== '' ? fmt(num(S[k])) : ''; }
@@ -1807,22 +1946,41 @@ function refresh(){
 function afterHtml(f, r){
   if (!r.after) return '';
   const a = r.after;
-  const leftLo = leftAfter(f, a.hi), leftHi = leftAfter(f, a.lo);
   const td = (x, cls) => '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + x + '</td>';
-  let h = '<div class="box"><h3>' + esc(tr(UI.afterH)) + '</h3><table class="ba"><tr><th></th><th>' + esc(tr(UI.nowC)) + '</th><th>' + esc(tr(UI.afterC)) + '</th></tr>';
-  if (f.famInc) h += '<tr>' + td(esc(tr(UI.rInc))) + td(fmt(f.famInc)) + td(fmt(f.famInc)) + '</tr>';
-  if (f.expenses) h += '<tr>' + td(esc(tr(UI.rExp))) + td('−' + fmt(f.expenses)) + td('−' + fmt(f.expenses)) + '</tr>';
-  h += '<tr>' + td(esc(tr(UI.rPm))) + td('−' + fmt(f.pmFam)) + td('−' + fmt(f.pmFam)) + '</tr>';
-  if (r.afterGrace) h += '<tr>' + td(esc(tr(UI.graceL))) + td('') + td('−' + rng(r.afterGrace.lo, r.afterGrace.hi)) + '</tr>';
-  h += '<tr>' + td('<b>' + esc(tr(UI.rPay)) + '</b>') + td('−' + fmt(f.totalPay)) + td('<b>−' + rng(a.lo, a.hi) + '</b>') + '</tr>';
-  if (f.famInc || f.totalPay) h += '<tr>' + td('<b>' + esc(tr(UI.rLeft)) + '</b>') + td('<b>' + fmt(f.before) + '</b>', f.before < 0 ? 'neg' : 'pos') + td('<b>' + rng(leftLo, leftHi) + '</b>', leftLo < 0 ? 'neg' : 'pos') + '</tr>';
-  h += '</table>';
+  let h;
+  if (r.noBudget) {
+    // owner 16.12.2026: optimization and new schedule: only the payments before and after, bank by bank
+    const g6 = !!r.afterGrace;
+    const row = (n, now, gr, aft, b) => '<tr>' + td(b ? '<b>' + n + '</b>' : n) + td(b ? '<b>' + now + '</b>' : now) + (g6 ? td(gr) : '') + td('<b>' + aft + '</b>') + '</tr>';
+    h = '<div class="box"><h3>' + esc(tr(UI.payH)) + '</h3><table class="ba"><tr><th>' + esc(tr(UI.thLoan)) + '</th><th>' + esc(tr(UI.nowC)) + '</th>' + (g6 ? '<th>' + esc(tr(UI.th6)) + '</th>' : '') + '<th>' + esc(tr(UI.afterC)) + '</th></tr>';
+    if (r.groups) r.groups.forEach(g => h += row(esc(g.name), fmt(g.pay), g.kaspi ? rng(g.glo, g.ghi) : rng(g.lo, g.hi), rng(g.lo, g.hi)));
+    if (r.rowsCalc) r.rowsCalc.forEach(x => h += row('№' + x.n + ' ' + esc(x.cname), x.pay ? fmt(x.pay) : '—', '', rng(x.mLo, x.mHi)));
+    h += row(esc(tr(UI.totBanks)), fmt(r.moved), g6 ? rng(r.loG, r.hiG) : '', rng(r.lo, r.hi), true);
+    const other = f.totalPay - r.moved;
+    if (other > 0) {
+      h += row(esc(tr(UI.otherLoans)), fmt(other), fmt(other), fmt(other));
+      h += row(esc(tr(UI.allPays)), fmt(f.totalPay), g6 ? rng(r.afterGrace.lo, r.afterGrace.hi) : '', rng(a.lo, a.hi), true);
+    }
+    h += '</table>';
+  } else {
+    const own = r.scope === 'own', base = svcBase(f, r);
+    const inc = own ? f.ownInc : f.famInc, exp = own ? f.ownExp : f.expenses, pm = own ? f.pmOwn : f.pmFam;
+    const before = base - f.totalPay, leftLo = base - a.hi, leftHi = base - a.lo;
+    h = '<div class="box"><h3>' + esc(tr(UI.afterH)) + '</h3><table class="ba"><tr><th></th><th>' + esc(tr(UI.nowC)) + '</th><th>' + esc(tr(UI.afterC)) + '</th></tr>';
+    if (inc) h += '<tr>' + td(esc(tr(own ? UI.rIncOwn : UI.rInc))) + td(fmt(inc)) + td(fmt(inc)) + '</tr>';
+    if (exp) h += '<tr>' + td(esc(tr(UI.rExp))) + td('−' + fmt(exp)) + td('−' + fmt(exp)) + '</tr>';
+    h += '<tr>' + td(esc(tr(own ? UI.pmOwnL : UI.rPm))) + td('−' + fmt(pm)) + td('−' + fmt(pm)) + '</tr>';
+    if (r.afterGrace) h += '<tr>' + td(esc(tr(UI.graceL))) + td('') + td('−' + rng(r.afterGrace.lo, r.afterGrace.hi)) + '</tr>';
+    h += '<tr>' + td('<b>' + esc(tr(UI.rPay)) + '</b>') + td('−' + fmt(f.totalPay)) + td('<b>−' + rng(a.lo, a.hi) + '</b>') + '</tr>';
+    if (inc || f.totalPay) h += '<tr>' + td('<b>' + esc(tr(own ? UI.rLeftOwn : UI.rLeft)) + '</b>') + td('<b>' + fmt(before) + '</b>', before < 0 ? 'neg' : 'pos') + td('<b>' + rng(leftLo, leftHi) + '</b>', leftLo < 0 ? 'neg' : 'pos') + '</tr>';
+    h += '</table>';
+    if ((inc || f.totalPay) && leftLo < 0) h += '<div class="need">' + esc(fill(tr(UI.needInc), {x: rng(Math.max(0, -leftHi), -leftLo)})) + '</div>';
+  }
   if (f.totalPay && f.totalPay > a.lo) {
     const dLo = Math.max(0, f.totalPay - a.hi), dHi = f.totalPay - a.lo;
     h += kv(tr(UI.rDrop), rng(dLo, dHi) + ' ' + tr(UI.tg) + ' (' + (pct(dLo, f.totalPay) === pct(dHi, f.totalPay) ? pct(dHi, f.totalPay) : pct(dLo, f.totalPay) + '–' + pct(dHi, f.totalPay)) + ')', 'pos');
   }
   if (r.term) h += kv(tr(UI.termL), r.term + ' ' + tr(UI.month));
-  if ((f.famInc || f.totalPay) && leftLo < 0) h += '<div class="need">' + esc(fill(tr(UI.needInc), {x: rng(Math.max(0, -leftHi), -leftLo)})) + '</div>';
   return h + '</div>';
 }
 
@@ -1876,7 +2034,8 @@ function renderResult(f){
     h += '<div class="svc"><div class="nm">' + esc(tr(allNo ? UI.noneAll : UI.noneYet)) + '</div></div>';
   }
   h += '<h3>' + esc(tr(UI.allH)) + '</h3><div class="hint" style="margin:0 0 8px">' + esc(tr(UI.svcHint)) + '</div>';
-  ORDER.forEach(k => {
+  const list = own ? SHOW.filter(k => off.includes(k)).concat(SHOW.filter(k => !off.includes(k))) : SHOW;
+  list.forEach(k => {
     const r = R[k], pick = own && off.includes(k);
     h += '<details class="svcd' + (pick ? ' pick' : '') + (r.st === 'no' ? ' off' : '') + '" data-svc="' + k + '"' + (SVC_OPEN.has(k) ? ' open' : '') + '><summary>' +
       '<span class="nm2">' + (k === main ? '⭐ ' : '') + ICON[r.st] + ' ' + esc(svName(k)) + '</span><span class="st s-' + r.st + '">' + esc(tr(UI[STL[r.st]])) + '</span>' +
@@ -1899,6 +2058,7 @@ function renderResult(f){
   const j = $('#jump'), first = off[0];
   j.className = first ? 's-' + R[first].st : 's-unk';
   j.textContent = first ? ICON[R[first].st] + ' ' + off.map(k => k + '').join(', ') + ' · ' + tr(SV[first]) : '↓';
+  $$('input[data-k=offer]').forEach(c => { c.checked = own && off.includes(+c.value); });
   window._last = {R, main, f, off};
 }
 // tick "offer" without folding the card; remember which cards are open
@@ -1926,26 +2086,27 @@ const PKZ = {flat:'үй/пәтер', share:'үйдегі үлес', car:'көл�
 const JOBK = {official:'Ресми жұмыс', gov:'Мемлекеттік қызмет (ресми)', unofficial:'Бейресми жұмыс', none:'Жұмыс істемейді', pension:'Зейнеткер', maternity:'Декретте'};
 
 // budget expression, written out in full as the owner asked: "400 000 + 380 000 - 500 000 - 256 172 - (1 250 000 + 900 000) : 12 - 70 000 - 153 000"
-function budgetExpr(f, payTxt){
+function budgetExpr(f, payTxt, own){
   const plus = [];
   if (f.inc) plus.push(nz(f.inc));
-  if (f.spInc) plus.push(nz(f.spInc));
+  if (f.spInc && !own) plus.push(nz(f.spInc));
   f.incRows.forEach(r => plus.push(nz(num(r.sum))));
   let s = plus.length ? plus.join(' + ') : '0';
   if (f.alimony) s += ' - ' + nz(f.alimony);
-  if (f.spLoans) s += ' - ' + nz(f.spLoans);
+  if (f.spLoans && !own) s += ' - ' + nz(f.spLoans);
   if (payTxt) s += ' - ' + payTxt;
   const yr = f.costRows.filter(r => r.per === 'y'), mo = f.costRows.filter(r => r.per === 'm');
   if (yr.length) s += ' - ' + (yr.length > 1 ? '(' + yr.map(r => nz(r.sum)).join(' + ') + ')' : nz(yr[0].sum)) + ' : 12';
   mo.forEach(r => s += ' - ' + nz(r.sum));
-  s += ' - ' + nz(f.pmFam);
+  s += ' - ' + nz(own ? f.pmOwn : f.pmFam);
   return s;
 }
 function costsKz(f){
   if (!f.costRows.length) return 'жоқ';
   return f.costRows.map(r => (r.text || 'шығын') + ' ' + nz(r.sum) + (r.per === 'y' ? ' (жылына)' : ' (айына)')).join('; ');
 }
-function pmKz(f){
+function pmKz(f, own){
+  if (own) return f.pmItems.filter(x => x.who !== 'sp').map(x => (x.who === 'me' ? 'клиент' : x.who === 'dep' ? 'асыраудағы' : 'бала' + (x.age === null ? '' : ' ' + x.age + ' жас')) + ' ' + nz(x.v)).join(' + ') + ' = ' + nz(f.pmOwn);
   return f.pmItems.map(x => (x.who === 'me' ? 'клиент' : x.who === 'sp' ? 'жұбайы' : x.who === 'dep' ? 'асыраудағы' : 'бала' + (x.age === null ? '' : ' ' + x.age + ' жас')) + ' ' + nz(x.v)).join(' + ') + ' = ' + nz(f.pmFam);
 }
 
@@ -1953,7 +2114,7 @@ function pmKz(f){
 // Labels are copied from the sample as they are (with its spelling); numbers with dots: 403.370
 const SVR = {1:'РЕСТРУКТУРИЗАЦИЯ ЗАДОЛЖЕННОСТИ МФО', 2:'ОПТИМИЗАЦИЯ КРЕДИТНОЙ НАГРУЗКИ', 3:'НОВЫЙ ГРАФИК', 4:'СНЯТИЕ АРЕСТОВ', 5:'БАНКРОТСТВО', 6:'ВОССТОНОВЛЕНИЕ ПЛАТЕЖОСПОСОБНОСТИ'};
 const CREDK = {kaspi:'Каспи', halyk:'Халық', home:'Хоум Кредит', forte:'Форте', jusan:'Жусан', bcc:'ЦентрКредит', freedom:'Фридом', bereke:'Береке', otherBank:'банк', islamic:'Ислам банкі', mfoBig:'МҚҰ', mfoSmall:'МҚҰ', coll:'коллектор', pawn:'ломбард'};
-const JOBR = {official:'официально', gov:'официально (госслужба)', unofficial:'неофициально', pension:'пенсия', maternity:'декрет'};
+const JOBR = {official:'', gov:'госслужба', unofficial:'неофициально', pension:'пенсия', maternity:'декрет'};   // owner 16.12.2026: no word «официально» (the label already says «Оф.»)
 const dotRng = (a, b) => Math.round(a) === Math.round(b) ? fmtDot(a) : fmtDot(a) + '-' + fmtDot(b);
 function offKeys(R){ const o = offered(R); return o.length ? o : [6]; }
 function lawyerText(){
@@ -1994,6 +2155,7 @@ function lawyerOne(f, R, k){
   if (k === 6) calc = f.total ? fmtDot(Math.ceil(f.total / 60)) : '';
   else if (k === 5) calc = '0';
   else if (k === 4) calc = '-';
+  else if (k === 2 && r.afterGrace) calc = '6 айға дейін ' + dotRng(r.afterGrace.lo, r.afterGrace.hi) + ', кейін ' + dotRng(r.after.lo, r.after.hi);
   else if (r.after) calc = dotRng(r.after.lo, r.after.hi);
   out.push('*Есептеріңіз (60қа бөлінген айлығынан алынған и тд):* ' + calc);
   out.push('*Кредит алу причинасы:* ' + (S.purpose || '').trim());
@@ -2014,11 +2176,13 @@ function calcKz(k){
     out.push('Есептеріңіз (жалпы қарыз 60 айға бөлінеді): ' + nz(f.total) + ' : 60 = ' + nz(Math.ceil(f.total / 60)) + ' (жоғары қарай дөңгелектелді)');
     newPayTxt = nz(Math.ceil(f.total / 60));
   } else if (k === 2 && r.groups) {
-    r.groups.forEach(g => out.push(g.name + ': ' + nz(g.pay) + ' : 2 = ' + nz(g.lo) + ' … ' + nz(g.hi) + (g.kaspi ? ' (6 айға дейін жеңілдік: ' + nz(g.pay) + ' : 4 = ' + nz(g.glo) + ' … ' + nz(g.ghi) + ')' : '')));
-    if (r.groups.length && a) out.push('Төлем болады: ' + (r.moved === f.totalPay ? '' : nz(f.totalPay) + ' - ' + nz(r.moved) + ' + ' + rngP(r.lo, r.hi) + ' = ') + rngP(a.lo, a.hi));
+    r.groups.forEach(g => out.push(g.name + ': қазір ' + nz(g.pay) + (g.kaspi ? ' → 6 айға дейін ' + nz(g.pay) + ' : 4 + ~10 000 = ' + nz(g.glo) + ' … ' + nz(g.ghi) : '') + ' → ' + (g.kaspi ? 'кейін ' : 'болады ') + nz(g.pay) + ' : 2 + ~10 000 = ' + nz(g.lo) + ' … ' + nz(g.hi)));
+    if (r.groups.length) out.push('Осы банктер бойынша барлығы: қазір ' + nz(r.moved) + (r.afterGrace ? ' → 6 айға дейін ' + rngP(r.loG, r.hiG) + ' → кейін ' : ' → болады ') + rngP(r.lo, r.hi));
+    if (r.groups.length && a && r.moved !== f.totalPay) out.push('Барлық төлем (басқа несиелер өзгермейді, ' + nz(f.totalPay - r.moved) + '): қазір ' + nz(f.totalPay) + (r.afterGrace ? ' → 6 айға дейін ' + rngP(r.afterGrace.lo, r.afterGrace.hi) + ' → кейін ' : ' → болады ') + rngP(a.lo, a.hi));
   } else if (k === 3 && r.rowsCalc) {
-    r.rowsCalc.forEach(x => out.push('№' + x.n + ' ' + x.name + ': ' + (x.fpHi ? '(' + nz(x.d) + ' - ' + rngP(x.fpLo, x.fpHi) + ' бастапқы жарна) : 60 = ' + rngP(x.mLo, x.mHi) : nz(x.d) + ' : 60 = ' + nz(x.mLo))));
-    if (a) out.push('Төлем болады: ' + (r.moved === f.totalPay ? '' : nz(f.totalPay) + ' - ' + nz(r.moved) + ' + ' + rngP(r.lo, r.hi) + ' = ') + rngP(a.lo, a.hi));
+    r.rowsCalc.forEach(x => out.push('№' + x.n + ' ' + x.name + ': қазір ' + (x.pay ? nz(x.pay) : '—') + ' → ' + (x.fpHi ? '(' + nz(x.d) + ' - ' + rngP(x.fpLo, x.fpHi) + ' бастапқы жарна) : 60 = ' + rngP(x.mLo, x.mHi) : nz(x.d) + ' : 60 = ' + nz(x.mLo))));
+    if (a) out.push('Осы несиелер бойынша барлығы: қазір ' + nz(r.moved) + ' → болады ' + rngP(r.lo, r.hi));
+    if (a && r.moved !== f.totalPay) out.push('Барлық төлем (басқа несиелер өзгермейді, ' + nz(f.totalPay - r.moved) + '): қазір ' + nz(f.totalPay) + ' → болады ' + rngP(a.lo, a.hi));
   } else if (k === 1 && r.useCalc) {
     r.useCalc.forEach(x => out.push('№' + x.n + ' ' + x.name + ': ' + (x.debt ? (x.small ? nz(x.debt) + ' : 12 = ' + nz(x.debt / 12) + ' … ' + nz(x.debt) + ' : 3 = ' + nz(x.debt / 3) : nz(x.debt) + ' : 60 = ' + nz(x.debt / 60)) : 'қалдық белгісіз') + ', мерзімі өткен ' + x.od + ' күн'));
     if (a) out.push('Төлем болады: ' + rngP(a.lo, a.hi));
@@ -2028,14 +2192,24 @@ function calcKz(k){
     if (num(S.withhold) && f.inc) out.push('Жалақыдан ұстау: ' + nz(f.inc) + ' × ' + num(S.withhold) + '% = ' + nz(f.inc * Math.min(num(S.withhold), 100) / 100));
     if (f.arrM !== null && S.arrDate) out.push('Тыйым салынғанына: ' + f.arrM + ' ай');
   }
-  out.push('Күнкөріс деңгейі (' + YEAR + '): ' + pmKz(f));
-  out.push('Қазір: ' + budgetExpr(f, nz(f.totalPay)) + ' = ' + nz(f.before));
-  if (a && (a.lo || a.hi || k === 5)) {
-    if (!newPayTxt) newPayTxt = rngP(a.lo, a.hi);
-    const lo = leftAfter(f, a.hi), hi = leftAfter(f, a.lo);
-    out.push('Қызметтен кейін: ' + budgetExpr(f, newPayTxt) + ' = ' + rngP(lo, hi));
-    if (f.totalPay > a.lo) out.push('Төлем азаяды: ' + nz(f.totalPay) + ' → ' + rngP(a.lo, a.hi) + ' (айына ' + rngP(f.totalPay - a.hi, f.totalPay - a.lo) + ', ' + pct(f.totalPay - a.lo, f.totalPay) + ')');
-    if (lo < 0) out.push('Жетпейтін табыс: ' + rngP(Math.max(0, -hi), -lo) + ' (айына)');
+  if (r.noBudget) {
+    // owner 16.12.2026: optimization and new schedule: no living costs, only payments before and after
+    if (a && f.totalPay > a.lo) out.push('Төлем азаяды: ' + nz(f.totalPay) + ' → ' + rngP(a.lo, a.hi) + ' (айына ' + rngP(Math.max(0, f.totalPay - a.hi), f.totalPay - a.lo) + ', ' + pct(f.totalPay - a.lo, f.totalPay) + ')');
+  } else {
+    const steps = k === 6 && r.after ? (r.scope === 'fam' ? [true, false] : [true]) : [false];
+    steps.forEach(own => {
+      const who = k === 6 ? (own ? 'Клиенттің өзі' : 'Жұбайын қосқанда') + ', ' : '';
+      const base = own ? f.baseOwn : f.base;
+      out.push(who + 'күнкөріс деңгейі (' + YEAR + '): ' + pmKz(f, own));
+      out.push(who + 'қазір: ' + budgetExpr(f, nz(f.totalPay), own) + ' = ' + nz(base - f.totalPay));
+      if (a && (a.lo || a.hi || k === 5)) {
+        if (!newPayTxt) newPayTxt = rngP(a.lo, a.hi);
+        const lo = base - a.hi, hi = base - a.lo;
+        out.push(who + 'қызметтен кейін: ' + budgetExpr(f, newPayTxt, own) + ' = ' + rngP(lo, hi));
+        if (lo < 0 && (!own || steps.length === 1)) out.push('Жетпейтін табыс: ' + rngP(Math.max(0, -hi), -lo) + ' (айына)');
+      }
+    });
+    if (a && (a.lo || a.hi || k === 5) && f.totalPay > a.lo) out.push('Төлем азаяды: ' + nz(f.totalPay) + ' → ' + rngP(a.lo, a.hi) + ' (айына ' + rngP(Math.max(0, f.totalPay - a.hi), f.totalPay - a.lo) + ', ' + pct(f.totalPay - a.lo, f.totalPay) + ')');
   }
   out.push('Қорытынды: ' + UI[STL[r.st]][1]);
   r.why.forEach(x => out.push('- ' + x));
@@ -2083,7 +2257,8 @@ function myText(c){
   off.forEach(k => {
     const r = R[k];
     let line = ICON[r.st] + ' ' + svName(k) + ': ' + tr(UI[STL[r.st]]);
-    if (r.after) line += ' | ' + tr(['платёж','төлем']) + ' ' + rng(r.after.lo, r.after.hi) + ', ' + tr(['остаток','қалдық']) + ' ' + rng(leftAfter(f, r.after.hi), leftAfter(f, r.after.lo));
+    const lf = svcLeft(f, r);
+    if (r.after) line += ' | ' + tr(['платёж','төлем']) + ' ' + (r.afterGrace ? rng(r.afterGrace.lo, r.afterGrace.hi) + ' (6 ' + tr(['мес.','ай']) + ') → ' : '') + rng(r.after.lo, r.after.hi) + (lf ? ', ' + tr(['остаток','қалдық']) + ' ' + rng(lf.lo, lf.hi) : '');
     if (r.priceSum) line += ' | ' + tr(['цена','баға']) + ' ' + fmt(r.priceSum) + (r.priceUnknown ? ' + ?' : '');
     out.push(line);
     r.why.forEach(x => out.push('   ' + x));
@@ -2226,7 +2401,7 @@ function updateBadge(){
 }
 
 // ================= overlays: clients and calendar =================
-const CRM = {tab: 'list', id: '', q: '', stage: '', month: null, day: '', codeEd: false};
+const CRM = {tab: 'list', id: '', q: '', stage: '', month: null, day: '', codeEd: false, sort: SET.crmSort || 'new'};
 function openOvl(id){ $('#' + id).classList.remove('hidden'); }
 function closeOvl(id){ $('#' + id).classList.add('hidden'); }
 function openCrm(tab, id){ DB = loadDB(); CRM.tab = tab; if (id) CRM.id = id; renderCrm(); openOvl('crmBox'); }
@@ -2247,6 +2422,7 @@ function renderCrm0(){
   if (CRM.tab === 'cal') { body.innerHTML = calHtml(); return; }
   body.innerHTML = '<div class="tools"><input type="search" id="crmQ" placeholder="' + esc(tr(UI.search)) + '" value="' + esc(CRM.q) + '">' +
     '<select id="crmStage"><option value="">' + esc(tr(UI.allStages)) + '</option>' + stageOpts(CRM.stage, false) + '</select>' +
+    '<select id="crmSort" title="' + esc(tr(UI.sortL)) + '">' + [['new','sortNew'],['old','sortOld'],['upd','sortUpd'],['next','sortNext'],['name','sortName'],['stage','sortStage']].map(o => '<option value="' + o[0] + '"' + (CRM.sort === o[0] ? ' selected' : '') + '>↕ ' + esc(tr(UI[o[1]])) + '</option>').join('') + '</select>' +
     '<button type="button" id="expBtn">' + esc(tr(UI.exportB)) + '</button><button type="button" id="impBtn">' + esc(tr(UI.importB)) + '</button></div>' +
     '<div class="hint">' + esc(tr(UI.dataWarn)) + '</div><div id="crmTable"></div>';
   renderCrmTable();
@@ -2264,10 +2440,22 @@ function hay(c){
   (c.tasks || []).forEach(t => parts.push(t.text, fmtDT(t.at)));
   return fold(parts.join(' | '));
 }
+// owner 16.12.2026: the client list can be ordered in different ways
+function crmCmp(a, b){
+  const byNo = (b.no || 0) - (a.no || 0);
+  switch (CRM.sort) {
+    case 'old': return -byNo;
+    case 'upd': return String(b.updated || b.created || '').localeCompare(String(a.updated || a.created || '')) || byNo;
+    case 'next': { const ta = nextTask(a), tb = nextTask(b); if (!ta && !tb) return byNo; if (!ta) return 1; if (!tb) return -1; return String(ta.at).localeCompare(String(tb.at)) || byNo; }
+    case 'name': { const na = ((a.name || '').trim() || a.code || '').toLowerCase(), nb = ((b.name || '').trim() || b.code || '').toLowerCase(); return na.localeCompare(nb, 'ru') || byNo; }
+    case 'stage': { const ix = s => { const i = STAGES.findIndex(x => x[0] === s); return i < 0 ? 99 : i; }; return ix(a.stage) - ix(b.stage) || byNo; }
+    default: return byNo;
+  }
+}
 function renderCrmTable(){
   const words = fold(CRM.q).split(/\s+/).filter(Boolean);
   const list = DB.clients.filter(c => (!CRM.stage || c.stage === CRM.stage) &&
-    (!words.length || (h => words.every(w => h.includes(w)))(hay(c)))).sort((a, b) => (b.no || 0) - (a.no || 0));
+    (!words.length || (h => words.every(w => h.includes(w)))(hay(c)))).sort(crmCmp);
   const box = $('#crmTable'); if (!box) return;
   if (!DB.clients.length) { box.innerHTML = '<p>' + esc(tr(UI.noClients)) + '</p>'; return; }
   box.innerHTML = '<table class="cl"><tr><th>' + esc(tr(UI.thN)) + '</th><th>' + esc(tr(UI.thCode)) + '</th><th>' + esc(tr(UI.thPhone)) + '</th><th>' + esc(tr(UI.thStage)) + '</th><th>' + esc(tr(UI.thNext)) + '</th></tr>' +
@@ -2368,6 +2556,7 @@ $('#crmBox').addEventListener('input', e => {
 });
 $('#crmBox').addEventListener('change', e => {
   if (e.target.id === 'crmStage') { CRM.stage = e.target.value; renderCrmTable(); }
+  if (e.target.id === 'crmSort') { CRM.sort = e.target.value; SET.crmSort = CRM.sort; saveSet(); renderCrmTable(); }
   if (e.target.id === 'cStage') {
     if (e.target.value === 'x:') { $('#cStageBox').classList.remove('hidden'); $('#cStageText').focus(); return; }
     DB = loadDB(); const c = findClient(CRM.id); if (!c) return;
@@ -2539,6 +2728,7 @@ document.addEventListener('focusout', e => {
 async function copyText(txt, btn, label){
   const ta = $('#summary');
   ta.value = txt; ta.classList.remove('hidden');
+  ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 4) + 'px';   // owner 16.12.2026: show the whole text, no inner scroll
   let ok = false;
   try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
   if (!ok) { ta.select(); try { document.execCommand('copy'); } catch (e2) {} }
